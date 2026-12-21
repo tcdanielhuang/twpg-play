@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>學習資源｜AI PM 判斷力模擬器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%A6%8E%3C/text%3E%3C/svg%3E">
+<meta name="description" content="AI PM 學習資源：每個概念一頁短教材，搭配判斷力模擬器的案例。">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#EEF3F9;--deep:#E3EBF5;--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.92);--ink:#17263A;--mute:#62748C;--gold:#2B7A9B;--steel:#4F86B5;--rule:rgba(30,60,100,.16);--red:#C2493A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:none;color:var(--ink);font:16px/1.7 "Nunito","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:var(--gold)}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:900}
+h1,h2{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:700}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:22px;margin:28px 0 8px;color:var(--gold)}
+p{margin:0 0 12px}
+header{border-bottom:1px solid var(--rule);background:rgba(255,255,255,.82);backdrop-filter:blur(14px);padding:12px max(5vw,16px)}
+.bar{max-width:980px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar a.brand{display:flex;gap:12px;align-items:center;color:var(--ink);text-decoration:none;font-weight:700}
+.bar img{width:38px;height:auto;border:1px solid var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;background:#FFC857;color:#14243A;border:0;border-radius:8px;padding:10px 20px;min-height:44px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+main{max-width:980px;margin:auto;padding:28px max(5vw,16px) 64px}
+.kick{color:var(--gold);font-weight:700;font-size:14px;margin-bottom:6px}
+.lead{font-size:18px;color:#3A4B63;max-width:62ch}
+.note{font-size:13px;color:var(--mute)}
+.prog{margin:14px 0 6px}
+.cap{height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;max-width:360px}
+.cap i{display:block;height:100%;background:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin:18px 0}
+.card{display:block;background:var(--panel);border:1.5px solid var(--rule);border-radius:12px;padding:16px 18px;color:var(--ink);text-decoration:none}
+.card:hover{border-color:var(--gold)}
+.card .tag{font-size:12px;color:var(--gold);font-weight:700}
+.card h3{font-size:19px;margin:4px 0 6px}
+.card p{font-size:14px;color:#3A4B63;margin:0}
+.wip{float:right;font-size:12px;color:var(--mute);border:1px dashed var(--rule);border-radius:10px;padding:0 8px}
+.tabs{display:flex;gap:8px}
+.rel a{border-left-width:4px}
+.wipbox{border-style:dashed}
+.card .done{float:right;font-size:12px;color:#fff;background:var(--gold);border-radius:10px;padding:0 8px;font-weight:700}
+.one{font-size:20px;font-weight:700;border-left:4px solid var(--gold);padding:4px 0 4px 16px;margin:18px 0}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:10px 0}
+.box.case{border-left:4px solid var(--gold)}
+.box.bad{border-left:4px solid var(--red)}
+.box.try{border-left:4px solid var(--steel);background:rgba(111,156,196,.1)}
+ul,ol{margin:6px 0 0;padding-left:22px}
+li{margin-bottom:6px}
+.rel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.rel a{border:1px solid var(--rule);border-radius:20px;padding:2px 14px;text-decoration:none;font-size:14px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:34px}
+dl{margin:0}dt{font-weight:700;color:var(--ink);margin-top:12px}dd{margin:2px 0 0;color:#3A4B63}
+input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--rule);border-radius:8px;padding:10px 12px;width:min(360px,100%);min-height:44px}
+.dom{margin:14px 0;border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding:0 16px}
+.dom>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:900;list-style:none}
+.dom>summary::-webkit-details-marker{display:none}
+.dom>summary::before{content:'▸';color:var(--gold)}
+.dom[open]>summary::before{content:'▾'}
+.dom .cnt{font-weight:400;font-size:13px;color:var(--mute);margin-left:auto}
+.dom .grid{margin:6px 0 16px}
+.near{font-size:14px;color:#3A4B63;margin:-6px 0 10px}
+.near .rel{display:inline-flex;margin:0 6px 0 0;vertical-align:middle}
+/* UI（KB-UI-NOTES 1–8）：背景畫在 html，長頁不斷層；返回鈕只放圖示；等級點 */
+html{background:linear-gradient(180deg,#F6F9FD 0,#EAF1F8 100%);min-height:100%}
+.back{width:44px;min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1;border-radius:12px;flex:none}
+.lv{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap}
+.lv i{font-style:normal;font-size:10px;letter-spacing:2px;color:var(--gold)}
+.bar a.brand{margin-right:auto}
+.tabs{gap:0;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden}
+.tabs .btn{border:0;border-radius:0;padding:8px 14px;background:transparent;color:var(--gold)}
+.tabs .btn[aria-current]{background:var(--gold);color:#fff}
+.card .tag .lv{color:var(--gold)}
+.card .done.rd{background:#2E7D4F}.card .done.rd::before{content:'✓ '}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel2);border:1.5px solid var(--rule);border-radius:8px;padding:6px 10px;min-height:44px}
+.near{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 14px;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;font-weight:700;color:var(--mute)}
+.near .rel{display:inline-flex;flex-wrap:wrap;gap:6px;margin:0 6px 0 0}
+.near .rel a{background:var(--panel2);border-color:var(--gold);font-weight:700;min-height:32px;display:inline-flex;align-items:center}
+.box{margin:8px 0}
+h2{margin:22px 0 6px}
+@media (max-width:700px){
+  header{padding:8px 12px}
+  .bar{flex-wrap:nowrap;gap:8px}
+  .bar a.brand span{font-size:15px;white-space:nowrap}
+  .em{display:none}
+  .tabs .btn{padding:8px 12px;font-size:14px}
+  main{padding-top:18px}
+  .one{font-size:18px;margin:12px 0}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="btn ghost back" id="bk" href="index.html" aria-label="回到模擬器" title="回到模擬器"><span aria-hidden="true">←</span></a><a class="brand" href="learn.html"><span>🦎 PM 知識庫</span></a><nav class="tabs" aria-label="瀏覽模式"><a class="btn" href="learn.html" aria-current="page"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn ghost" href="graph.html"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav></div></header>
+<main id="app"></main>
+<script>/* 借用案例檔裡的行話與概念，不跑遊戲：先給一個假的 SIM 接住它 */
+window.GLOSS = []; window.CASES = []; window.SIM = {add: c => { window.CASES.push(c); window.GLOSS = window.GLOSS.concat(c.gloss || []) }, fx: () => {}};</script>
+<script src="knowledge/graph.js"></script>
+<script src="learn/concepts.js"></script>
+<script src="v3/text.js"></script>
+<script src="v3/learn.js"></script>
+<script src="cases/manifest.js"></script>
+<script>CASE_FILES.forEach(function(f){document.write('<script src="cases/'+f+'.js"><\/script>')})</script>
+<script>
+const D = window.CONCEPT_DATA, $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const META = 'twpg-sim:meta';
+const meta = () => { try { return Object.assign({plays: 0, ends: {}, best: {}, read: []}, JSON.parse(localStorage.getItem(META) || '{}')) } catch (e) { return {plays: 0, ends: {}, best: {}, read: []} } };
+function markRead(id) { try { const m = meta(); if (!m.read.includes(id)) { m.read.push(id); localStorage.setItem(META, JSON.stringify(m)) } } catch (e) {} }
+const list = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+
+const K = window.KG, DEEP = new Map(D.map(c => [c.id, c]));
+/* 遊戲進知識庫前會寫 sessionStorage 'twpg-game'；只認這兩個值。 */
+const HOME = (() => { try { return sessionStorage.getItem('twpg-game') === 'v3.html' ? 'v3.html' : 'index.html' } catch (e) { return 'index.html' } })();
+/* 概念 → 遊戲裡用到它的需求卡名稱（事件不列，避免劇透） */
+const taught = {}, L = window.V3L;
+Object.entries(L.cards).forEach(([k, a]) => a.forEach(id => (taught[id] = taught[id] || []).push(window.V3T.cards[k].name)));
+Object.values(L.events).concat(Object.values(L.general)).forEach(a => a.forEach(id => taught[id] = taught[id] || []));
+const welcome = () => '<div class="box case from"><p style="margin:0 0 10px">這裡是<b>PM 知識庫</b>：把遊戲裡的取捨講清楚的短文，一頁大約三分鐘。</p><a class="btn" href="' + HOME + '">← 回到遊戲</a></div>';
+const chip = id => K.byId[id] ? '<a href="#' + id + '" style="border-color:' + K.domains[K.byId[id].dom].color + '">' + esc(K.byId[id].title) + '</a>' : '';
+const chips = (h, a) => a.length ? '<h2>' + h + '</h2><div class="rel">' + a.map(chip).join('') + '</div>' : '';
+const LV = ['', '入門', '進階', '資深'];
+const lvTag = l => '<span class="lv"><i aria-hidden="true">' + '●'.repeat(l) + '○'.repeat(3 - l) + '</i> ' + LV[l] + '</span>';
+function index() {
+  document.title = 'PM 知識庫';
+  const read = meta().read.filter(id => K.byId[id]);
+  const q0 = '';
+  app.innerHTML = welcome() + '<h1>PM 知識庫</h1><p class="lead">每個概念一頁，頁與頁之間互相連結。用「列表」或「圖譜」瀏覽，內容是同一份。</p>'
+    + '<div class="prog"><b>已讀 ' + read.length + '　・　完整頁 ' + D.length + ' / ' + K.nodes.length + '</b><div class="cap"><i style="width:' + read.length / K.nodes.length * 100 + '%"></i></div><p class="note">進度只存在這台裝置的瀏覽器裡。標「架構中」的頁，有定義與連結，內容之後補上。</p></div>'
+    + '<h2>先讀這 5 頁</h2><div class="rel">' + ['user-research', 'prioritization', 'agile', 'tradeoffs', 'mvp'].map((id, i) => K.byId[id] ? '<a href="#' + id + '">' + (i + 1) + '. ' + esc(K.byId[id].title) + '</a>' : '').join('') + '</div>'
+    + '<input type="search" id="nq" placeholder="搜尋概念，例如 Retention" aria-label="搜尋概念"> <label style="margin-left:10px;font-size:14px"><input type="checkbox" id="nt"> 只看遊戲用到的</label> <label style="margin-left:10px;font-size:14px">等級 <select id="nl" aria-label="等級篩選"><option value="0">全部</option><option value="1">入門</option><option value="2">進階</option><option value="3">資深</option></select></label><div id="doms"></div>'
+    + '<h2>行話速查</h2><p class="note">PM 常用的詞，一句話解釋。</p><dl id="gl"></dl>';
+  const openDoms = new Set();
+  const drawN = () => {
+    const q = $('#nq').value.trim().toLowerCase();
+    const lvf = +$('#nl').value, forced = !!q || $('#nt').checked || lvf > 0;
+    $('#doms').innerHTML = Object.entries(K.domains).map(([k, d]) => {
+      const all = K.nodes.filter(n => n.dom === k), ns = all.filter(n => (!q || (n.title + n.one + n.id).toLowerCase().includes(q)) && (!$('#nt').checked || taught[n.id]) && (!lvf || n.lv === lvf));
+      const rd = all.filter(n => read.includes(n.id)).length;
+      return ns.length ? '<details class="dom" data-k="' + k + '"' + (forced || openDoms.has(k) ? ' open' : '') + '><summary style="color:color-mix(in srgb,' + d.color + ' 45%,#17263A)">' + esc(d.name) + '<span class="cnt">已讀 ' + rd + ' / ' + all.length + '</span></summary><div class="grid">' + ns.map(n => '<a class="card" href="#' + n.id + '" style="border-left:4px solid ' + d.color + '">' + (read.includes(n.id) ? '<span class="done rd">已讀</span>' : DEEP.has(n.id) ? '<span class="done">完整</span>' : '<span class="wip">架構中</span>') + '<span class="tag">' + lvTag(n.lv) + '</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.one) + '</p></a>').join('') + '</div></details>' : '';
+    }).join('') || '<p class="note">找不到。</p>';
+  };
+  const draw = () => { $('#gl').innerHTML = (window.GLOSS || []).map(g => '<dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + (g[2] && window.CONCEPTS && window.CONCEPTS[g[2]] ? ' <a href="#' + g[2] + '">→ ' + esc(window.CONCEPTS[g[2]]) + '</a>' : '') + '</dd>').join('') };
+  $('#doms').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k && !$('#nq').value.trim() && !$('#nt').checked && !+$('#nl').value) { e.target.open ? openDoms.add(k) : openDoms.delete(k) } }, true);
+  $('#nq').oninput = drawN; $('#nt').onchange = drawN; $('#nl').onchange = drawN; drawN(); draw(); scrollTo(0, 0);
+}
+function links(n) {
+  const rel = [...new Set([...n.see, ...n.back])].filter(x => !n.pre.includes(x) && !n.next.includes(x));
+  const cs = taught[n.id] || [];
+  return chips('先備概念', n.pre) + chips('學完可以接', n.next) + chips('相關概念', rel)
+    + (cs.length ? '<h2>遊戲裡相關的需求</h2><p>' + cs.map(esc).join('、') + '</p>' : '')
+    + '<p class="note" style="margin-top:22px"><a href="graph.html#' + n.id + '">🕸 在圖譜上看這個概念</a></p>';
+}
+function stub(n) {
+  markRead(n.id); document.title = n.title + '｜PM 知識庫';
+  const d = K.domains[n.dom];
+  app.innerHTML = welcome() + '<p class="kick"><a href="#">PM 知識庫</a>　/　' + esc(d.name) + '　/　' + lvTag(n.lv) + '</p><h1>' + esc(n.title) + '</h1><p class="one">' + esc(n.one) + '</p>'
+    + '<div class="box wipbox"><p class="note" style="margin:0">這一頁還在架構中：目前只有定義與下方的連結，完整內容（為什麼重要、常見誤區、做法、延伸閱讀）找到可靠來源後會補上。</p></div>'
+    + links(n) + '<div class="nav"><a class="btn ghost" href="#">回到列表</a></div>';
+  scrollTo(0, 0);
+}
+function page(c) {
+  markRead(c.id); document.title = c.title + '｜PM 知識庫';
+  const n = K.byId[c.id], i = D.indexOf(c), prev = D[i - 1], next = D[i + 1];
+  app.innerHTML = welcome() + '<p class="kick"><a href="#">PM 知識庫</a>　/　' + esc(c.tag) + (n ? '　/　' + lvTag(n.lv) : '') + '</p><h1>' + esc(c.title) + '</h1><p class="one">' + esc(c.one) + '</p>'
+    + (n && (n.pre.length || n.next.length) ? '<div class="near">' + (n.pre.length ? '先學：<span class="rel">' + n.pre.map(chip).join('') + '</span>' : '') + (n.next.length ? '接著學：<span class="rel">' + n.next.map(chip).join('') + '</span>' : '') + '</div>' : '')
+    + '<h2>為什麼重要</h2><p>' + esc(c.why) + '</p>'
+    + '<h2>情境舉例</h2><div class="box case"><p style="margin:0">' + esc(c.inCase) + '</p></div>'
+    + '<h2>常見的誤區</h2><div class="box bad">' + list(c.mistakes) + '</div>'
+    + '<h2>可以怎麼做</h2><div class="box"><ol>' + c.steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>'
+    + '<h2>馬上練習</h2><div class="box try"><p style="margin:0">' + esc(c.tryIt) + '</p></div>'
+    + (c.readings.length ? '<h2>延伸閱讀</h2>' + c.readings.map(r => '<div class="box"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.t) + '</a><p class="note" style="margin:4px 0 0">' + esc(r.note) + '</p></div>').join('') : '')
+    + (n ? links(n) : '')
+    + '<div class="nav">' + (prev ? '<a class="btn ghost" href="#' + prev.id + '">上一篇：' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="btn ghost" href="#' + next.id + '">下一篇：' + esc(next.title) + '</a>' : '<a class="btn" href="' + HOME + '">回到遊戲</a>') + '</div>';
+  scrollTo(0, 0);
+}
+function route() { const id = decodeURIComponent(location.hash.slice(1)); DEEP.has(id) ? page(DEEP.get(id)) : K.byId[id] ? stub(K.byId[id]) : index() }
+{ const bk = $('#bk'); bk.href = HOME; bk.setAttribute('aria-label', '回到遊戲'); bk.title = '回到遊戲' }
+addEventListener('hashchange', route); route();
+setInterval(() => { if (document.visibilityState === 'visible') { try { const m = meta(); m.readMs = (m.readMs || 0) + 5000; localStorage.setItem(META, JSON.stringify(m)) } catch (e) {} } }, 5000);
+</script>
+</body>
+</html>

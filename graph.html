@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PM 知識庫・圖譜</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%A6%8E%3C/text%3E%3C/svg%3E">
+<meta name="description" content="AI PM 與軟體 PM 的知識圖譜：概念與概念之間的先備與相關連結，標示遊戲用到哪些。">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#EEF3F9;--deep:#E3EBF5;--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.92);--ink:#17263A;--mute:#62748C;--gold:#2B7A9B;--steel:#4F86B5;--rule:rgba(30,60,100,.16);--red:#C2493A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:none;color:var(--ink);font:16px/1.6 "Nunito","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--gold)}
+header{flex:none;border-bottom:1px solid var(--rule);background:rgba(255,255,255,.82);backdrop-filter:blur(14px);padding:8px max(3vw,12px)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar h1{font-size:18px;margin:0;font-weight:900;margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:14px;background:#FFC857;color:#14243A;border:0;border-radius:10px;padding:6px 14px;min-height:40px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.chipf:focus-visible,.nd:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--rule);border-radius:10px;padding:6px 12px;width:min(220px,100%);min-height:40px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding:8px max(3vw,12px) 0}
+.chipf{font:inherit;font-size:13px;font-weight:700;border-radius:20px;padding:2px 12px;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
+.chipf[aria-pressed=true]{background:var(--c);color:#14243A}
+main{flex:1;position:relative;min-height:0}
+#svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#svg.drag{cursor:grabbing}
+.e{stroke:#46618A;stroke-width:1.2;fill:none;opacity:.55}
+.e.see{stroke-dasharray:3 4;opacity:.3}
+.e.on{stroke:var(--gold);opacity:1;stroke-width:2}
+.dim{opacity:.12}
+.nd circle{stroke:#fff;stroke-width:2}
+.nd.read circle{stroke:var(--gold);stroke-width:3}
+.nd.sel circle{stroke:var(--ink);stroke-width:3}
+.nd text{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none;display:none}
+.zoomed .nd text,.nd.lab text{display:block}
+.nd{cursor:pointer}
+#zoom{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
+#info{position:absolute;right:10px;bottom:10px;width:min(360px,calc(100% - 20px));max-height:48%;overflow:auto;background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:12px 14px}
+#info h2{margin:0 0 2px;font-size:20px}
+#info .meta{font-size:12px;color:var(--mute);margin-bottom:6px}
+#info p{margin:0 0 8px}
+#info h3{font-size:13px;color:var(--gold);margin:8px 0 4px}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links button{font:inherit;font-size:13px;border-radius:14px;border:1px solid var(--rule);background:var(--panel2);color:var(--ink);padding:1px 10px;cursor:pointer}
+#list{position:absolute;inset:0;overflow:auto;padding:12px max(3vw,12px) 80px;background:rgba(255,255,255,.7)}
+#list details{margin:6px 0;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:6px 12px}
+#list summary{cursor:pointer;font-weight:900}
+#list ul{list-style:none;margin:6px 0;padding:0}
+#list li button{font:inherit;text-align:left;width:100%;background:none;border:0;color:var(--ink);padding:5px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
+#list li small{color:var(--mute);display:block;font-size:13px}
+/* UI（KB-UI-NOTES 1–8）：背景畫在 html，長頁不斷層；返回鈕只放圖示；等級點 */
+html{background:linear-gradient(180deg,#F6F9FD 0,#EAF1F8 100%);min-height:100%}
+.back{width:44px;min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1;border-radius:12px;flex:none}
+.lv{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap}
+.lv i{font-style:normal;font-size:10px;letter-spacing:2px;color:var(--gold)}
+#list .lv{margin-left:6px}
+.btn.back{min-height:44px}
+.tabs .btn,#mode{min-height:44px}
+input[type=search]{min-height:44px}
+.tabs{gap:0!important;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden}
+.tabs .btn{border:0;border-radius:0;background:transparent;color:var(--gold)}
+.tabs .btn[aria-current]{background:var(--gold);color:#fff}
+@media (max-width:700px){
+  .em{display:none}
+  .bar{gap:6px 8px}
+  .bar h1{font-size:16px}
+  #q{order:9;flex:1 1 100%;width:100%}
+  .tabs .btn,#mode{padding:6px 10px;font-size:13px}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="btn ghost back" href="index.html" aria-label="回到模擬器" title="回到模擬器"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式" style="display:flex;gap:8px"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button">清單模式</button></div></header>
+<div class="filters" id="filters" role="group" aria-label="領域篩選"></div>
+<main>
+  <svg id="svg" role="img" aria-label="知識圖譜，另有清單模式可用鍵盤瀏覽"><g id="vp"></g></svg>
+  <div id="zoom"><button type="button" id="zi" aria-label="放大">＋</button><button type="button" id="zo" aria-label="縮小">－</button><button type="button" id="zr" aria-label="重設">⟲</button></div>
+  <div id="list" hidden></div>
+  <aside id="info" hidden></aside>
+</main>
+<script src="knowledge/graph.js"></script>
+<script src="learn/concepts.js"></script>
+<script src="v3/learn.js"></script>
+<script src="cases/manifest.js"></script>
+<script>
+window.SIM = {add: c => { (window.CASES = window.CASES || []).push(c) }, fx: () => {}};
+(async () => {
+  for (const f of window.CASE_FILES) await new Promise(r => { const s = document.createElement('script'); s.src = 'cases/' + f + '.js'; s.onload = s.onerror = r; document.head.appendChild(s) });
+  start();
+})();
+const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const META = 'twpg-sim:meta';
+const meta = () => { try { return Object.assign({plays: 0, ends: {}, best: {}, read: [], seen: []}, JSON.parse(localStorage.getItem(META) || '{}')) } catch (e) { return {plays: 0, ends: {}, best: {}, read: [], seen: []} } };
+function mark(id) { try { const m = meta(); if (!m.seen.includes(id)) { m.seen.push(id); localStorage.setItem(META, JSON.stringify(m)) } } catch (e) {} }
+const LV = ['', '入門', '進階', '資深'];
+const lvTag = l => '<span class="lv"><i aria-hidden="true">' + '●'.repeat(l) + '○'.repeat(3 - l) + '</i> ' + LV[l] + '</span>';
+function start() {
+  const K = window.KG, N = K.nodes, idx = {}; N.forEach((n, i) => idx[n.id] = i);
+  const deep = new Set((window.CONCEPT_DATA || []).map(c => c.id)), taught = {};
+  const L = window.V3L; [L.cards, L.events, L.general].forEach(s => Object.values(s).forEach(a => a.forEach(id => taught[id] = true)));
+  { let home = 'index.html'; try { if (sessionStorage.getItem('twpg-game') === 'v3.html') home = 'v3.html' } catch (e) {} const bk = document.querySelector('header .back'); bk.href = home; bk.title = '回到遊戲'; bk.setAttribute('aria-label', '回到遊戲') }
+  const read = new Set(meta().read);
+  const E = []; N.forEach(n => { n.pre.forEach(p => E.push([idx[p], idx[n.id], 'pre'])); n.see.forEach(s => E.push([idx[n.id], idx[s], 'see'])) });
+  /* 力導向：領域各自一個吸引中心，邊像彈簧，節點彼此排斥 */
+  const doms = Object.keys(K.domains), C = {}; doms.forEach((d, i) => { const a = i / doms.length * Math.PI * 2 - Math.PI / 2; C[d] = [Math.cos(a) * 430, Math.sin(a) * 330] });
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = N.map(n => ({x: C[n.dom][0] + (rnd() - .5) * 120, y: C[n.dom][1] + (rnd() - .5) * 120, vx: 0, vy: 0}));
+  for (let it = 0; it < 320; it++) {
+    const al = 1 - it / 320;
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) { const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d2 = dx * dx + dy * dy + .01; if (d2 < 22000) { const f = 2600 / d2 * al, d = Math.sqrt(d2); P[i].vx += dx / d * f; P[i].vy += dy / d * f; P[j].vx -= dx / d * f; P[j].vy -= dy / d * f } }
+    E.forEach(([a, b, t]) => { const dx = P[b].x - P[a].x, dy = P[b].y - P[a].y, d = Math.sqrt(dx * dx + dy * dy) + .01, L = t === 'pre' ? 60 : 95, f = (d - L) * .02 * al; P[a].vx += dx / d * f; P[a].vy += dy / d * f; P[b].vx -= dx / d * f; P[b].vy -= dy / d * f });
+    N.forEach((n, i) => { const c = C[n.dom]; P[i].vx += (c[0] - P[i].x) * .012; P[i].vy += (c[1] - P[i].y) * .012; P[i].x += P[i].vx * .6; P[i].y += P[i].vy * .6; P[i].vx *= .6; P[i].vy *= .6 });
+  }
+  const svg = $('#svg'), vp = $('#vp'); let sel = null, hide = new Set();
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e };
+  const ge = E.map(([a, b, t]) => { const l = mk('line', {class: 'e ' + t, x1: P[a].x, y1: P[a].y, x2: P[b].x, y2: P[b].y}); vp.appendChild(l); return l });
+  const gn = N.map((n, i) => { const g = mk('g', {class: 'nd' + (read.has(n.id) ? ' read' : '') + (deep.has(n.id) || taught[n.id] ? ' lab' : ''), transform: `translate(${P[i].x},${P[i].y})`, tabindex: 0, role: 'button', 'aria-label': n.title});
+    g.appendChild(mk('circle', {r: 6 + n.lv * 2 + (deep.has(n.id) ? 3 : 0), fill: K.domains[n.dom].color, 'fill-opacity': taught[n.id] ? 1 : .72}));
+    const t = mk('text', {y: 22, 'text-anchor': 'middle'}); t.textContent = n.title; g.appendChild(t);
+    g.onclick = () => select(n.id); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n.id) } };
+    vp.appendChild(g); return g });
+  /* 平移縮放 */
+  let sc = .8, tx = 0, ty = 0;
+  const fit = () => { const r = svg.getBoundingClientRect(); tx = r.width / 2; ty = r.height / 2; sc = Math.min(r.width / 1100, r.height / 820) };
+  const apply = () => { vp.setAttribute('transform', `translate(${tx},${ty}) scale(${sc})`); svg.classList.toggle('zoomed', sc > 1.5) };
+  fit(); apply(); addEventListener('resize', () => { fit(); apply() });
+  let drag = null;
+  svg.addEventListener('pointerdown', e => { if (e.target.closest('.nd')) return; drag = {x: e.clientX, y: e.clientY, tx, ty}; svg.classList.add('drag'); svg.setPointerCapture(e.pointerId) });
+  svg.addEventListener('pointermove', e => { if (!drag) return; tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; apply() });
+  const up = () => { drag = null; svg.classList.remove('drag') }; svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  const zoom = (f, cx, cy) => { const r = svg.getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx - r.left; cy = cy == null ? r.height / 2 : cy - r.top; const ns = Math.max(.3, Math.min(5, sc * f)); tx = cx - (cx - tx) * ns / sc; ty = cy - (cy - ty) * ns / sc; sc = ns; apply() };
+  svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY) }, {passive: false});
+  $('#zi').onclick = () => zoom(1.3); $('#zo').onclick = () => zoom(1 / 1.3); $('#zr').onclick = () => { fit(); apply() };
+  /* 選取與資訊 */
+  function link(id) { const n = K.byId[id]; return '<button type="button" data-id="' + id + '" style="border-color:' + K.domains[n.dom].color + '">' + esc(n.title) + '</button>' }
+  function select(id) {
+    sel = id; mark(id); const n = K.byId[id], i = idx[id];
+    const nb = new Set([id, ...n.pre, ...n.next, ...n.see, ...n.back]);
+    gn.forEach((g, j) => { g.classList.toggle('sel', j === i); g.classList.toggle('dim', !nb.has(N[j].id)); g.classList.toggle('lab', nb.has(N[j].id) || deep.has(N[j].id) || !!taught[N[j].id]) });
+    ge.forEach((l, k) => { const [a, b] = E[k], on = a === i || b === i; l.classList.toggle('on', on); l.classList.toggle('dim', !on) });
+    const rel = [...new Set([...n.see, ...n.back])].filter(x => !n.pre.includes(x) && !n.next.includes(x));
+    
+    $('#info').innerHTML = '<h2>' + esc(n.title) + '</h2><div class="meta">' + esc(K.domains[n.dom].name) + '・' + lvTag(n.lv) + (read.has(id) ? '・已讀' : '') + '</div><p>' + esc(n.one) + '</p>'
+      + '<p><a class="btn" href="learn.html#' + id + '">' + (deep.has(id) ? '讀完整教材' : '開啟頁面（架構中）') + '</a></p>'
+      + (taught[id] ? '<p class="note">遊戲裡會用到這個概念。</p>' : '')
+      + (n.pre.length ? '<h3>先備概念</h3><div class="links">' + n.pre.map(link).join('') + '</div>' : '')
+      + (n.next.length ? '<h3>學完可以接</h3><div class="links">' + n.next.map(link).join('') + '</div>' : '')
+      + (rel.length ? '<h3>相關</h3><div class="links">' + rel.map(link).join('') + '</div>' : '');
+    $('#info').hidden = false; $('#info').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => select(b.dataset.id));
+    const r = svg.getBoundingClientRect(); tx = r.width / 2 - P[i].x * sc; ty = r.height / 2 - P[i].y * sc - 40; apply();
+  }
+  /* 領域篩選與搜尋 */
+  $('#filters').innerHTML = doms.map(d => '<button class="chipf" type="button" aria-pressed="true" data-d="' + d + '" style="--c:' + K.domains[d].color + '">' + K.domains[d].name + '</button>').join('');
+  const refresh = () => { const q = $('#q').value.trim().toLowerCase(); N.forEach((n, i) => { const off = hide.has(n.dom) || (q && !(n.title + n.one + n.id).toLowerCase().includes(q)); gn[i].style.display = off ? 'none' : ''; }); E.forEach(([a, b], k) => { ge[k].style.display = (gn[a].style.display === 'none' || gn[b].style.display === 'none') ? 'none' : '' }); drawList() };
+  $('#filters').insertAdjacentHTML('beforeend', '<span class="note" style="align-self:center;font-size:13px;color:var(--mute)">完整頁 ' + deep.size + ' / ' + N.length + '（大圓＝有完整頁）</span>');
+  $('#filters').onclick = e => { const b = e.target.closest('.chipf'); if (!b) return; const d = b.dataset.d; hide.has(d) ? hide.delete(d) : hide.add(d); b.setAttribute('aria-pressed', !hide.has(d)); refresh() };
+  $('#q').oninput = refresh;
+  /* 清單模式 */
+  function drawList() {
+    const q = $('#q').value.trim().toLowerCase();
+    $('#list').innerHTML = doms.filter(d => !hide.has(d)).map(d => { const ns = N.filter(n => n.dom === d && (!q || (n.title + n.one).toLowerCase().includes(q))).sort((a, b) => a.lv - b.lv); return ns.length ? '<details open><summary style="color:' + K.domains[d].color + '">' + K.domains[d].name + '（' + ns.length + '）</summary><ul>' + ns.map(n => '<li><button type="button" data-id="' + n.id + '">' + esc(n.title) + lvTag(n.lv) + (read.has(n.id) ? '<span class="lv">已讀</span>' : '') + '<small>' + esc(n.one) + '</small></button></li>').join('') + '</ul></details>' : '' }).join('') || '<p>找不到，換個關鍵字試試。</p>';
+    $('#list').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => { select(b.dataset.id) });
+  }
+  let listMode = false;
+  $('#mode').onclick = () => { listMode = !listMode; $('#list').hidden = !listMode; svg.style.visibility = listMode ? 'hidden' : ''; $('#zoom').hidden = listMode; $('#mode').textContent = listMode ? '圖譜模式' : '清單模式'; drawList() };
+  addEventListener('keydown', e => { if (e.key === 'Escape') { $('#info').hidden = true; sel = null; gn.forEach(g => g.classList.remove('sel', 'dim')); ge.forEach(l => l.classList.remove('on', 'dim')) } });
+  const h = decodeURIComponent(location.hash.slice(1)); if (h && K.byId[h]) select(h); else drawList();
+  window.KGVIEW = {select, nodes: N.length, edges: E.length, isList: () => listMode};
+  if (matchMedia('(max-width:700px)').matches) $('#mode').onclick();
+}
+setInterval(() => { if (document.visibilityState === 'visible') { try { const m = meta(); m.readMs = (m.readMs || 0) + 5000; localStorage.setItem(META, JSON.stringify(m)) } catch (e) {} } }, 5000);
+</script>
+</body>
+</html>
