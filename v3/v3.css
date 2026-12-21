@@ -244,3 +244,19 @@ p.risk{margin:0;font-size:13px;font-weight:800}p.risk.bad{color:#9A4B12}
 .nb{white-space:nowrap}
 .talk-card{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;text-align:left}
 .talk-card small{white-space:nowrap}
+
+/* B4 修正（UI）*/
+.evbig{float:right;width:112px;height:112px;object-fit:cover;object-position:50% 15%;border-radius:10px;margin:0 0 6px 10px}
+@media(min-width:900px){.evbig{width:150px;height:150px}.tiles.one{justify-items:center;height:clamp(180px,32vh,300px)}.tiles.one img{width:auto;max-width:100%;aspect-ratio:16/9;object-fit:contain;background:#1D2735}.talk .who img{height:clamp(130px,18vh,260px)}}
+@media(max-width:899px){.daily .evbig{float:right;width:112px;height:112px;margin:0 0 4px 8px}}
+.ev::after{content:"";display:block;clear:both}.ev .ans{clear:both}
+.hud .okr .m{display:grid;grid-template-columns:auto auto;gap:0 3px;align-items:center;justify-items:start}.hud .okr .m small{grid-column:1/-1;font-size:10px;line-height:1.2;color:#55677F;white-space:nowrap}
+fieldset button.sel{border-color:#1F6684;background:#CDE9F2;box-shadow:inset 0 0 0 2px #1F6684;font-weight:800}fieldset button.sel::before{content:"✓ "}
+.health li.mid{color:#8A5A12}
+@media(min-width:900px){.dmbox{display:none}}
+@media(max-width:899px){#chats{left:8px;right:8px}.chat{width:100%;flex:1}.heads{align-self:flex-end}}
+/* 定案條貼到畫面底，不留縫讓卡片從下面露出來 */
+.stage>.plan .bar{bottom:-16px;padding-bottom:calc(26px + env(safe-area-inset-bottom));margin-bottom:-16px}
+
+#toast.low{top:auto;bottom:10px}
+@media(max-width:899px){#toast.low{left:62px;transform:none;max-width:168px;bottom:12px}}

@@ -153,12 +153,12 @@
      條件：had 有任一張做完過；met 這一季開過；flag；tpl 有產業模板；open 這張還沒做；early 後面還有下一輪；away 工程師請假中；hi／lo 某位默契 65 以上／35 以下 */
   const card = (from, oppose, o) => Object.assign({from, oppose, need: [from], debt: 0, bad: [null, 'thin', 'harm'], sig: [[1, 0, 0], [1, 1, 0], [1, 0, 1]]}, o);
   const prompt = () => card('sales', 'eng', {soft: 1, custom: 1, sp: 3, est: [2, 5], gapt: 'legal', value: 1, loud: 1, fx: {ren: 8}, tax: {}, truths: [{fx: {ren: 8}}, {sp: 4, fx: {ren: 8}}, {fx: {ren: 5, trust: -2}}]});
-  D.chain = {on: true, who: ['ceo', 'sales', 'eng', 'design', 'cs'], hi: 65, lo: 35, dm: 3, yes: 50,
+  D.chain = {on: true, who: ['ceo', 'sales', 'eng', 'design', 'cs'], hi: 65, lo: 35, dm: 3, yes: 50, same: 3, soften: 10,   /* 私訊：一輪找幾位主管；同一位主管一輪最多談幾張（第二張起不算次數）；沒同意的下一輪再談，門檻每次降多少 */
     custom: {start: 4, per: 2, max: 4, clear: 2, lose: {ren: -3}, tired: 6, burst: 7},   /* 舊客製：開局幾份、幾份鎖 1 SP、最多鎖幾點、清一次少幾份 */
     evLo: {eng: 46, design: 42, cs: 48},   /* 第 3 輪起，低默契事件比代價早來（TC：放寬，正常玩也看得到）。第 2 輪和沒寫的照 lo */
-    buf: 2, full: 2, vol: 1, volOut: 2, away: 3, items: 2, rush: {at: [3, 4], fx: {ren: 6}, bump: -8, broke: -14, eng: -6},
+    buf: 2, full: 2, vol: 1, volOut: 2, away: 3, items: 2, rush: {at: [3, 4], cards: ['R1', 'R2'], bump: -8, broke: -14, eng: -6},
     miss: -8, soft: -4, ask: 2, ship: {sales: 6, eng: -8}, hold: {rel: {sales: -6}, fx: {ren: -2}}, bugup: 20, evalGm: 4,
-    like: {B08: {cs: 8}, B09: {cs: 6}, B13: {cs: 4, design: 4}, B15: {cs: 4}, C1: {design: -8}, C2: {design: -8}, C3: {design: -8}, C4: {design: -8}},   /* 上線時，挺的、反對的主管默契怎麼變（規格「在意、反對」） */ renOk: -5,   /* renOk：有交付的那一輪，客戶期待也在往上，續約率照樣掉一點；不然會一直頂在 100，後果看不出來 */
+    like: {B08: {cs: 8}, B09: {cs: 6}, B13: {cs: 4, design: 4}, B15: {cs: 4}, C1: {design: -8}, C2: {design: -8}, C3: {design: -8}, C4: {design: -8}},   /* 上線時，挺的、反對的主管默契怎麼變（規格「在意、反對」） */ renOk: -5,   /* renOk：有交付的那一輪，客戶期待也在往上，續約率照樣掉一點；剛證實有人用的那一輪不扣 */
     boom: {sla: {trust: -3}, rosy: -10, cs: -3},
     enter: {1: ['B01', 'B02', 'B03', 'B08', 'B09', 'B10', 'C3'], 2: ['B11', 'B12', 'B13', 'B14'], 3: ['B04', 'B06', 'B15', 'B16', 'C2'], 4: ['B05', 'B07', 'C1'], 5: ['C4']},
     links: [{to: 'B01', from: 'B02', sp: -1}, {to: 'B07', from: 'B08', sp: 0, know: 1}],
@@ -173,54 +173,56 @@
       C1: prompt(), C2: prompt(), C3: prompt(), C4: prompt(),
       R1: card('sales', null, {sp: 2, est: [1, 3], gapt: 'client', value: 1, fx: {ren: 6}, tax: {}, truths: [{}, {}, {sp: 3}]}), R2: card('sales', null, {sp: 2, est: [1, 3], gapt: 'client', value: 1, fx: {ren: 6}, tax: {}, truths: [{}, {}, {sp: 3}]})
     },
+    /* 每個事件都要宣告（TC 2026-12-21）：max 每季上限；cool 兩次之間至少隔幾輪（max 是 1 的不用寫）；from／to 第幾輪之間；pre 前置條件（字彙見 rules.js 的 when）；
+       via 由哪些事件或卡引出，沒有先發生就不會來；mood 主管默契要到。規則只從 ready() 一個地方放行，test/v3-chain.js 用 500 季檢查。 */
     events: {
       /* ERP 全自動退款（立暉家電） */
-      E01: {who: ['sales', 'ceo'], must: 1, art: ['evp-E01', 'ev-bigclient'], fx: {ren: -4}, alt: [{if: {hi: 'sales'}, fx: {ren: -2}, by: {kind: 'mood', id: 'sales'}}],
+      E01: {max: 1, from: 3, pre: {unplanned: 'B01'}, who: ['sales', 'ceo'], must: 1, art: ['evp-E01', 'ev-bigclient'], fx: {ren: -4}, alt: [{if: {hi: 'sales'}, fx: {ren: -2}, by: {kind: 'mood', id: 'sales'}}],
         opts: [{id: 'discount', fx: {ren: 6, gm: -5}}, {id: 'semi', when: {had: ['B02']}, fx: {ren: 8}}, {id: 'promise', when: {open: 'B01', early: 1}, vow: 'B01'}, {id: 'floor', when: {flag: 'floor'}, fx: {ren: 6, gm: -2}}]},
-      E09: {who: ['eng', 'sales'], art: ['evp-E09', 'ev-interrupt'], req: 'B01', stop: {cards: ['B11']}, omen: {put: ['B11'], meet: ['spike']},
+      E09: {max: 1, via: ['B01'], who: ['eng', 'sales'], art: ['evp-E09', 'ev-interrupt'], req: 'B01', stop: {cards: ['B11']}, omen: {put: ['B11'], meet: ['spike']},
         opts: [{id: 'hotfix', fx: {arch: -12}, debt: 1, go: [['refund', 1]]}, {id: 'redo', when: {away: 0}, sp: 3, rel: {sales: 6}}, {id: 'manual', when: {away: 0}, fx: {ren: -8}, rel: {sales: -8}, vol: 1}]},
-      refund: {who: ['sales', 'cs'], art: ['evp-refund', 'ev-data-down'], fx: {trust: -10, ren: -6}, alt: [{if: {had: ['B06']}, fx: {trust: -2}, by: {kind: 'card', id: 'B06'}, safe: 1}], go: [['E04', 1, {no: ['B06']}]], opts: [{id: 'ok'}]},
-      E04: {who: ['ceo', 'eng'], art: ['evp-E04', 'ev-legal'], opts: [{id: 'stop', fx: {trust: 4}, sp: 3}, {id: 'records', fx: {trust: -7}, rel: {ceo: -8}}, {id: 'proof', when: {met: 'legal'}, fx: {trust: 6}}, {id: 'approve', when: {had: ['B02']}, fx: {trust: 4}}]},
+      refund: {max: 1, via: ['E09'], who: ['sales', 'cs'], art: ['evp-refund', 'ev-data-down'], fx: {trust: -10, ren: -6}, alt: [{if: {had: ['B06']}, fx: {trust: -2}, by: {kind: 'card', id: 'B06'}, safe: 1}], go: [['E04', 1, {no: ['B06']}]], opts: [{id: 'ok'}]},
+      E04: {max: 1, via: ['refund'], who: ['ceo', 'eng'], art: ['evp-E04', 'ev-legal'], opts: [{id: 'stop', fx: {trust: 4}, sp: 3}, {id: 'records', fx: {trust: -7}, rel: {ceo: -8}}, {id: 'proof', when: {met: 'legal'}, fx: {trust: 6}}, {id: 'approve', when: {had: ['B02']}, fx: {trust: 4}}]},
       /* 給客戶看的 AI 成效報表 */
-      E06: {who: ['cs', 'sales'], art: ['evp-E06', 'ev-data-up'], req: 'B12', fx: {trust: -8}, stop: {cards: ['B06']}, cut: {cards: ['B13'], meet: ['user']}, omen: {put: ['B06'], meet: []},
+      E06: {max: 1, via: ['B12'], who: ['cs', 'sales'], art: ['evp-E06', 'ev-data-up'], req: 'B12', fx: {trust: -8}, stop: {cards: ['B06']}, cut: {cards: ['B13'], meet: ['user']}, omen: {put: ['B06'], meet: []},
         opts: [{id: 'recount', fx: {ren: -4, trust: 5}}, {id: 'floor', fx: {trust: 3}, sp: 2}, {id: 'watch', fx: {trust: -3}, rel: {design: -8}, go: [['noHuman', 1]]}]},
-      noHuman: {who: ['cs'], art: ['evp-noHuman', 'ev-complaint'], fx: {trust: -10}, rel: {cs: -6}, alt: [{if: {had: ['B13']}, fx: {trust: -3}, by: {kind: 'card', id: 'B13'}}, {if: {had: ['B15']}, fx: {trust: -3}, by: {kind: 'card', id: 'B15'}}], cut: {cards: [], meet: ['user']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
-      regul: {who: ['ceo', 'cs'], art: ['evp-regul', 'ev-legal'], opts: [{id: 'explain', fx: {ren: -6, trust: 4}}, {id: 'delay', sp: 2, go: [['regul', 1]]}]},
-      E12: {who: ['ceo', 'sales'], art: ['evp-E12', 'ev-data-up'], req: 'B12', fx: {ren: 6, trust: 5}, opts: [{id: 'steady', fx: {trust: 2}}, {id: 'all', fx: {ren: 5, arch: -8}, debt: 1}, {id: 'price', fx: {gm: 3, trust: -2}}]},
+      noHuman: {max: 1, via: ['E06'], who: ['cs'], art: ['evp-noHuman', 'ev-complaint'], fx: {trust: -10}, rel: {cs: -6}, alt: [{if: {had: ['B13']}, fx: {trust: -3}, by: {kind: 'card', id: 'B13'}}, {if: {had: ['B15']}, fx: {trust: -3}, by: {kind: 'card', id: 'B15'}}], cut: {cards: [], meet: ['user']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
+      regul: {max: 2, cool: 1, via: ['noHuman', 'three', 'regul'], who: ['ceo', 'cs'], art: ['evp-regul', 'ev-legal'], opts: [{id: 'explain', fx: {ren: -6, trust: 4}}, {id: 'delay', when: {more: 'regul'}, sp: 2, go: [['regul', 1]]}]},
+      E12: {max: 1, via: ['B12'], who: ['ceo', 'sales'], art: ['evp-E12', 'ev-data-up'], req: 'B12', fx: {ren: 6, trust: 5}, opts: [{id: 'steady', fx: {trust: 2}}, {id: 'all', fx: {ren: 5, arch: -8}, debt: 1}, {id: 'price', fx: {gm: 3, trust: -2}}]},
       /* 簡單問題改用便宜模型 */
-      E02: {who: ['eng', 'ceo'], art: ['evp-E02', 'ev-data-down'], opts: [{id: 'keep', fx: {gm: -2}}, {id: 'part', when: {open: 'B07'}, enter: 'B07'}, {id: 'all', fx: {gm: 4, trust: -8}, go: [['E03', 1]]}, {id: 'eval', when: {had: ['B08'], flag: 'cases'}, fx: {gm: 6}}]},
-      E03: {who: ['ceo', 'eng'], art: ['evp-E03', 'ev-complaint'], fx: {trust: -6}, stop: {cards: ['B08']}, omen: {put: ['B08', 'B09'], meet: []},
+      E02: {max: 1, from: 2, who: ['eng', 'ceo'], art: ['evp-E02', 'ev-data-down'], opts: [{id: 'keep', fx: {gm: -2}}, {id: 'part', when: {open: 'B07'}, enter: 'B07'}, {id: 'all', fx: {gm: 4, trust: -8}, go: [['E03', 1]]}, {id: 'eval', when: {had: ['B08'], flag: 'cases'}, fx: {gm: 6}}]},
+      E03: {max: 1, via: ['B07', 'E02'], who: ['ceo', 'eng'], art: ['evp-E03', 'ev-complaint'], fx: {trust: -6}, stop: {cards: ['B08']}, omen: {put: ['B08', 'B09'], meet: []},
         opts: [{id: 'back', fx: {trust: 4}, sp: 3, alt: [{if: {had: ['B09']}, fx: {trust: 6}, sp: 1, by: {kind: 'card', id: 'B09'}}]}, {id: 'block', fx: {trust: 4, ren: -4}, vol: 1, go: [['dumb', 1]]}, {id: 'prompt', fx: {arch: -5, trust: -2}, debt: 1, go: [['news2', 1]]}]},
-      news2: {who: ['ceo'], art: ['evp-news2', 'ev-complaint'], fx: {trust: -12}, rel: {ceo: -14}, stop: {cards: ['B08']}, opts: [{id: 'ok'}]},
-      dumb: {who: ['design', 'cs'], art: ['evp-dumb', 'ev-prompt-ver'], stop: {cards: ['B15']}, opts: [{id: 'tune', fx: {ren: 2}, sp: 1}, {id: 'ignore', fx: {ren: -3}}]},
+      news2: {max: 1, via: ['E03'], who: ['ceo'], art: ['evp-news2', 'ev-complaint'], fx: {trust: -12}, rel: {ceo: -14}, stop: {cards: ['B08']}, opts: [{id: 'ok'}]},
+      dumb: {max: 1, via: ['E03'], who: ['design', 'cs'], art: ['evp-dumb', 'ev-prompt-ver'], stop: {cards: ['B15']}, opts: [{id: 'tune', fx: {ren: 2}, sp: 1}, {id: 'ignore', fx: {ren: -3}}]},
       /* 客製化 Prompt */
-      contract: {who: ['sales'], art: ['evp-contract', 'ev-legal'], opts: [{id: 'yes', fx: {ren: 3}, stuck: 1}, {id: 'year', rel: {sales: -5}}]},
-      E07: {who: ['eng', 'design'], art: ['evp-E07', 'ev-overtime'], again: 3, stop: {cards: ['B10']}, opts: [{id: 'less', sp: 2, rel: {eng: 6}}, {id: 'clear', fx: {ren: -6}, free: 2}, {id: 'push', fx: {arch: -5, trust: -4}, rel: {eng: -6}, go: [['leave', 1]]}]},
-      leave: {who: ['eng'], art: ['evp-leave', 'ev-overtime'], away: 2, stop: {cards: ['B10']}, opts: [{id: 'ok'}]},
-      E11: {who: ['eng'], art: ['evp-E11', 'ev-prompt-ver'], again: 3, opts: [{id: 'ignore', flag: 'bugup'}, {id: 'pay', free: 3, sp: 5}]},
-      wizard: {who: ['design', 'cs'], art: ['evp-wizard', 'ev-scope'], opts: [{id: 'help', fx: {gm: -3}}, {id: 'lock', fx: {ren: -3}}]},
+      contract: {max: 2, cool: 1, via: ['C1', 'C2', 'C3', 'C4'], who: ['sales'], art: ['evp-contract', 'ev-legal'], opts: [{id: 'yes', fx: {ren: 3}, stuck: 1}, {id: 'year', rel: {sales: -5}}]},
+      E07: {max: 2, cool: 4, from: 2, pre: {any: [{full: 2}, {custom: 6}]}, who: ['eng', 'design'], art: ['evp-E07', 'ev-overtime'], stop: {cards: ['B10']}, opts: [{id: 'less', sp: 2, rel: {eng: 6}}, {id: 'clear', fx: {ren: -6}, free: 2}, {id: 'push', fx: {arch: -5, trust: -4}, rel: {eng: -6}, go: [['leave', 1]]}]},
+      leave: {max: 2, cool: 2, via: ['E07'], who: ['eng'], art: ['evp-leave', 'ev-overtime'], away: 2, stop: {cards: ['B10']}, opts: [{id: 'ok'}]},
+      E11: {max: 2, cool: 4, pre: {custom: 7}, who: ['eng'], art: ['evp-E11', 'ev-prompt-ver'], opts: [{id: 'ignore', flag: 'bugup'}, {id: 'pay', free: 3, sp: 5}]},
+      wizard: {max: 1, via: ['B16'], who: ['design', 'cs'], art: ['evp-wizard', 'ev-scope'], opts: [{id: 'help', fx: {gm: -3}}, {id: 'lock', fx: {ren: -3}}]},
       /* 插單：選項由規則產生（later、buffer、take、swap、data） */
-      rush: {who: ['sales', 'ceo'], huddle: 1, must: 1, art: ['evp-rush', 'ev-bigclient'], opts: []},
+      rush: {max: 1, from: 3, to: 4, who: ['sales', 'ceo'], huddle: 1, must: 1, art: ['evp-rush', 'ev-bigclient'], opts: []},
       /* 客服量 */
-      repeat: {who: ['cs'], art: ['evp-repeat', 'ev-complaint'], stop: {cards: ['B14']}, opts: [{id: 'kb', fx: {ren: 3}, sp: 2}, {id: 'hand', vol: 1}, {id: 'ignore', fx: {ren: -4}, go: [['three', 1]]}]},
-      three: {who: ['cs'], art: ['evp-three', 'ev-complaint'], fx: {ren: -6, trust: -4}, stop: {cards: ['B14']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
-      flood: {who: ['cs'], art: ['evp-flood', 'ev-overtime'], again: 1, opts: [{id: 'borrow', sp: 3, rel: {cs: 6}}, {id: 'ai', fx: {trust: -6}, go: [['promiseAi', 1]]}, {id: 'slow', fx: {ren: -3}}]},
-      promiseAi: {who: ['cs', 'ceo'], art: ['evp-promiseAi', 'ev-complaint'], fx: {trust: -8}, rel: {cs: -8}, alt: [{if: {had: ['B02']}, fx: {trust: -2}, by: {kind: 'card', id: 'B02'}, safe: 1}], cut: {cards: ['B06'], meet: []}, opts: [{id: 'ok'}]},
+      repeat: {max: 1, from: 3, who: ['cs'], art: ['evp-repeat', 'ev-complaint'], stop: {cards: ['B14']}, opts: [{id: 'kb', fx: {ren: 3}, sp: 2}, {id: 'hand', vol: 1}, {id: 'ignore', fx: {ren: -4}, go: [['three', 1]]}]},
+      three: {max: 1, via: ['repeat'], who: ['cs'], art: ['evp-three', 'ev-complaint'], fx: {ren: -6, trust: -4}, stop: {cards: ['B14']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
+      flood: {max: 3, cool: 2, pre: {vol: 1}, who: ['cs'], art: ['evp-flood', 'ev-overtime'], opts: [{id: 'borrow', sp: 3, rel: {cs: 6}}, {id: 'ai', fx: {trust: -6}, go: [['promiseAi', 1]]}, {id: 'slow', fx: {ren: -3}}]},
+      promiseAi: {max: 2, cool: 1, via: ['flood'], who: ['cs', 'ceo'], art: ['evp-promiseAi', 'ev-complaint'], fx: {trust: -8}, rel: {cs: -8}, alt: [{if: {had: ['B02']}, fx: {trust: -2}, by: {kind: 'card', id: 'B02'}, safe: 1}], cut: {cards: ['B06'], meet: []}, opts: [{id: 'ok'}]},
       /* 市場 */
-      E05: {w: 2, from: 3, who: ['sales', 'design'], art: ['evp-E05', 'ev-scope'], fx: {ren: -7}, opts: [{id: 'plan', fx: {trust: 2}, rel: {sales: -5}}, {id: 'hurry', fx: {ren: 6, arch: -5}, sp: 1, debt: 1}, {id: 'help', fx: {ren: 3, gm: -3}}, {id: 'template', when: {tpl: 1}, fx: {ren: 6}}]},
-      E08: {w: 2, from: 3, who: ['eng', 'sales'], art: ['evp-E08', 'ev-data-up'], fx: {gm: -6}, alt: [{if: {had: ['B07']}, fx: {gm: -3}, by: {kind: 'card', id: 'B07'}}], opts: [{id: 'limit', fx: {gm: 2, trust: -5}}, {id: 'all', fx: {ren: 2, gm: -2}}, {id: 'tune', fx: {gm: 1}, sp: 1}]},
-      E10: {w: 2, from: 1, who: ['sales'], art: ['evp-E10', 'ev-bigclient'], opts: [{id: 'no', rel: {sales: -3}}, {id: 'take', fx: {gm: 3, trust: 4}, flag: 'sla'}]},
-      /* 主管默契：mood＝[誰, hi｜lo]，整季各一次 */
-      brief: {mood: ['ceo', 'hi'], who: ['ceo'], art: ['evp-brief', 'ev-data-up'], opts: [{id: 'data', rel: {ceo: 3, sales: 3, eng: 3, design: 3, cs: 3}}, {id: 'good', flag: 'rosy'}]},
-      midrev: {mood: ['ceo', 'lo'], who: ['ceo'], art: ['evp-midrev', 'ev-data-down'], eat: 2, opts: [{id: 'ok'}]},
-      floor: {mood: ['sales', 'hi'], who: ['sales'], art: ['evp-floor', 'ev-bigclient'], opts: [{id: 'ok', flag: 'floor'}]},
-      doubt: {mood: ['sales', 'lo'], who: ['sales', 'ceo'], art: ['evp-doubt', 'ev-scope'], opts: [{id: 'none', rel: {ceo: -5}}, {id: 'data', when: {met: 'data'}, rel: {ceo: 3}}]},
-      volunteer: {mood: ['eng', 'hi'], who: ['eng'], art: ['evp-volunteer', 'ev-prompt-ver'], opts: [{id: 'ok', free: 2}]},
-      noship: {mood: ['eng', 'lo'], who: ['eng'], art: ['evp-noship', 'ev-bug'], opts: [{id: 'ok', flag: 'noship'}]},
-      video: {mood: ['design', 'hi'], who: ['design'], art: ['evp-video', 'ev-complaint'], opts: [{id: 'ok', reveal: 1}]},
-      vent: {mood: ['design', 'lo'], who: ['design', 'ceo'], art: ['evp-vent', 'ev-complaint'], rel: {ceo: -4}, opts: [{id: 'ok'}]},
-      listen: {mood: ['cs', 'hi'], who: ['cs'], art: ['evp-listen', 'ev-complaint'], opts: [{id: 'ok', reveal: 1}]},
-      csLeave: {mood: ['cs', 'lo'], who: ['cs'], art: ['evp-csLeave', 'ev-overtime'], stop: {cards: ['B13']}, opts: [{id: 'ignore', flag: 'volUp'}, {id: 'promise', when: {can: 'B13', early: 1}, vow: 'B13'}]}
+      E05: {max: 2, cool: 2, w: 2, from: 3, who: ['sales', 'design'], art: ['evp-E05', 'ev-scope'], fx: {ren: -7}, opts: [{id: 'plan', fx: {trust: 2}, rel: {sales: -5}}, {id: 'hurry', fx: {ren: 6, arch: -5}, sp: 1, debt: 1}, {id: 'help', fx: {ren: 3, gm: -3}}, {id: 'template', when: {tpl: 1}, fx: {ren: 6}}]},
+      E08: {max: 2, cool: 2, w: 2, from: 3, who: ['eng', 'sales'], art: ['evp-E08', 'ev-data-up'], fx: {gm: -6}, alt: [{if: {had: ['B07']}, fx: {gm: -3}, by: {kind: 'card', id: 'B07'}}], opts: [{id: 'limit', fx: {gm: 2, trust: -5}}, {id: 'all', fx: {ren: 2, gm: -2}}, {id: 'tune', fx: {gm: 1}, sp: 1}]},
+      E10: {max: 2, cool: 2, w: 2, from: 1, who: ['sales'], art: ['evp-E10', 'ev-bigclient'], opts: [{id: 'no', rel: {sales: -3}}, {id: 'take', fx: {gm: 3, trust: 4}, flag: 'sla'}]},
+      /* 主管默契：mood＝[誰, hi｜lo]，整季各一次。向執行長簡報、季中檢討只在季中（第 3、4 輪） */
+      brief: {max: 1, from: 3, to: 4, mood: ['ceo', 'hi'], who: ['ceo'], art: ['evp-brief', 'ev-data-up'], opts: [{id: 'data', rel: {ceo: 3, sales: 3, eng: 3, design: 3, cs: 3}}, {id: 'good', flag: 'rosy'}]},
+      midrev: {max: 1, from: 3, to: 4, nobuf: 1, mood: ['ceo', 'lo'], who: ['ceo'], art: ['evp-midrev', 'ev-data-down'], opts: [{id: 'ok', sp: 2}]},
+      floor: {max: 1, from: 2, mood: ['sales', 'hi'], who: ['sales'], art: ['evp-floor', 'ev-bigclient'], opts: [{id: 'ok', flag: 'floor'}]},
+      doubt: {max: 1, from: 2, mood: ['sales', 'lo'], who: ['sales', 'ceo'], art: ['evp-doubt', 'ev-scope'], opts: [{id: 'none', rel: {ceo: -5}}, {id: 'data', when: {met: 'data'}, rel: {ceo: 3}}]},
+      volunteer: {max: 1, from: 2, pre: {stock: 1}, mood: ['eng', 'hi'], who: ['eng'], art: ['evp-volunteer', 'ev-prompt-ver'], opts: [{id: 'ok', free: 2}]},
+      noship: {max: 1, from: 2, to: 5, mood: ['eng', 'lo'], who: ['eng'], art: ['evp-noship', 'ev-bug'], opts: [{id: 'ok', flag: 'noship'}]},
+      video: {max: 1, from: 2, mood: ['design', 'hi'], who: ['design'], art: ['evp-video', 'ev-complaint'], opts: [{id: 'ok', reveal: 1}]},
+      vent: {max: 1, from: 2, mood: ['design', 'lo'], who: ['design', 'ceo'], art: ['evp-vent', 'ev-complaint'], rel: {ceo: -4}, opts: [{id: 'ok'}]},
+      listen: {max: 1, from: 2, mood: ['cs', 'hi'], who: ['cs'], art: ['evp-listen', 'ev-complaint'], opts: [{id: 'ok', reveal: 1}]},
+      csLeave: {max: 1, from: 2, to: 5, mood: ['cs', 'lo'], who: ['cs'], art: ['evp-csLeave', 'ev-overtime'], stop: {cards: ['B13']}, opts: [{id: 'ignore', flag: 'volUp'}, {id: 'promise', when: {can: 'B13', early: 1}, vow: 'B13'}]}
     }
   };
   root.V3D = D; if (typeof module !== 'undefined' && module.exports) module.exports = D;

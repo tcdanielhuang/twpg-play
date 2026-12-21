@@ -86,10 +86,10 @@
     return `<ol class="flow" aria-label="這一輪的步驟">${ids.map((id, i) => `<li class="${i < at ? 'past' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(T[id])}</li>`).join('')}</ol>` };
   function hud(v) {
     const q = v.gateReq, have = q ? q.flow.have + '／' + q.flow.need : '';
-    const m = v.metrics.map(x => `<span class="m${danger(x) ? ' danger' : ''}" title="${esc(met(x.id))}">${ico(MICON[x.id] || 'm-goal')}<b>${x.v}</b></span>`).join('');
+    const m = v.metrics.map(x => `<span class="m${danger(x) ? ' danger' : ''}" title="${esc(met(x.id))}">${ico(MICON[x.id] || 'm-goal')}<b>${x.v}</b><small>${esc(met(x.id))}</small></span>`).join('');
     const label = 'OKR：' + v.metrics.map(x => met(x.id) + ' ' + x.v).join('、') + (q ? '、上線 ' + have : '');
     return `<header class="hud">${me(v)}<div class="where"><b>${esc(U().sprint(v.sprint))}${tut ? '・教學' : ''}</b>${tut ? '' : track(v)}${flow(v)}</div>
-      ${btn(m + (q ? `<span class="m" title="${esc(gateWhen(v))}">${ico(v.gateAt === v.sprint ? 'milestone' : 'm-goal')}<b>${have}</b></span>` : ''), {ui: 'chan', id: 'okr'}, 'okr').replace('<button', `<button aria-label="${esc(label)}"`)}
+      ${btn(m + (q ? `<span class="m" title="${esc(gateWhen(v))}">${ico(v.gateAt === v.sprint ? 'milestone' : 'm-goal')}<b>${have}</b><small>${esc((U().gateItem || {}).flow || '上線')}</small></span>` : ''), {ui: 'chan', id: 'okr'}, 'okr').replace('<button', `<button aria-label="${esc(label)}"`)}
       <nav class="tabs" aria-label="頻道">${CHANS.map(id => chanBtn(v, id)).join('')}</nav></header>`;
   }
   /* 底列：設定在左下角、提示、手機的私訊 */
@@ -110,14 +110,14 @@
   /* 動作回饋：一次一則，2 到 3 秒自己消失，不擋操作 */
   const toaster = document.body.appendChild(Object.assign(document.createElement('div'), {id: 'toast'})); toaster.setAttribute('role', 'status');
   let toastTimer = 0;
-  const toast = L => { clearTimeout(toastTimer); toaster.innerHTML = L.map(t => `<p><span>${t}</span></p>`).join(''); toaster.classList.toggle('on', !!L.length); if (L.length) toastTimer = setTimeout(() => toast([]), 2600) };
+  const toast = L => { clearTimeout(toastTimer); toaster.innerHTML = L.map(t => `<p><span>${t}</span></p>`).join(''); toaster.classList.toggle('on', !!L.length); toaster.classList.toggle('low', !!S && ['release', 'end', 'push', 'gate'].includes(V3.view(S).phase)); if (L.length) toastTimer = setTimeout(() => toast([]), 2600) };
   const team = v => v.people.map(p => p.id);
   /* 默契 65／35 的提示：只放在 i 圖示裡 */
   const relTip = v => v.ch ? info(U().relTip) : '';
   const arrow = p => p.dir ? `<i class="${p.dir > 0 ? 'up' : 'down'}" role="img" aria-label="好感${p.big ? '明顯' : ''}${p.dir > 0 ? '上升' : '下降'}">${(p.dir > 0 ? '▲' : '▼').repeat(p.big ? 2 : 1)}</i>` : '';
   /* Slack 式側欄：頻道＋每個人一個私訊。手機的頻道在狀態列下面，私訊收在「私訊」 */
   const people = v => team(v).map(id => { const p = v.people.find(x => x.id === id) || {}; return btn(`${face(id, 28, p.mood)}<span>${esc(cast(id).name)}<small>${esc(cast(id).role)}</small></span>`, {ui: 'dm', id}) }).join('');
-  const nav = v => `<h2>頻道</h2>${CHANS.map(id => chanBtn(v, id)).join('')}<h2>${ico('mail')}${esc(tx('dm'))}${relTip(v)}</h2>${people(v)}`;
+  const nav = v => `<h2>頻道</h2>${CHANS.map(id => chanBtn(v, id)).join('')}<h2>${ico('mail')}${esc(v.ch && v.dm.max ? U().dmTitle(v.dm.left, v.dm.max) : tx('dm'))}${relTip(v)}</h2>${v.ch && v.dm.why ? `<p class="hint">${esc(U().dmCeo)}</p>` : ''}${people(v)}`;
 
   /* 上線門檻與勝利判定：數字直接讀 data，規則由 Gameplay 定 */
   function winBox() {
@@ -161,7 +161,7 @@
     const basis = o => [P.basis[o.id], o.needs && P.needs[o.needs]].filter(Boolean).join('；');
     return `<section class="talk"><div class="top"><h1 tabindex="-1">${esc(P.title)}</h1></div><p class="cause">${cardName(s.id)}${s.skips > 1 ? `・${esc(P.skips(s.skips))}` : ''}</p>
       <div class="say" aria-live="polite">${says(v, [C(s.id).drop], mad)}</div>
-      <div class="ans dock">${s.opts.map(o => btn(`${esc(say(o))}<small>${esc(basis(o))}</small>`, {a: 'opt', i: o.i})).join('')}</div></section>`;
+      <div class="ans dock">${s.opts.map(o => btn(`${esc(say(o))}<small>${esc([basis(o), o.ask && U().ask(o.ask.sp, o.ask.left)].filter(Boolean).join(' '))}</small>`, {a: 'opt', i: o.i})).join('')}</div></section>`;
   }
 
   /* 開場對話：先選一句，看到回應，再按繼續 */
@@ -179,7 +179,7 @@
   const STORY = {E01: 'sc-story-bigclient', E02: 'sc-story-prompt', E10: 'sc-story-bigclient', E11: 'sc-story-fork'};
   /* Daily：事件卡並列（最多 3 張），每張都選完才能結束。舊規則只有一張（scene 本身） */
   const dailyItems = v => (v.scene || {}).items || [Object.assign({key: v.scene.id, kind: 'event', pic: STORY[v.scene.id], icon: EVPIC[v.scene.id]}, v.scene)];
-  const optCost = o => o ? [o.late > 0 ? '季末沒有下一輪：東西會晚到，續約率跟著掉' : o.sp ? `吃掉下輪 ${o.sp} 點` : '', o.debt ? `${DEBT().name} +${o.debt}` : '', o.vol ? U().volUp(o.vol) : '', o.free ? U().freeCustom(o.free) : '', o.vow ? U().vow(C(o.vow).name) : '', o.broke ? U().broke : '', o.later ? U().later : ''].filter(Boolean).join('・') : '';
+  const optCost = o => o ? [effects(o.fx), o.add && U().addCard(C(o.add.id).name, o.add.sp), (o.mood || []).map(m => U().moodChange(cast(m.who).name, m.dir)).join('、'), o.ask && U().ask(o.ask.sp, o.ask.left), o.late > 0 ? '季末沒有下一輪：東西會晚到，續約率跟著掉' : o.sp ? `吃掉下輪 ${o.sp} 點` : '', o.debt ? `${DEBT().name} +${o.debt}` : '', o.vol ? U().volUp(o.vol) : '', o.free ? U().freeCustom(o.free) : '', o.vow ? U().vow(C(o.vow).name) : '', o.broke ? U().broke : '', o.later ? U().later : ''].filter(Boolean).join('・') : '';
   /* 擋下事件的原因：卡、會議、默契、緩衝 */
   const savedBy = (why, part) => { const T = (X().chain || {}).saved; if (!T || !why) return '';
     const r = why.kind === 'card' ? T.card[why.id] || T.other(C(why.id).name) : why.kind === 'buffer' ? T.buffer : (T[why.kind] || {})[why.id] || T.other(why.kind === 'meet' ? meeting(why.id).name : cast(why.id).name);
@@ -212,11 +212,11 @@
   const needText = (c, only) => c.need.filter(n => !only || n.who === only).map(n => `<span class="nb">${only ? '' : n.who ? esc(cast(n.who).name) : '<span aria-label="還不知道是誰">？</span>'}<small>（${esc(tx('role')[n.role])}${n.soft ? '，' + esc(U().soft) : ''}）</small>${n.aligned ? ' ' + (n.ok ? '✓' : esc(U().disagree)) : ''}</span>`).join('、');
   const dmBox = v => v.ch ? `<div class="dmbox"><h2>${ico('mail')}${esc(U().dmTitle(v.dm.left, v.dm.max))}${info(U().dmTip, U().relTip)}</h2>${v.dm.why ? `<p class="hint">${esc(U().dmCeo)}</p>` : ''}<div class="who5">${team(v).map(id => { const p = v.people.find(x => x.id === id) || {}; return btn(`${face(id, 36, p.mood)}<small>${esc(cast(id).name)}</small>`, {ui: 'dm', id}) }).join('')}</div></div>` : '';
   /* 私訊視窗裡的「談卡片」和這一輪的回覆 */
-  const dmTalk = (v, id) => { if (!v.ch) return ''; const T = X().chain.dm;
-    const said = v.dm.log.filter(x => x.who === id).map(x => `<p class="bubble mine">${esc(C(x.card).name)}</p>${[(x.role ? (x.ok ? T.agree : T.refuse) : T.wrong)[id], x.hint && T.hint[x.hint]].filter(Boolean).map(l => `<p class="bubble">${esc(line(l).text)}</p>`).join('')}`).join('');
-    const talked = c => v.dm.log.some(x => x.card === c.id && x.who === id) || c.need.some(n => n.who === id && n.aligned);
+  const dmReply = (x, id) => { const T = X().chain.dm; return [(x.role === 'ask' ? (x.ok ? T.askOk : T.askNo) : x.role ? (x.ok ? T.agree : T.refuse) : T.wrong)[id], x.hint && T.hint[x.hint]].filter(Boolean).map(l => line(l).text) };
+  const dmTalk = (v, id) => { if (!v.ch) return ''; const said = '';
+    const mine = c => c.need.find(n => n.who === id) || {}, talked = c => mine(c).why === 'card-done';
     const open = v.phase === 'prep', list = open ? v.cards.filter(c => c.st === 'open' && c.kind !== 'debt' && c.need.some(n => n.who === id)) : [];
-    return said + (!open ? `<p class="hint">${esc(U().dmClosed)}</p>` : !list.length ? `<p class="hint">${esc(U().dmNone)}</p>` : '') + (list.length ? `<h3>${esc(U().talkCard(v.dm.left))}</h3>${list.map(c => btn(`${esc(C(c.id).name)}<small>${talked(c) ? '✓ ' + esc(U().talked) : needText(c, id)}</small>`, Object.assign({a: 'dm', card: c.id, who: id}, talked(c) || !v.dm.left ? {off: false} : {}), 'wide talk-card')).join('')}` : '') };
+    return said + (!open ? `<p class="hint">${esc(U().dmClosed)}</p>` : !list.length ? `<p class="hint">${esc(U().dmNone)}</p>` : '') + (list.length ? `<h3>${esc(U().talkCard(v.dm.left))}</h3>${list.map(c => btn(`${esc(C(c.id).name)}<small>${talked(c) ? '✓ ' + esc(U().talked) : mine(c).why ? esc(WHY(mine(c).why)) : needText(c, id)}</small>`, Object.assign({a: 'dm', card: c.id, who: id}, mine(c).why === null ? {} : {off: false}), 'wide talk-card')).join('')}` : '') };
 
   /* Release 會議：工程和業務各說一句，逐張決定；沒談的人會擋下來，第 6 輪全部上線 */
   function release(v) {
@@ -225,7 +225,7 @@
     const nth = (L, k) => [].concat(L || [])[k % [].concat(L || []).length];
     const one = (it, k) => { const ok = it.qa === 'ok' && !(it.missing || []).length && it.why !== 'against', at = it.pick || ships[it.card], cd = v.cards.find(c => c.id === it.card) || {need: []}, o = cd.need.find(n => n.role === 'oppose' && n.who), a = cd.need.find(n => n.role === 'ask');
       const lines = R.talk({qa: it.qa, why: it.why, last, risk: it.risk, k, miss: it.missing || [], opp: o && {who: o.who, ok: !!o.ok, soft: !!o.soft}, ask: a && a.who});
-      const re = at && (at === 'hold' ? R.re.hold : ok ? R.re.ok : R.re.risk);
+      const P = R.pusher({ask: a && a.who}), re = at && (at === 'hold' ? R.re.hold[P] : ok ? R.re.ok[P] : R.re.risk);
       return `<article class="ev${at ? ' done' : ''}"><h2><span>${esc(C(it.card).name)}</span></h2>${it.risk ? `<p class="risk ${esc(it.risk)}">${esc(U().risk(it.risk, it.hit && met(it.hit)))}</p>` : ''}
         <div class="say" aria-live="polite">${says(v, lines.filter(Boolean), id => id === 'eng' ? stance(ok) : id === 'sales' ? (ok ? 'hi' : mad('sales')) : (ok ? 'hi' : mad(id)))}${re ? says(v, [re]) : ''}</div>
         <div class="pair" role="group" aria-label="${esc(C(it.card).name)}">${it.opts.map(how => btn(esc(R.opts[how]), {ui: 'ship', k: it.card, i: how}, at === how ? 'sel' : '').replace('<button', `<button aria-pressed="${at === how}"`)).join('')}</div></article>` };
@@ -235,7 +235,7 @@
 
   /* 上線健康度：欠的債、有沒有 Eval、炸過幾次 */
   const healthBox = v => { const h = v.health, T = tx('health'); if (!h) return '';
-    return `<div class="health ${esc(h.lv)}"><h2>${ico(h.lv === 'bad' ? 'st-warn' : 'st-info')}${esc(T.title)}<b>${esc(T.lv[h.lv])}</b>${info(T.tip(met(h.hit)))}</h2><ul>${h.parts.map(p => `<li class="${p.bad ? 'no' : 'ok'}">${p.bad ? '✕' : '✓'} ${esc(T[p.id](p.n))}</li>`).join('')}</ul></div>` };
+    return `<div class="health ${esc(h.lv)}"><h2>${ico(h.lv === 'bad' ? 'st-warn' : 'st-info')}${esc(T.title)}<b>${esc(T.lv[h.lv])}</b>${info(T.tip(met(h.hit)))}</h2><ul>${h.parts.map(p => `<li class="${p.bad ? 'no' : p.id === 'debt' && p.n ? 'mid' : 'ok'}">${p.bad ? '✕' : p.id === 'debt' && p.n ? '△' : '✓'} ${esc(T[p.id](p.n))}</li>`).join('')}</ul></div>` };
 
   const got = (v, id) => (v.cards.find(c => c.id === id) || {}).truth;
   const tired = v => { const e = v.energy, carry = e.carry && !v.met.length && tx('carry'), L = [e.dull && U().dull, (e.lv === 'tired' || e.lv === 'burn') && tx('tips').energy, e.lv === 'burn' && U().burnCan].filter(Boolean); return (carry ? `<p class="hit">${ico('m-energy')}${esc(carry)}</p>` : '') + L.map(t => `<p class="hit">${ico('m-energy')}${esc(t)}</p>`).join('') };
@@ -254,7 +254,7 @@
 
   /* Planning：收合時只有來源頭像、名稱、SP、狀態；其餘點開看 */
   /* 回準備階段開 Refinement：先講清楚代價，再按一次 */
-  const back = v => v.met.includes('pbr') ? `<p class="hint">這個 Sprint 的${esc(meeting('pbr').name)}開過了。</p>` : backAsk ? `<div class="back" role="group" aria-label="回去開${esc(meeting('pbr').name)}"><p>回去的話，排好的卡和停損都要重選；開過的會不能再開。</p>${btn('確定回去', {a: 'back'})}${btn('取消', {ui: 'noback'}, 'ghost')}</div>` : btn(`回去開${esc(meeting('pbr').name)}`, {ui: 'back'});
+  const back = v => v.met.includes('pbr') ? `<p class="hint">這個 Sprint 的${esc(meeting('pbr').name)}開過了。</p>` : backAsk ? `<div class="back" role="group" aria-label="回去開 ${esc(meeting('pbr').name)}"><p>回去的話，排好的卡和停損都要重選；開過的會不能再開。</p>${btn('確定回去', {a: 'back'})}${btn('取消', {ui: 'noback'}, 'ghost')}</div>` : btn(`回去開 ${esc(meeting('pbr').name)}`, {ui: 'back'});
   /* 主管對齊：卡上寫要誰點頭（默契差看不到名字＝？），排進去的卡才能挑人談；猜錯也算一次 */
   const names = ids => ids.map(id => esc(cast(id).name)).join('、');
   function alignRow(v, c) {
@@ -271,7 +271,7 @@
     const fits = c.sp <= v.cap.left, noRoom = c.st === 'open' && !c.lock && !fits ? `<em class="st drop">剩 ${v.cap.left} SP，排不下</em>` : '';
     const acts = c.st === 'in' ? btn(esc(U().out), {a: 'out', card: c.id}) : c.lock ? '' : btn(esc(U().put), fits ? {a: 'put', card: c.id} : {a: 'put', card: c.id, off: false}, 'cta');
     const K = C(c.id);
-    const state = goalTag(c) + gapTag(c) + (c.due ? `<em class="st drop">${ico('st-time')}${esc(KT().due)}</em>` : '') + (c.wrap ? `<em class="st">${esc(U().wrap(c.sp))}</em>` : '') + (c.risk ? `<em class="st ${c.risk === 'bad' ? 'drop' : ''}">${esc(U().risk(c.risk))}</em>` : '') + (c.redo ? '<em class="st">停過，重做省點數</em>' : '') + ((c.links || []).length ? '<em class="st in">有連動</em>' : '') + (c.isNew ? `<em class="st new">${esc(U().isNew)}</em>` : '') + (c.loud ? `<em class="st">${ico('urgent')}很多人在催</em>` : '') + (c.lock ? `<em class="st lock">${esc(U().lock)}</em>` : '') + (c.st === 'in' ? '<em class="st in">已排入</em>' : noRoom);
+    const state = goalTag(c) + gapTag(c) + (c.due ? `<em class="st drop">${ico('st-time')}${esc(KT().due)}</em>` : '') + (c.wrap ? `<em class="st">${esc(U().wrap(c.sp))}</em>` : '') + (c.risk ? `<em class="st ${c.risk === 'bad' ? 'drop' : ''}">${esc(U().risk(c.risk))}</em>` : '') + (c.redo ? '<em class="st">停過，重做省點數</em>' : '') + ((c.links || []).length ? '<em class="st in">有連動</em>' : '') + (c.isNew ? `<em class="st new">${esc(U().isNew)}</em>` : '') + (c.loud ? `<em class="st">${ico('urgent')}很多人在催</em>` : '') + (c.lock ? `<em class="st lock">${esc(U().lock)}</em>` : '') + (c.promise ? `<em class="st ${c.promise.st === 'broken' ? 'drop' : c.promise.st === 'kept' ? 'in' : ''}">${esc(U().promise[c.promise.st])}</em>` : '') + (c.st === 'in' ? '<em class="st in">已排入</em>' : noRoom);
     const size = c.was ? KT().was(c.was[0], c.was[1], c.sp) : '', gain = gainOf(c);
     /* Planning 只留排卡要看的；詳細欄位在 Backlog */
     return `<div class="card ${c.st}${c.lock ? ' locked' : ''}"><button type="button" class="tk" data-ui="ticket" data-id="${c.id}">${face(c.from, 36)}<span class="c-main">${cardName(c.id)}<span class="c-sub">${size ? `<span class="was">${esc(size)}</span>` : ''}${gain ? `<span class="gain">${c.gap ? '提案：' : ''}${esc(gain)}</span>` : ''}${c.debt ? `<em class="st drop">${ico('m-debt')}+${c.debt} ${esc(DEBT().name)}</em>` : ''}${state}</span></span><span class="sp">${c.sp}<small>SP</small>${c.est ? `<small class="est">${c.est[0]}～${c.est[1]}</small>` : ''}</span></button>${acts ? `<div class="c-act">${acts}</div>` : ''}${alignRow(v, c)}</div>`;
@@ -289,7 +289,7 @@
   const unk = how => `<details class="unk"><summary title="${esc(how)}">未知</summary>${esc(how)}</details>`;
   const dim = (c, d) => c.gapt !== d ? '<span class="na">未列為缺口</span>' : c.truth ? esc(truth(c.truth).find) : unk(U().unlockBy(meeting(DIM[d]).name));
   function ticket(v, c) {
-    const K = C(c.id), risk = c.risk && c.risk.legal, st = c.st === 'in' ? '已排入' : c.st === 'done' ? (c.wait ? `做完・${U().wait}` : '做完') : c.st === 'stopped' ? '停掉' : c.st === 'held' ? U().outcome.held : c.lock ? U().lock : '待排';
+    const K = C(c.id), risk = c.risk && c.risk.legal, st = c.st === 'in' ? '已排入' : c.st === 'done' ? (c.wait ? `做完・${U().wait}` : '做完' + (c.counts === false ? '・' + U().internal : '')) : c.st === 'stopped' ? '停掉' : c.st === 'held' ? U().outcome.held : c.lock ? U().lock : '待排';
     const size = `<b>${c.sp} SP</b>` + (c.was ? `・${esc(KT().was(c.was[0], c.was[1], c.sp))}` : c.est ? `・${esc(KT().est(c.est[0], c.est[1]))}${c.gapt === 'tech' && !c.truth ? '' : ' ' + unk(U().unlockBy(meeting('pbr').name))}` : '');
     const row = (t, x) => x ? `<dt>${t}</dt><dd>${x}</dd>` : '';
     return `<details class="ticket ${c.st}" data-id="bk-${c.id}"${open.has('bk-' + c.id) ? ' open' : ''}><summary>${face(c.from, 28)}<span class="c-main"><b>${esc(K.name)}</b><span class="c-sub"><span class="status">${esc(st)}</span>${goalTag(c)}${gapTag(c)}</span></span><span class="sp">${c.sp}<small>SP</small></span></summary>
@@ -312,21 +312,20 @@
     const can = ins.filter(c => c.canBet !== false), bc = can.some(c => c.id === betCard) ? betCard : v.bet ? v.bet.card : can[0] && can[0].id;
     const bet = !ins.length ? `<p class="hint">${esc(U().empty)}沒排卡就不用設停損。</p>` : !can.length ? '<p class="hint">這一輪排的東西不用設停損。</p>' : `<div class="chips" role="group" aria-label="哪一張要設停損">${can.map(c => btn(esc(C(c.id).name), {ui: 'betcard', id: c.id}, c.id === bc ? 'sel' : '')).join('')}</div><p class="hint"><b>${esc(U().stopCost(((X().stopAsk || {}).costs || [])[0]))}</b></p><div class="opts">${[0, 1, 2].map(i => btn(esc(stopText(bc, i)), {a: 'bet', card: bc, stop: i}, v.bet && v.bet.card === bc && v.bet.stop === i ? 'sel' : '')).join('')}</div>`;
     const K = v.cap, more = freed(v), slots = Array.from({length: K.all}, (_, i) => `<i class="${i < K.used ? 'on' : i >= K.room ? 'tax' : i >= K.room - more ? 'freed' : ''}"></i>`).join('');
-    /* SP 加減的原因（含技術債）最多列三個，其餘併成「其他」 */
+    /* SP 加減的原因（含技術債）全部列出，名字和下面扣點的說明一致 */
     const lk = v.ch ? v.custom.lock : 0;
-    let why3 = [{t: DEBT().name, n: -(K.custom - lk)}, {t: U().customName, n: -lk}].filter(x => x.n).concat(K.lost.map(x => ({t: (x.why === 'cut' ? cast(x.who).name : '') + LOST(x.why), n: -x.n})), K.gain.map(x => ({t: (x.who ? cast(x.who).name : '') + X().capGain[x.why], n: x.n})));
-    if (why3.length > 3) why3 = why3.slice(0, 2).concat({t: '其他', n: why3.slice(2).reduce((a, x) => a + x.n, 0)});
+    const why3 = (K.why || []).map(x => ({t: (x.who && (x.why === 'cut' || x.why === 'help') ? cast(x.who).name : '') + (X().capWhy[x.why] || LOST(x.why)), n: x.n}));
     const sum = `${K.all}${why3.map(x => ` ${x.n > 0 ? '＋' : '−'} ${x.t} ${Math.abs(x.n)}`).join('')}`;
     const done = [K.used, v.bet || (ins.length && !can.length)], steps = v.rl ? '' : `<nav class="steps" aria-label="步驟">${STEPS.map((t, i) => btn(`${i + 1} ${t}${done[i] ? ' ✓' : ''}`, {ui: 'step', i}, i === step ? 'sel' : '')).join('')}</nav>`;
     if (v.rl) step = 0;
-    const open1 = v.aligns.on && !v.ch ? ins.filter(c => c.need.some(n => !n.aligned)).length : 0;
+    const open1 = v.ready === false && v.unready ? v.unready.n : 0;
     return `<section class="plan s${step}${v.rl ? ' rl' : ''}"><h1 tabindex="-1">${esc(U().sprint(v.sprint))}・${esc(U().phase.plan)}${info(tx('tips').cap, tx('tips').oneway)}</h1>
       ${omenLine(v)}${v.sprint === v.gateAt && v.gateReq ? `<div class="gatebox"><h2>${ico('milestone')}這一輪結束就${esc(X().gate.title)}${info(tx('tips').gate)}</h2>${reqList(v)}</div>` : ''}
       ${strip(v)}${healthBox(v)}${steps}
       <div class="p-list"><h2>${esc(U().backlog)}<small>已排 ${ins.length} 張・${K.used} SP</small></h2>${list(v, cards)}</div>
       ${v.rl ? '' : `<div class="p-bet box"><h2>停損${info(U().betHint, '定案前都能改。條件出現的話，Review 會問你：照講好的停，還是繼續做。')}</h2>${bet}</div>`}
       <div class="bar"><div class="cap"><p>${esc(sum)} ＝ <b>可用 ${K.room} SP</b>・已排 ${K.used}</p>${more ? `<p class="freed">${esc(freeText('bar', more))}</p>` : ''}<div class="slots" role="img" aria-label="已排 ${K.used}，還能放 ${K.left}，不能用 ${Math.max(0, K.all - K.room)}">${slots}</div></div>
-        ${btn(esc(U().lockPlan), {a: 'lock', off: !!v.canLock}, 'cta lock')}${step < 1 && !v.rl ? btn('下一步：' + STEPS[step + 1], {ui: 'step', i: step + 1}, 'cta next') : ''}${open1 ? `<p class="warn">${ico('st-warn')}${esc(tx('align').warn(open1))}</p>` : ''}<p class="todo">${v.canLock ? '✓ 可以定案' : esc(v.why ? WHY(v.why) : '')}</p></div></section>`;
+        ${btn(esc(U().lockPlan), {a: 'lock', off: !!v.canLock}, 'cta lock')}${step < 1 && !v.rl ? btn('下一步：' + STEPS[step + 1], {ui: 'step', i: step + 1}, 'cta next') : ''}${open1 ? `<p class="warn">${ico('st-warn')}${esc(U().unready(open1))}</p>` : ''}<p class="todo">${!ins.length && v.canLock ? esc(U().empty) : v.canLock && v.ready !== false ? '✓ 可以定案' : esc(v.why ? WHY(v.why) : '')}</p></div></section>`;
   }
 
   /* 指標為什麼動：把這一步的 ev 照來源列出來 */
@@ -339,7 +338,7 @@
     if (r.made) return `<section class="page"><h1 tabindex="-1">${esc(U().sprint(v.sprint))}・${esc(meeting('review').name)}</h1>${v.gateReq ? `<p class="hint">${esc(U().before)}</p>${reqList(v)}${(r.pending || []).length ? `<p class="hint">${esc(U().pending(r.pending.length))}</p>` : ''}` : ''}<h2>${esc(U().made)}</h2><ul class="list">${(r.pays || []).map(p => `<li class="ok">✓ ${cardName(p.id)}<p>${esc(DEBT().name)} −${p.n}</p></li>`).join('')}${r.made.map(c => `<li>${cardName(c.id)}<p class="tags">${[c.over && `比預期多花 ${c.over} 點${v.sprint >= V3.last ? '' : '，下輪扣'}`, c.under && KT().under(c.under), c.debt && `${DEBT().name} +${c.debt}`].filter(Boolean).join('・')}</p></li>`).join('') || `<li>${esc(U().empty)}</li>`}</ul>${dock(btn(esc(U().next), {a: 'next'}, 'cta wide'))}</section>`;
     const item = c => { const no = ['rejected', 'failed'].includes(c.outcome) && tx('align')[c.outcome];
       if (v.rl) { const miss = c.unaligned || [];
-        return `<li>${cardName(c.id)}<em class="st ${c.outcome === 'launched' ? 'in' : 'drop'}">${esc(tx('outcome')[c.outcome])}${c.hit ? `・${esc(U().hit(met(c.hit)))}` : ''}</em>${miss.length ? `<p class="hit">${miss.map(id => face(id, 28, mad(id))).join('')}${ico(pic('n-reject', 'st-warn'))}${esc(tx('align').missed)}：${names(miss)}</p>` : ''}${c.wait ? `<p>${esc(U().waitNext)}</p>` : c.truth ? `<p>${esc(truth(c.truth).signal)}</p>` : ''}${!c.wait && c.truth && outcome(v, c) ? `<p class="result">${esc(outcome(v, c))}</p>` : ''}<p class="tags">${[c.over && `比預期多花 ${c.over} 點${v.sprint >= V3.last ? '' : '，下輪扣'}`, c.under && KT().under(c.under), c.debt && `${DEBT().name} +${c.debt}`].filter(Boolean).join('・')}</p>${terms('r' + c.id, C(c.id).name, c.truth && truth(c.truth).signal)}</li>` }
+        return `<li>${cardName(c.id)}<em class="st ${c.outcome === 'launched' ? 'in' : 'drop'}">${esc(c.outcome === 'launched' && goalOf(v, c.id) !== 'launch' ? tx('outcome').done : tx('outcome')[c.outcome])}${c.hit ? `・${esc(U().hit(met(c.hit)))}` : ''}</em>${miss.length ? `<p class="hit">${miss.map(id => face(id, 28, mad(id))).join('')}${ico(pic('n-reject', 'st-warn'))}${esc(tx('align').missed)}：${names(miss)}</p>` : ''}${c.wait ? `<p>${esc(U().waitNext)}</p>` : c.state === 'blown' ? `<p class="result">${esc(U().boomedNote(goalOf(v, c.id) === 'launch'))}</p>` : c.truth ? `<p>${esc(truth(c.truth).signal)}</p>` : ''}${!c.wait && c.state !== 'blown' && c.truth && outcome(v, c) ? `<p class="result">${esc(outcome(v, c))}</p>` : ''}<p class="tags">${[c.over && `比預期多花 ${c.over} 點${v.sprint >= V3.last ? '' : '，下輪扣'}`, c.under && KT().under(c.under), c.debt && `${DEBT().name} +${c.debt}`].filter(Boolean).join('・')}</p>${terms('r' + c.id, C(c.id).name, c.truth && truth(c.truth).signal)}</li>` }
       return `<li>${cardName(c.id)}${no ? `<p class="hit">${c.unaligned.map(id => face(id, 28, mad(id))).join('')}${ico(pic('n-reject', 'st-warn'))}${esc(no)}<br>${esc(tx('align').missed)}：${names(c.unaligned)}</p>` : ''}<p>${!c.truth ? '結果還不知道，先決定停不停。' : no ? '查出來：' + esc(truth(c.truth).find) : c.st === 'stopped' ? '停下來才看清楚：' + esc(truth(c.truth).find) : esc(truth(c.truth).signal)}</p>${!no && outcome(v, c) ? `<p class="${c.st === 'done' && c.flop !== true && goalOf(v, c.id) === 'launch' ? 'miss ok' : 'result'}">${esc(outcome(v, c))}</p>` : ''}<p class="tags">${[c.signal === false && '停損條件沒出現', c.over && `比預期多花 ${c.over} 點${v.sprint >= V3.last ? '' : '，下輪扣'}`, c.under && KT().under(c.under), c.debt && `${DEBT().name} +${c.debt}`].filter(Boolean).join('・')}</p>${noTell(c)}${terms('r' + c.id, C(c.id).name, c.truth && truth(c.truth).signal, c.truth && c.st === 'stopped' && truth(c.truth).find)}</li>` };
     const head = `<h1 tabindex="-1">${esc(U().sprint(v.sprint))}・${esc(title || meeting('review').name)}</h1>`;
     return `<section class="page">${head}${q && v.bet ? `<div class="box stop" role="group" aria-label="停損"><h2>${ico('st-warn')}${esc(ask.title)}</h2><p>${cardName(q)}：${esc(stopText(q, v.bet.stop))}</p><div class="opts">${['stop', 'go'].map((a, i) => btn(`${esc(ask.opts[i])}<small>${esc((ask.costs || [])[i])}</small>`, {a})).join('')}</div>${says(v, ask.lines)}${terms('stop', C(q).name, stopText(q, v.bet.stop))}</div>` : ''}${v.gateReq ? `<p class="goalnow">${esc(U().req((U().gateItem || {}).flow, v.gateReq.flow.have, v.gateReq.flow.need))}</p>` : ''}<ul class="list">${(r.pays || []).map(p => `<li class="ok">✓ ${cardName(p.id)}<p>${esc(DEBT().name)} −${p.n}</p></li>`).join('')}${r.cards.length ? r.cards.map(item).join('') : (r.pays || []).length ? '' : `<li>${esc(U().empty)}</li>`}</ul>
@@ -349,7 +348,7 @@
     const g = (v.result || {}).gate || {pass: false, kept: [], broken: []};
     const list = (t, L, ok) => `<h2>${t}</h2><ul class="list">${L.length ? L.map(id => `<li class="${ok ? 'ok' : 'no'}">${ico(ok ? 'st-done' : 'st-warn')}${gname(id)}</li>`).join('') : '<li>沒有</li>'}</ul>`;
     const goalLine = x => [x.ok, x.id === 'flow' ? U().req((U().gateItem || {}).flow, x.have, x.need) : U().reqGoal(met(x.id), x.have, x.need)], gl = (g.goals || []).map(goalLine);
-    const lists = g.goals ? `<h2>${esc(U().goalsT)}</h2><ul class="list">${gl.map(([ok, s]) => `<li class="${ok ? 'ok' : 'no'}">${ico(ok ? 'st-done' : 'st-warn')}${esc(s)}</li>`).join('')}</ul>${list(U().kept + '・' + U().cardsT, g.cards.kept, true)}${list(U().broken + '・' + U().cardsT, g.cards.broken, false)}` : list(U().kept, g.kept, true) + list(U().broken, g.broken, false);
+    const lists = g.goals ? `<h2>${esc(U().goalsT)}</h2><ul class="list">${gl.map(([ok, s]) => `<li class="${ok ? 'ok' : 'no'}">${ico(ok ? 'st-done' : 'st-warn')}${esc(s)}</li>`).join('')}</ul>${list(U().kept + '・' + U().cardsT, g.cards.kept.filter(id => (v.cards.find(c => c.id === id) || {}).state !== 'blown'), true)}${list(U().broken + '・' + U().cardsT, g.cards.broken, false)}` : list(U().kept, g.kept, true) + list(U().broken, g.broken, false);
     return `<section class="page"><h1 tabindex="-1">${esc(U().sprint(v.sprint))} ${esc(X().gate.title)}：${g.pass ? '放行' : '沒過'}</h1>${says(v, X().gate[g.pass ? 'pass' : 'fail'])}${lists}${dock(btn(v.sprint >= V3.last ? '看回顧' : '進下一個 Sprint', {a: 'next'}, 'cta wide'))}</section>`;
   }
   const nextSeason = v => { const ids = (v.next || []).map(x => x.event), L = ((X().chain || {}).nextSeason || []).filter(n => n.events.some(e => ids.includes(e)));
@@ -365,7 +364,7 @@
     const tone = K.kind === 'pass' || K.kind === 'demo' ? 'win' : K.kind === 'blow' ? 'lost' : 'short';
     const why = (K.why || []).map(w => w.id === 'flow' ? U().endWhy.flow(w.have, w.need) : w.id === 'broken' ? U().endWhy.broken(w.have, w.need, (w.cards || []).map(id => C(id).name)) : U().endWhy.goal(met(w.id), w.have, w.need)), w = K.kind === 'miss' && (K.why || [])[0], title = w && (E.missWhy || {})[w.id] ? E.missWhy[w.id](w.have, w.need) : why[0] || E.kind[K.kind] || (K.kind === 'demo-miss' ? '第一次發布沒過' : K.kind);
     return `<section class="page"><div class="hero ${tone}">${face('pm', 96, {win: 'hi', lost: 'lo', short: 'neutral'}[tone])}<h1 tabindex="-1">${esc(title)}</h1>${(E.note || {})[K.kind] ? `<p>${esc(E.note[K.kind])}</p>` : ''}${w && w.cards && w.cards.length ? `<p>${esc(E.missCards(w.cards.map(id => C(id).name).join('、')))}</p>` : ''}${K.fail && (E.fail || {})[K.fail] ? `<p>${esc(E.fail[K.fail])}</p>` : ''}</div>${v.ch && X().boss && X().boss.end[K.kind] ? says(v, [X().boss.end[K.kind]], () => 'neutral') : ''}${why.length > 1 ? `<ul class="list">${why.slice(1).map(s => `<li class="no">${ico('st-warn')}${esc(s)}</li>`).join('')}</ul>` : ''}${nextSeason(v)}${Object.keys(v.gates).length ? `<ul class="checks" aria-label="${esc(X().gate.title)}結果">${Object.entries(v.gates).map(([n, ok]) => `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'} ${esc(U().sprint(+n))} ${esc(X().gate.title)}${ok ? '過了' : '沒過'}</li>`).join('')}</ul>` : ''}
-      <ul class="met final" aria-label="最後指標">${v.metrics.map(m => `<li class="${m.v - m.fail <= 10 ? 'danger' : ''}"><span>${esc(met(m.id))}</span><b>${m.v}</b><small>失敗線 ${m.fail}</small></li>`).join('')}</ul>${traceList(v)}<h2>${esc(E.keys)}</h2><ol class="keys">${v.keys.map(k => { const no = bounced(v, k); return `<li class="${!no && (k.then === 'good' || k.then === 'saved') ? 'ok' : 'no'}"><h2>${esc(U().sprint(k.sprint))}・${cardName(k.card)}</h2><p>${esc(E.knew(k.knew ? truth(k.truth).find || '（內容補上中）' : '', v.keys.indexOf(k)))}</p>${v.rl ? (k.boom ? `<p>${esc(U().boomAt(k.boom))}</p>` : '') : `<p>${esc(E.bet(k.bet == null ? '' : stopText(k.card, k.bet)))}</p>`}${seen(k, no)}${noTell(k)}<p class="verdict">${esc(no ? tx('align')[no.how] : E.then(k.then))}</p>${learn(((window.V3L || {}).cards || {})[k.card])}</li>` }).join('') || '<li>這一季沒有排任何東西。</li>'}</ol>${dock(btn(ico('nav-retry') + esc(U().restart), {ui: 'restart'}, 'cta wide'))}</section>`;
+      <ul class="met final" aria-label="最後指標">${v.metrics.map(m => `<li class="${m.v - m.fail <= 10 ? 'danger' : ''}"><span>${esc(met(m.id))}</span><b>${m.v}</b><small>${v.win && v.win.need && v.win.need[m.id] != null ? '目標 ' + v.win.need[m.id] : '失敗線 ' + m.fail}</small></li>`).join('')}</ul>${traceList(v)}<h2>${esc(E.keys)}</h2><ol class="keys">${v.keys.map(k => { const no = bounced(v, k); return `<li class="${!no && (k.then === 'good' || k.then === 'saved') ? 'ok' : 'no'}"><h2>${esc(U().sprint(k.sprint))}・${cardName(k.card)}</h2><p>${esc(E.knew(k.knew ? truth(k.truth).find || '（內容補上中）' : '', v.keys.indexOf(k)))}</p>${v.rl ? (k.boom ? `<p>${esc(U().boomAt(k.boom))}</p>` : '') : `<p>${esc(E.bet(k.bet == null ? '' : stopText(k.card, k.bet)))}</p>`}${k.state === 'blown' ? '' : seen(k, no)}${noTell(k)}<p class="verdict">${esc(no ? tx('align')[no.how] : E.then(k.then))}</p>${learn(((window.V3L || {}).cards || {})[k.card])}</li>` }).join('') || '<li>這一季沒有排任何東西。</li>'}</ol>${dock(btn(ico('nav-retry') + esc(U().restart), {ui: 'restart'}, 'cta wide'))}</section>`;
   }
 
   /* 用語：從畫面上的字比對 V3L.terms（含 also），長的先比；一次只開一個。w＝開在哪一塊 */
@@ -381,7 +380,7 @@
   const warnNew = '<p class="miss" role="status">目前的進度會不見。再按一次才開始。</p>';
   function setup() {
     const saved = window.v3Save && v3Save.load(), stale = window.v3Save && v3Save.stale;
-    const row = (k, title, list) => `<fieldset><legend>${title}</legend>${list.map(([id, t, d]) => btn(`${t}${d ? `<small>${d}</small>` : ''}`, {ui: 'sel', k, id}, sel[k] === id ? 'sel' : '')).join('')}</fieldset>`;
+    const row = (k, title, list) => `<fieldset><legend>${title}</legend>${list.map(([id, t, d]) => btn(`${t}${d ? `<small>${d}</small>` : ''}`, {ui: 'sel', k, id}, sel[k] === id ? 'sel' : '').replace('<button', `<button aria-pressed="${sel[k] === id}"`)).join('')}</fieldset>`;
     const at = saved && V3.view(saved), isNew = !at && !store.get(PLAYED);
     const teach = btn(esc(tx('home').tut), {ui: 'tut'}, isNew ? 'cta wide' : 'wide'), more = open.has('custom');
     const start = btn(esc(at ? U().newSeason : U().start), {ui: 'expand'}, !at && !isNew ? 'cta wide' : 'wide').replace('<button', `<button aria-expanded="${more}"`);
@@ -410,7 +409,7 @@
   function newsTitle(x) {
     const T = tx('news'), O = X().okr, nm = x.card ? C(x.card).name : '', E = x.event && events()[x.event];
     if (x.kind === 'saved') return `${savedBy(x.why, x.part)}${E ? `（${E.name}）` : ''}`;
-    if (x.kind === 'result') return x.flop === true ? O.flop(nm) : x.flop === false ? O.used(nm) : T.done(nm);
+    if (x.kind === 'result') { const st = ((S ? V3.view(S).cards : []).find(c => c.id === x.card) || {}).state; return st === 'used' ? O.used(nm) : st === 'unused' ? O.flop(nm) : T.done(nm) }
     if (x.kind === 'bug') return O.boom(nm) + (E ? `（${E.name}）` : '');
     if (x.kind === 'choice') return ['rollback', 'fix', 'ride'].includes(x.opt) ? O[x.opt](nm) : !E ? srcName(x.src) : U().choice(optText(E, x.opt == null ? (x.from || {}).opt : x.opt) || E.name);
     if (x.kind === 'calm') return (X().calm || {})[x.event] || T.calm(srcName(x.event || x.src));
@@ -470,13 +469,14 @@
       const said = (ev.lines || []).map(line).filter(x => x.who === id); if (!said.length) continue;
       said.forEach(x => L.push({s: h.sprint, t: x.text})); const t = optText(ev, e.opt); if (t) L.push({s: h.sprint, me: true, t});
     }
+    for (const h of v.hist || []) for (const x of h.dm || []) if (x.who === id) { L.push({s: h.sprint, me: true, t: C(x.card).name}); for (const t of dmReply(x, id)) L.push({s: h.sprint, t}) }
     if (om && line(om).who === id) L.push({s: v.sprint, t: line(om).text});
     return L.filter(x => x.t);
   }
   function dmWin(v, id) {
-    const p = v.people.find(x => x.id === id) || {}, his = v.cards.filter(c => c.from === id && c.kind !== 'debt'), L = talkLog(v, id), name = esc(cast(id).name);
+    const p = v.people.find(x => x.id === id) || {}, his = ((v.dm.who || []).find(x => x.id === id) || {}).offers || [], L = talkLog(v, id), name = esc(cast(id).name);
     return `<section class="chat" role="dialog" aria-label="${name}" data-who="${id}"><div class="chead">${face(id, 32, p.mood)}<p><b>${name}</b><small>${esc(cast(id).role)}</small></p>${arrow(p)}${btn(`${ico('nav-close')}<span class="sr">關閉</span>`, {ui: 'unchat', id})}</div>
-      <div class="cbody">${L.length ? L.map(x => `<p class="bubble${x.me ? ' mine' : ''}"><small>${esc(U().sprint(x.s))}</small>${esc(x.t)}</p>`).join('') : `${has('sc-bond-' + id) ? `<img class="bond" src="${ART}sc-bond-${id}.webp" alt="">` : ''}${v.ch && v.dm.log.some(x => x.who === id) ? '' : `<p class="hint">${esc(tx('noChat'))}</p>`}`}${dmTalk(v, id)}
+      <div class="cbody">${L.length ? L.map(x => `<p class="bubble${x.me ? ' mine' : ''}"><small>${esc(U().sprint(x.s))}</small>${esc(x.t)}</p>`).join('') : `${has('sc-bond-' + id) ? `<img class="bond" src="${ART}sc-bond-${id}.webp" alt="">` : ''}${L.length ? '' : `<p class="hint">${esc(tx('noChat'))}</p>`}`}${dmTalk(v, id)}
       <h3>${esc(U().asked)}</h3>${his.length ? his.map(c => btn(`${esc(C(c.id).name)}<small>${c.sp} SP</small>`, {ui: 'ticket', id: c.id}, 'wide')).join('') : '<p class="hint">目前沒有。</p>'}</div></section>`;
   }
   const bubble = (v, id) => btn(`${face(id, 44, (v.people.find(x => x.id === id) || {}).mood)}<span class="sr">${esc(cast(id).name)}</span>`, {ui: 'dm', id}, 'head');
