@@ -8,78 +8,153 @@
 <meta name="description" content="AI PM 與軟體 PM 的知識圖譜：概念與概念之間的先備與相關連結，標示遊戲用到哪些。">
 
 <style>
-:root{color-scheme:light;--bg:#EEF3F9;--deep:#E3EBF5;--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.92);--ink:#17263A;--mute:#55677F;--gold:#206785;--steel:#4F86B5;--rule:rgba(30,60,100,.16);--red:#C2493A}
-*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(98,116,140,.35) transparent}
+:root{
+  color-scheme:dark;
+  --bg:#0E1522;--surface:#162033;--surface2:#1F2D45;--surface-hi:#273854;--chrome:#0B111C;
+  --border:rgba(205,224,250,.16);--border-hi:rgba(205,224,250,.32);
+  --ink:#F2F6FC;--mute:#BACCE2;--mute-dis:#A0B5CE;
+  --accent:#38A3C7;--accent-bg:#102B3D;--accent-ink:#AEEBFF;
+  --gold:#FFC857;--gold-dk:#9C6C0F;--gold-ink:#141E2D;--gold-sub:#141E2D;
+  --good:#38B77C;--good-bg:#0E2E22;--good-ink:#9FF2C8;
+  --warn:#F0A944;--warn-bg:#33240B;--warn-ink:#FFE09E;
+  --danger:#E86255;--danger-bg:#3E171B;--danger-ink:#FFD0CA;--danger-deep:#B8291E;
+  --purple:#B084F5;--purple-bg:#271A42;--purple-ink:#EAD6FF;
+}
+*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(157,178,204,.28) transparent}
 *::-webkit-scrollbar{width:5px;height:5px}
 *::-webkit-scrollbar-track{background:transparent}
-*::-webkit-scrollbar-thumb{background:rgba(98,116,140,.35);border-radius:999px}
-*::-webkit-scrollbar-thumb:hover{background:rgba(98,116,140,.55)}
-@media(max-width:899px){*::-webkit-scrollbar{width:3px;height:3px}}
+*::-webkit-scrollbar-thumb{background:rgba(157,178,204,.28);border-radius:999px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(157,178,204,.48)}
+@media(max-width:899px){*::-webkit-scrollbar{width:3px;height:3px}*::-webkit-scrollbar-thumb{background:rgba(157,178,204,.2)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html{background:var(--bg);min-height:100%}
 html,body{margin:0;height:100%}
-body{background:none;color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-a{color:var(--gold)}
-header{flex:none;border-bottom:1px solid var(--rule);background:rgba(255,255,255,.82);backdrop-filter:blur(14px);padding:8px max(3vw,12px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--accent-ink)}
+header{flex:none;border-bottom:1px solid var(--border);background:var(--chrome);padding:8px max(3vw,12px)}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.bar h1{font-size:18px;margin:0;font-weight:900;margin-right:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:14px;background:#FFC857;color:#14243A;border:0;border-radius:10px;padding:6px 14px;min-height:44px;max-width:100%;text-decoration:none;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
-.btn:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.chipf:focus-visible,.nd:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
-input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--rule);border-radius:10px;padding:6px 12px;width:min(220px,100%);min-height:44px}
-.filters{flex:none;display:flex;gap:6px;flex-wrap:wrap;padding:8px max(3vw,12px) 0;max-width:100%}
-.chipf{font:inherit;font-size:13px;font-weight:700;border-radius:22px;padding:6px 12px;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer;min-height:44px;white-space:nowrap;flex:none}
-.chipf[aria-pressed=true]{background:var(--c);color:#14243A}
-.chipf.chip-t{--c:var(--gold)}
-.chipf.chip-t[aria-pressed=true]{background:var(--gold);color:#fff}
+.bar h1{font-size:17px;margin:0;font-weight:900;margin-right:auto;color:var(--ink)}
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:inherit;font-weight:900;font-size:14px;line-height:1.25;
+  background:linear-gradient(180deg,#FFD778,#F9BC3B);color:var(--gold-ink);
+  border:1.5px solid var(--gold-dk);border-radius:11px;
+  padding:8px 14px;min-height:44px;max-width:100%;
+  box-shadow:0 3px 0 #8A5D0A;text-decoration:none;cursor:pointer;
+  transition:transform .1s,box-shadow .1s,background .15s,border-color .15s;
+}
+.btn:hover{background:linear-gradient(180deg,#FFE192,#FBC54F);border-color:var(--gold);color:var(--gold-ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8A5D0A}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--border-hi);font-weight:800;box-shadow:0 3px 0 #090E18}
+.btn.ghost:hover{background:var(--surface-hi);border-color:rgba(255,255,255,.38);color:var(--ink)}
+.btn.ghost:active{transform:translateY(2px);box-shadow:0 1px 0 #090E18}
+.btn:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.chipf:focus-visible,.nd:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.back{width:44px;min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1;border-radius:11px;flex:none}
+.tabs{display:flex;gap:0;flex:none;background:var(--surface);border:1.5px solid var(--border-hi);border-radius:11px;overflow:hidden}
+.tabs .btn{border:0;border-radius:0;padding:0 14px;min-height:44px;background:transparent;color:var(--mute);font-weight:800;box-shadow:none;white-space:nowrap}
+.tabs .btn:hover{background:var(--surface2);color:var(--ink)}
+.tabs .btn:active{transform:none;box-shadow:none}
+.tabs .btn[aria-current]{background:var(--accent-bg);color:var(--accent-ink);box-shadow:inset 0 -2px 0 var(--accent)}
+#mode{flex:none;white-space:nowrap;min-height:44px}
+input[type=search]{
+  font:inherit;font-size:15px;line-height:1.25;color:var(--ink);background:var(--surface);
+  border:1.5px solid var(--border-hi);border-radius:10px;padding:8px 12px;width:min(230px,100%);min-height:44px;height:44px;
+}
+input[type=search]::placeholder{color:var(--mute-dis)}
+
+.filters{flex:none;display:flex;gap:6px;flex-wrap:wrap;padding:8px max(3vw,12px) 8px;max-width:100%;background:var(--bg);border-bottom:1px solid var(--border)}
+.chipf{
+  font:inherit;font-size:13px;font-weight:800;border-radius:11px;padding:6px 12px;
+  border:1.5px solid var(--border);background:var(--chrome);color:var(--mute-dis);
+  cursor:pointer;min-height:44px;white-space:nowrap;flex:none;opacity:.76;
+  transition:background .15s,border-color .15s,color .15s,opacity .15s;
+}
+.chipf:hover{opacity:1;border-color:var(--border-hi);color:var(--ink)}
+.chipf[aria-pressed=true]{
+  opacity:1;
+  background:color-mix(in srgb,var(--c) 20%,var(--surface));
+  border-color:var(--c);
+  color:color-mix(in srgb,var(--c) 50%,var(--ink));
+}
+.chipf.chip-t{--c:var(--accent);opacity:1;background:var(--surface2);border-color:var(--border-hi);color:var(--ink)}
+.chipf.chip-t[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-ink)}
+
 main{flex:1;position:relative;min-height:0;overflow:hidden}
-#svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;background:radial-gradient(circle at 50% 45%,#152035 0%,var(--bg) 78%)}
 #svg.drag{cursor:grabbing}
-.e{stroke:#46618A;stroke-width:1.2;fill:none;opacity:.55}
-.e.see{stroke-dasharray:3 4;opacity:.3}
-.e.on{stroke:var(--gold);opacity:1;stroke-width:2}
-.dim{opacity:.12}
-.nd .dot{stroke:#fff;stroke-width:2}
-.nd.read .dot{stroke:var(--gold);stroke-width:3}
-.nd.sel .dot{stroke:var(--ink);stroke-width:3}
-.nd text{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none;display:none}
+.e{stroke:#7F9EC9;stroke-width:1.45;fill:none;opacity:.62}
+.e.see{stroke:#6884AD;stroke-width:1.15;stroke-dasharray:4 4;opacity:.38}
+.e.on{stroke:var(--gold);opacity:1;stroke-width:2.3}
+.dim{opacity:.14}
+.nd .dot{stroke:#0B111C;stroke-width:2}
+.nd.read .dot{stroke:var(--good-ink);stroke-width:2.6}
+.nd.sel .dot{stroke:#FFFFFF;stroke-width:3.2;filter:drop-shadow(0 0 6px rgba(255,200,87,.7))}
+.nd text{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:#0B111C;stroke-width:4px;stroke-linejoin:round;pointer-events:none;display:none}
 .nd:hover text,.nd:focus text,.nd.lab text{display:block}
-.nd.sel text{font-weight:900;font-size:13px}
+.nd.sel text{font-weight:900;font-size:13px;fill:#FFFFFF}
 .dom-lab{pointer-events:none}
-.dom-lab rect{fill:rgba(255,255,255,.94);stroke-width:2.5}
+.dom-lab rect{fill:rgba(11,17,28,.92);stroke-width:2.2}
 .dom-lab text{font-size:13.5px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 .nd{cursor:pointer}
+
 #zoom{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
-#zoom button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel2);color:var(--ink);font-size:20px;cursor:pointer}
-#info{position:absolute;right:12px;bottom:12px;width:min(360px,calc(100% - 24px));max-height:62%;overflow:auto;background:rgba(255,255,255,.96);border:2px solid var(--gold);border-radius:16px;padding:12px 14px;z-index:5;box-shadow:0 6px 24px rgba(23,38,58,.14)}
-#info .info-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;position:sticky;top:-12px;background:rgba(255,255,255,.98);z-index:2;margin:-12px -14px 8px;padding:10px 10px 8px 14px;border-bottom:1px solid var(--rule)}
-#info h2{margin:6px 0 0;font-size:19px;line-height:1.25}
-#info .info-x{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--rule);background:var(--panel2);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;padding:0}
-#info .info-x:hover{border-color:var(--gold);color:var(--gold)}
-#info .info-x:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
-#info .meta{font-size:12px;color:var(--mute);margin-bottom:6px}
-#info p{margin:0 0 8px}
-#info h3{font-size:13px;color:var(--gold);margin:8px 0 4px}
+#zoom button{
+  width:44px;height:44px;border-radius:11px;border:1.5px solid var(--border-hi);
+  background:var(--surface2);color:var(--ink);font-size:20px;font-weight:800;
+  box-shadow:0 3px 0 #090E18;cursor:pointer;
+}
+#zoom button:hover{background:var(--surface-hi);border-color:var(--gold)}
+#zoom button:active{transform:translateY(2px);box-shadow:0 1px 0 #090E18}
+
+#info{
+  position:absolute;right:12px;bottom:12px;width:min(368px,calc(100% - 24px));max-height:64%;overflow:auto;
+  background:var(--surface);border:1.5px solid var(--accent);border-radius:16px;
+  padding:12px 16px;z-index:5;color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.55);
+}
+#info .info-hd{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  position:sticky;top:-12px;background:var(--surface);z-index:2;
+  margin:-12px -16px 10px;padding:10px 10px 8px 16px;border-bottom:1px solid var(--border);
+}
+#info h2{margin:6px 0 0;font-size:19px;line-height:1.3;color:var(--ink)}
+#info .info-x{
+  flex:none;width:44px;height:44px;min-width:44px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:11px;border:1.5px solid var(--border-hi);background:var(--surface2);
+  color:var(--ink);font-size:18px;font-weight:800;line-height:1;cursor:pointer;padding:0;
+}
+#info .info-x:hover{border-color:var(--gold);color:var(--gold);background:var(--surface-hi)}
+#info .meta{font-size:13px;color:var(--mute);margin-bottom:8px;font-weight:700}
+#info p{margin:0 0 10px;font-size:16px;line-height:1.7;color:var(--ink)}
+#info p.note{font-size:14px;color:var(--mute);line-height:1.55}
+#info h3{font-size:13.5px;color:var(--gold);margin:12px 0 6px;font-weight:800}
 .links{display:flex;flex-wrap:wrap;gap:6px}
-.links button{font:inherit;font-size:13px;border-radius:22px;border:1px solid var(--rule);background:var(--panel2);color:var(--ink);padding:6px 12px;min-height:44px;max-width:100%;cursor:pointer}
-#list{position:absolute;inset:0;overflow:auto;padding:12px max(3vw,12px) 80px;background:rgba(255,255,255,.78);overflow-wrap:break-word;z-index:2}
-#list details{margin:6px 0;background:var(--panel2);border:1px solid var(--rule);border-radius:12px;padding:6px 12px}
-#list summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:center}
-#list ul{list-style:none;margin:6px 0;padding:0}
-#list li button{font:inherit;text-align:left;width:100%;min-height:44px;background:none;border:0;color:var(--ink);padding:8px 0;cursor:pointer;border-bottom:1px solid var(--rule)}
+.links button{
+  font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;
+  border:1.5px solid var(--border-hi);border-left-width:4px;
+  background:var(--surface2);color:var(--ink);padding:6px 12px;min-height:44px;max-width:100%;cursor:pointer;
+}
+.links button:hover{background:var(--surface-hi);color:#fff}
+
+#list{position:absolute;inset:0;overflow:auto;padding:12px max(3vw,12px) 80px;background:var(--bg);overflow-wrap:break-word;z-index:2}
+#list details{margin:8px 0;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:4px 14px}
+#list summary{cursor:pointer;font-weight:900;font-size:16px;min-height:46px;display:flex;align-items:center;list-style:none;gap:8px}
+#list summary::-webkit-details-marker{display:none}
+#list summary::before{content:'▸';color:var(--gold);font-size:13px}
+#list details[open]>summary::before{content:'▾'}
+#list ul{list-style:none;margin:4px 0 8px;padding:0}
+#list li button{
+  font:inherit;font-size:16px;font-weight:700;text-align:left;width:100%;min-height:48px;
+  background:none;border:0;color:var(--ink);padding:10px 4px;cursor:pointer;border-bottom:1px solid var(--border);
+}
+#list li button:hover{background:rgba(255,255,255,.04)}
 #list li:last-child button{border-bottom:0}
-#list li small{color:var(--mute);display:block;font-size:13px}
-/* UI（KB-UI-NOTES 1–8）：背景畫在 html，長頁不斷層；返回鈕只放圖示；等級點 */
-html{background:linear-gradient(180deg,#F6F9FD 0,#EAF1F8 100%);min-height:100%}
-.back{width:44px;min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1;border-radius:12px;flex:none}
-.lv{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap}
+#list li small{color:var(--mute);display:block;font-size:14px;font-weight:400;line-height:1.55;margin-top:2px}
+.lv{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#D0DFF0;white-space:nowrap}
 .lv i{font-style:normal;font-size:10px;letter-spacing:2px;color:var(--gold)}
-#list .lv{margin-left:6px}
-.btn.back{min-height:44px}
-.tabs .btn,#mode{min-height:44px}
-input[type=search]{min-height:44px}
-.tabs{display:flex;gap:0;flex:none;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden}
-.tabs .btn{border:0;border-radius:0;background:transparent;color:var(--gold);white-space:nowrap}
-.tabs .btn[aria-current]{background:var(--gold);color:#fff}
-#mode{flex:none;white-space:nowrap}
+#list .lv{margin-left:8px}
+.rd-tag{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:800;background:var(--good-bg);border:1px solid rgba(56,183,124,.55);color:var(--good-ink)}
+
 @media (max-width:700px){
   header{padding:5px 10px}
   .em,.m-long{display:none}
@@ -90,7 +165,7 @@ input[type=search]{min-height:44px}
   .filters{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}
   .filters .note{white-space:nowrap;flex:none}
   #zoom{left:auto;bottom:auto;top:10px;right:10px}
-  #info{left:0;right:0;bottom:0;width:100%;max-height:46vh;border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -4px 20px rgba(23,38,58,.16)}
+  #info{left:0;right:0;bottom:0;width:100%;max-height:46vh;border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -8px 28px rgba(0,0,0,.6)}
 }
 [hidden]{display:none!important}
 </style>
@@ -99,7 +174,17 @@ input[type=search]{min-height:44px}
 <header><div class="bar"><a class="btn ghost back" href="v3.html" aria-label="回到遊戲" title="回到遊戲"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button" aria-label="看清單，切換為清單檢視">看清單</button></div></header>
 <div class="filters" id="filters" role="group" aria-label="領域篩選"></div>
 <main>
-  <svg id="svg" role="img" aria-label="知識圖譜，另有清單模式可用鍵盤瀏覽"><g id="vp"></g></svg>
+  <svg id="svg" role="img" aria-label="知識圖譜，另有清單模式可用鍵盤瀏覽">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M1 1.5 L9 5 L1 8.5 z" fill="#7F9EC9"/>
+      </marker>
+      <marker id="arr-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M1 1.2 L9.2 5 L1 8.8 z" fill="#FFC857"/>
+      </marker>
+    </defs>
+    <g id="vp"></g>
+  </svg>
   <div id="zoom"><button type="button" id="zi" aria-label="放大">＋</button><button type="button" id="zo" aria-label="縮小">－</button><button type="button" id="zr" aria-label="重設">⟲</button></div>
   <div id="list" hidden></div>
   <aside id="info" hidden></aside>
@@ -115,6 +200,7 @@ const meta = () => { try { return Object.assign({plays: 0, ends: {}, best: {}, r
 function mark(id) { try { const m = meta(); if (!m.seen.includes(id)) { m.seen.push(id); localStorage.setItem(META, JSON.stringify(m)) } } catch (e) {} }
 const LV = ['', '入門', '進階', '資深'];
 const lvTag = l => '<span class="lv"><i aria-hidden="true">' + '●'.repeat(l) + '○'.repeat(3 - l) + '</i> ' + LV[l] + '</span>';
+const domTextColor = c => 'color-mix(in srgb,' + c + ' 72%,#F2F6FC)';
 function start() {
   const K = window.KG, N = K.nodes, idx = {}; N.forEach((n, i) => idx[n.id] = i);
   const deep = new Set((window.CONCEPT_DATA || []).map(c => c.id)), taught = {};
@@ -123,7 +209,7 @@ function start() {
   Object.values(L.terms || {}).forEach(t => { if (t && t.concept) taught[t.concept] = true });
   { let home = 'v3.html'; try { if (sessionStorage.getItem('twpg-game') === 'index.html') home = 'index.html' } catch (e) {} const bk = document.querySelector('header .back'); bk.href = home; bk.title = '回到遊戲'; bk.setAttribute('aria-label', '回到遊戲') }
   const read = new Set(meta().read);
-  /* 邊去重：同對節點先收 pre（先備實線），已存在就不疊畫 see（相關虛線）或雙向重複邊 */
+  /* 邊去重：同對節點先收 pre（先備實線：先備 a → 目標 b），已存在就不疊畫 see（相關虛線）或雙向重複邊 */
   const E = [], seenEdge = new Set(), eKey = (a, b) => a < b ? a + ':' + b : b + ':' + a;
   N.forEach(n => { const b = idx[n.id]; n.pre.forEach(p => { const a = idx[p]; if (a == null || a === b) return; const k = eKey(a, b); if (!seenEdge.has(k)) { seenEdge.add(k); E.push([a, b, 'pre']) } }) });
   N.forEach(n => { const a = idx[n.id]; n.see.forEach(s => { const b = idx[s]; if (b == null || a === b) return; const k = eKey(a, b); if (!seenEdge.has(k)) { seenEdge.add(k); E.push([a, b, 'see']) } }) });
@@ -139,7 +225,22 @@ function start() {
   }
   const svg = $('#svg'), vp = $('#vp'); let sel = null, hide = new Set(), taughtOnly = false;
   const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e };
-  const ge = E.map(([a, b, t]) => { const l = mk('line', {class: 'e ' + t, x1: P[a].x, y1: P[a].y, x2: P[b].x, y2: P[b].y}); vp.appendChild(l); return l });
+  const visR = N.map(n => 6 + n.lv * 2 + (taught[n.id] ? 2 : 0));
+  /* 先備線（pre）依目標節點半徑退縮終點，讓方向箭頭落在圓外不被節點蓋住 */
+  const ge = E.map(([a, b, t]) => {
+    let x1 = P[a].x, y1 = P[a].y, x2 = P[b].x, y2 = P[b].y;
+    const attrs = {class: 'e ' + t, x1, y1, x2, y2};
+    if (t === 'pre') {
+      const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+      const pad = visR[b] + 2.5;
+      if (d > pad + 2) {
+        attrs.x2 = (x2 - dx / d * pad).toFixed(2);
+        attrs.y2 = (y2 - dy / d * pad).toFixed(2);
+      }
+      attrs['marker-end'] = 'url(#arr)';
+    }
+    const l = mk('line', attrs); vp.appendChild(l); return l;
+  });
   const estUnits = s => {
     let u = 0;
     for (let i = 0; i < s.length; i++) {
@@ -152,12 +253,11 @@ function start() {
     return u;
   };
   const labelUnits = N.map(n => estUnits(n.title));
-  const visR = N.map(n => 6 + n.lv * 2 + (taught[n.id] ? 2 : 0));
   const gnTxt = [];
   const gn = N.map((n, i) => {
     const isCore = n.lv === 1 || !!taught[n.id];
     const g = mk('g', {class: 'nd' + (read.has(n.id) ? ' read' : '') + (isCore ? ' core' : ''), transform: `translate(${P[i].x},${P[i].y})`, tabindex: 0, role: 'button', 'aria-label': n.title});
-    g.appendChild(mk('circle', {class: 'dot', r: visR[i], fill: K.domains[n.dom].color, 'fill-opacity': taught[n.id] ? 1 : .72}));
+    g.appendChild(mk('circle', {class: 'dot', r: visR[i], fill: K.domains[n.dom].color, 'fill-opacity': taught[n.id] ? 1 : .78}));
     const t = mk('text', {y: 11, 'text-anchor': 'middle'}); t.textContent = n.title; g.appendChild(t); gnTxt.push(t);
     g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n.id) } };
     vp.appendChild(g); return g;
@@ -366,7 +466,7 @@ function start() {
   };
   fit(); applyView(); addEventListener('resize', () => { fit(); applyView() });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { domMeasured = false; if (!domLabsHidden) layoutDomLabs() });
-  /* 畫布單擊（位移 < 6px）以畫面距離找最近可見節點（≤ 22px 選取，否則點空白取消） */
+  /* 畫布單擊（位移 < 6px）以畫面距離找最近可見節點（≤ 22px 選取，否則點空白取消）；雙指拖曳支援縮放與平移 */
   const pickNode = (clientX, clientY) => {
     const r = svg.getBoundingClientRect();
     const px = clientX - r.left, py = clientY - r.top;
@@ -378,43 +478,86 @@ function start() {
     }
     return best >= 0 ? N[best].id : null;
   };
-  let drag = null;
+  const activePts = new Map();
+  let gesture = null, hadPinch = false;
+  const startPinch = () => {
+    const it = activePts.values();
+    const p1 = it.next().value, p2 = it.next().value;
+    const r = svg.getBoundingClientRect();
+    const dist = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+    const cx = (p1.x + p2.x) / 2 - r.left, cy = (p1.y + p2.y) / 2 - r.top;
+    hadPinch = true;
+    svg.classList.remove('drag');
+    gesture = {mode: 'pinch', dist, cx, cy, sc, tx, ty};
+  };
+  svg.addEventListener('gesturestart', e => e.preventDefault());
   svg.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (drag && e.isPrimary === false) return;
-    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, tx, ty, moved: false};
+    activePts.set(e.pointerId, {x: e.clientX, y: e.clientY});
     try { svg.setPointerCapture(e.pointerId) } catch (err) {}
+    if (activePts.size === 1) {
+      hadPinch = false;
+      gesture = {mode: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY, tx, ty, moved: false};
+    } else if (activePts.size >= 2) {
+      startPinch();
+    }
   });
   svg.addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) >= 6) {
-      drag.moved = true;
-      svg.classList.add('drag');
+    if (!activePts.has(e.pointerId)) return;
+    activePts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (!gesture) return;
+    if (gesture.mode === 'pinch' && activePts.size >= 2) {
+      const it = activePts.values();
+      const p1 = it.next().value, p2 = it.next().value;
+      const r = svg.getBoundingClientRect();
+      const dist = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const cx = (p1.x + p2.x) / 2 - r.left, cy = (p1.y + p2.y) / 2 - r.top;
+      const ns = Math.max(.3, Math.min(5, gesture.sc * (dist / gesture.dist)));
+      const wx = (gesture.cx - gesture.tx) / gesture.sc, wy = (gesture.cy - gesture.ty) / gesture.sc;
+      sc = ns;
+      tx = cx - wx * ns;
+      ty = cy - wy * ns;
+      applyView();
+      return;
     }
-    if (drag.moved) {
-      tx = drag.tx + dx;
-      ty = drag.ty + dy;
-      applyTransform();
+    if (gesture.mode === 'pan' && e.pointerId === gesture.id) {
+      const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+      if (!gesture.moved && Math.hypot(dx, dy) >= 6) {
+        gesture.moved = true;
+        svg.classList.add('drag');
+      }
+      if (gesture.moved) {
+        tx = gesture.tx + dx;
+        ty = gesture.ty + dy;
+        applyTransform();
+      }
     }
   });
-  svg.addEventListener('pointerup', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const moved = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= 6;
-    drag = null;
-    svg.classList.remove('drag');
+  const endPointer = (e, allowTap) => {
+    if (!activePts.has(e.pointerId)) return;
+    const wasSingle = allowTap && activePts.size === 1 && gesture && gesture.mode === 'pan' && e.pointerId === gesture.id;
+    const moved = !wasSingle || hadPinch || gesture.moved || Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) >= 6;
+    activePts.delete(e.pointerId);
     try { if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId) } catch (err) {}
-    if (!moved) {
-      const hit = pickNode(e.clientX, e.clientY);
-      if (hit !== null) select(hit);
-      else if (sel !== null) deselect();
+    if (activePts.size === 0) {
+      gesture = null;
+      hadPinch = false;
+      svg.classList.remove('drag');
+      if (wasSingle && !moved) {
+        const hit = pickNode(e.clientX, e.clientY);
+        if (hit !== null) select(hit);
+        else if (sel !== null) deselect();
+      }
+    } else if (activePts.size === 1) {
+      const [remId, remPt] = activePts.entries().next().value;
+      gesture = {mode: 'pan', id: remId, x: remPt.x, y: remPt.y, tx, ty, moved: true};
+    } else {
+      startPinch();
     }
-  });
-  svg.addEventListener('pointercancel', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    drag = null;
-    svg.classList.remove('drag');
-  });
+  };
+  svg.addEventListener('pointerup', e => endPointer(e, true));
+  svg.addEventListener('pointercancel', e => endPointer(e, false));
+  addEventListener('blur', () => { activePts.clear(); gesture = null; hadPinch = false; svg.classList.remove('drag') });
   const zoom = (f, cx, cy) => { const r = svg.getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx - r.left; cy = cy == null ? r.height / 2 : cy - r.top; const ns = Math.max(.3, Math.min(5, sc * f)); tx = cx - (cx - tx) * ns / sc; ty = cy - (cy - ty) * ns / sc; sc = ns; applyView() };
   svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY) }, {passive: false});
   $('#zi').onclick = () => zoom(1.3); $('#zo').onclick = () => zoom(1 / 1.3); $('#zr').onclick = () => { fit(); applyView() };
@@ -423,19 +566,27 @@ function start() {
     sel = null;
     $('#info').hidden = true;
     gn.forEach(g => g.classList.remove('sel', 'dim'));
-    ge.forEach(l => l.classList.remove('on', 'dim'));
+    ge.forEach((l, k) => {
+      l.classList.remove('on', 'dim');
+      if (E[k][2] === 'pre') l.setAttribute('marker-end', 'url(#arr)');
+    });
     updateLabels();
   }
-  function link(id) { const n = K.byId[id]; return '<button type="button" data-id="' + id + '" style="border-color:' + K.domains[n.dom].color + '">' + esc(n.title) + '</button>' }
+  function link(id) { const n = K.byId[id]; return '<button type="button" data-id="' + id + '" style="border-left-color:' + K.domains[n.dom].color + '">' + esc(n.title) + '</button>' }
   function select(id) {
     sel = id; mark(id); const n = K.byId[id], i = idx[id];
     const nb = new Set([id, ...n.pre, ...n.next, ...n.see, ...n.back]);
     gn.forEach((g, j) => { g.classList.toggle('sel', j === i); g.classList.toggle('dim', !nb.has(N[j].id)) });
-    ge.forEach((l, k) => { const [a, b] = E[k], on = a === i || b === i; l.classList.toggle('on', on); l.classList.toggle('dim', !on) });
+    ge.forEach((l, k) => {
+      const [a, b, t] = E[k], on = a === i || b === i;
+      l.classList.toggle('on', on);
+      l.classList.toggle('dim', !on);
+      if (t === 'pre') l.setAttribute('marker-end', on ? 'url(#arr-on)' : 'url(#arr)');
+    });
     updateLabels();
     const rel = [...new Set([...n.see, ...n.back])].filter(x => !n.pre.includes(x) && !n.next.includes(x));
     $('#info').innerHTML = '<div class="info-hd"><h2>' + esc(n.title) + '</h2><button type="button" class="info-x" id="info-close" aria-label="關閉詳情" title="關閉詳情">✕</button></div>'
-      + '<div class="meta">' + esc(K.domains[n.dom].name) + '・' + lvTag(n.lv) + (read.has(id) ? '・已讀' : '') + '</div><p>' + esc(n.one) + '</p>'
+      + '<div class="meta"><span style="color:' + domTextColor(K.domains[n.dom].color) + '">' + esc(K.domains[n.dom].name) + '</span>・' + lvTag(n.lv) + (read.has(id) ? '<span class="rd-tag">✓ 已讀</span>' : '') + '</div><p>' + esc(n.one) + '</p>'
       + '<p><a class="btn" href="learn.html#' + id + '">' + (deep.has(id) ? '讀完整教材' : '開啟頁面（架構中）') + '</a></p>'
       + (taught[id] ? '<p class="note">遊戲裡會用到這個概念。</p>' : '')
       + (n.pre.length ? '<h3>先備概念</h3><div class="links">' + n.pre.map(link).join('') + '</div>' : '')
@@ -472,7 +623,7 @@ function start() {
     const q = $('#q').value.trim().toLowerCase();
     $('#list').innerHTML = doms.filter(d => !hide.has(d)).map(d => {
       const ns = N.filter(n => n.dom === d && matchNode(n, q)).sort((a, b) => a.lv - b.lv);
-      return ns.length ? '<details open style="border-left:4px solid ' + K.domains[d].color + '"><summary style="color:color-mix(in srgb,' + K.domains[d].color + ' 35%,#17263A)">' + esc(K.domains[d].name) + '（' + ns.length + '）</summary><ul>' + ns.map(n => '<li><button type="button" data-id="' + n.id + '">' + esc(n.title) + lvTag(n.lv) + (read.has(n.id) ? '<span class="lv">已讀</span>' : '') + '<small>' + esc(n.one) + '</small></button></li>').join('') + '</ul></details>' : '';
+      return ns.length ? '<details open style="border-left:4px solid ' + K.domains[d].color + '"><summary style="color:' + domTextColor(K.domains[d].color) + '">' + esc(K.domains[d].name) + '（' + ns.length + '）</summary><ul>' + ns.map(n => '<li><button type="button" data-id="' + n.id + '">' + esc(n.title) + lvTag(n.lv) + (read.has(n.id) ? '<span class="rd-tag">✓ 已讀</span>' : '') + '<small>' + esc(n.one) + '</small></button></li>').join('') + '</ul></details>' : '';
     }).join('') || '<p>找不到，換個關鍵字試試。</p>';
     $('#list').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => { select(b.dataset.id) });
   }
