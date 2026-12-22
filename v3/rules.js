@@ -30,16 +30,17 @@
   const any = (S, list) => list.some(k => isSt(S, k, 'done'));
   const lvOf = (S, n) => n > D.energy.burn ? 'burn' : n > D.energy.tired ? 'tired' : D.energy.great.on && !S.tut && n <= D.energy.great.at ? 'great' : 'ok', level = S => lvOf(S, S.fat), weary = S => S.fat > D.energy.tired,
     rested = S => { const E = D.energy, l = level(S), n = Math.max(0, S.fat - E.rest); return l === 'burn' ? clamp(n, E.tired + 1, E.burn) : l === 'tired' ? Math.min(n, E.tired) : n }, costOf = (S, id) => D.meet[id].cost + (D.bg[S.pick.bg][id] || 0);
-  const works = (S, id) => isSt(S, id, 'done') && !!X(S).cards[id].value && !S.cards[id].wait && !real(S, id).flop;
+  /* 炸過的卡（c.burst）只結算出包那一次：之後真相照樣揭曉、沒人用照樣不算上線，但負的效果不再扣，狀態也不會是「有人在用」 */
+  const flopOf = (S, id) => !!real(S, id).flop, works = (S, id) => isSt(S, id, 'done') && !!X(S).cards[id].value && !S.cards[id].wait && !real(S, id).flop;   /* 炸過的也照規格：沒人用就不算上線 */
   /* 等結果的先算進期中檢查；明知有 bug 還硬上的、已經查出沒人用的不算 */
-  const waits = S => ids(S, 'done').filter(k => S.cards[k].wait && S.cards[k].qa !== 'bug' && !(S.cards[k].known && real(S, k).flop)), flow = S => ids(S, 'done').filter(k => works(S, k)).length + waits(S).length;   /* 客戶真的在用的主流程 */
+  const waits = S => ids(S, 'done').filter(k => X(S).cards[k].value && S.cards[k].wait && S.cards[k].qa !== 'bug' && !(S.cards[k].known && flopOf(S, k))), up = S => ids(S, 'done').filter(k => works(S, k)).concat(waits(S)), flow = S => up(S).length;   /* 上線幾項：只有這一份。等結果的也算，確定沒人用才拿掉 */
   const lockOf = (S, id) => X(S).cards[id].oneway && !S.cards[id].pbr ? 'pbr' : null;
   function lockWhy(S) { return !S.rl && !S.bet && ids(S, 'in').some(k => !S.cards[k].redo) ? 'need-bet' : null }   /* 停過的卡再排進來就是決定要做，不用押注 */
 
   const debtNow = S => S.capDebt - (S.capLock || 0);   /* 這一輪容量裡，技術債占的（其餘是舊客製鎖住的） */
   /* ── 技術債：每筆有來源。占用在每輪開始時算好（S.capDebt），這一輪新增的下一輪才占 ── */
   const debtAll = S => S.debt.reduce((a, x) => a + x.n, 0), debtUse = S => Math.min(D.debt.max, debtAll(S) + (S.ch ? lockN(S) : 0));
-  const debtOf = (S, id) => S.cards[id].wrap ? 0 : Math.max(0, X(S).cards[id].debt - (debtCut(S, id) ? 1 : 0)), debtCut = (S, id) => id !== D.debt.cut && X(S).cards[id].debt && isSt(S, D.debt.cut, 'done') ? D.debt.cut : null;
+  const debtOf = (S, id) => S.cards[id].wrap ? S.cards[id].owe || 0 : Math.max(0, X(S).cards[id].debt - (debtCut(S, id) ? 1 : 0)), debtCut = (S, id) => id !== D.debt.cut && X(S).cards[id].debt && isSt(S, D.debt.cut, 'done') ? D.debt.cut : null;
   const payable = S => S.debt.filter(x => x.src !== 'prompt' || isSt(S, 'B10', 'done')), payCost = x => Math.min(D.debt.pay, x.n + 1), locked = (S, x) => S.payN && has(S.payN, x.src) ? {src: x.src, n: S.payN[x.src]} : x, dsrc = id => typeof id === 'string' && id.slice(0, 2) === 'D-' ? id.slice(2) : null;
   function owe(S, src, n, ev) { if (!n) return; const x = S.debt.find(x => x.src === src); if (x) x.n += n; else S.debt.push({src, n}); ev.push({t: 'debt', src, n}) }
   function pay(S, src, n, ev) { const x = S.debt.find(x => x.src === src) || S.debt[0]; if (!x || !n) return; n = Math.min(n, x.n); x.n -= n; S.debt = S.debt.filter(x => x.n); ev.push({t: 'debt', src: x.src, n: -n}) }
@@ -47,11 +48,11 @@
   /* 產能：10 − 債 − 損失 ＋ 多出來的。room＝這一輪能用的；left＝還能排的。損失加起來也會留 D.cap.min 點 */
   function caps(S) {
     const gain = [], lost = []; if (S.under) gain.push({why: 'under', n: S.under, who: null}); if (S.help) gain.push({why: 'help', n: 1, who: S.help});
-    let spared = 0, room = D.cap.all - S.capDebt + gain.reduce((a, x) => a + x.n, 0);
-    for (const [why, n, who] of [['over', S.owe, null], ['event', S.evSp, null], ['cut', S.cut ? 1 : 0, S.cut], ['spike', S.met.includes('spike') ? D.meet.spike.sp : 0, null]]) { const k = Math.min(n, room - D.cap.min); if (k > 0) { lost.push({why, n: k, who}); room -= k } spared += n - Math.max(0, k) }   /* 超支排最前面：債最多占 6，所以一定扣得到、看得到 */
+    let spared = 0, evLost = 0, room = D.cap.all - S.capDebt + gain.reduce((a, x) => a + x.n, 0);
+    for (const [why, n, who] of [['over', S.owe, null], ['event', S.evSp, null], ['cut', S.cut ? 1 : 0, S.cut], ['spike', S.met.includes('spike') ? D.meet.spike.sp : 0, null]]) { const k = Math.max(0, Math.min(n, room - D.cap.min)); if (why === 'event') evLost = k; if (k > 0) { lost.push({why, n: k, who}); room -= k } spared += n - Math.max(0, k) }   /* 超支排最前面：債最多占 6，所以一定扣得到、看得到 */
     lost.sort((a, b) => b.n - a.n);
     const used = ids(S, 'in').reduce((a, k) => a + shown(S, k).sp, 0) + S.debt.reduce((a, x) => a + (S.pay.includes(x.src) ? payCost(locked(S, x)) : 0), 0);
-    return {all: D.cap.all, custom: S.capDebt, lost, gain, spared, room, used, left: S.plan.length ? Math.max(0, room - used) : room - used};   /* 定案後接的插單可能超過，差的已經算進下一輪 */
+    return {all: D.cap.all, custom: S.capDebt, ate: {n: (S.ateWas || {n: S.evSp}).n, saved: (S.ateWas || {saved: 0}).saved, lost: evLost}, lost, gain, spared, room, used, left: S.plan.length ? Math.max(0, room - used) : room - used};   /* 定案後接的插單可能超過，差的已經算進下一輪 */
   }
 
   /* ── 改變狀態 ── */
@@ -81,13 +82,13 @@
     if (tut) { S.phase = 'prep'; for (const id in S.cards) if (has(D.tut.cards, id)) { S.cards[id].t = D.tut.cards[id]; S.cards[id].d = 0 } else delete S.cards[id] }
     if (D.release.on) { S.rl = 1; S.later = []; S.evs = null; S.br = []; S.news = [] }
     if (S.rl && D.chain.on && !tut) { for (const id in DC.cards) if (!has(S.cards, id)) S.cards[id] = {st: 'later', t: Math.floor(rnd(S) * DC.cards[id].truths.length), known: 0, pbr: 0, sp: 0, over: 0, under: 0, redo: 0, d: [-1, 0, 0, 1][Math.floor(rnd(S) * 4)], skips: 0, due: 0, vow: 0, shut: 0, failed: 0}; startCh(S) }   /* 開局就定下來，玩到一半改開關不影響這一局 */
-    enter(S); return S;
+    S.cap0 = S.capDebt; enter(S); return S;
   }
 
   function nextSprint(S, ev) {
     for (const id of ids(S, 'held')) S.cards[id].st = 'open'; if (S.rl) S.evs = null;
-    S.sprint++; if (S.rl) S.payN = null; if (S.ch) S.settled = 0; S.phase = 'prep'; S.prev = cp(S.m); S.met = []; S.plan = []; S.aligns = []; S.pay = []; S.paid = []; S.bet = S.ev = S.res = S.gate = S.push = null;
-    if (S.ch && S.awayTill === S.sprint) S.evNext += D.chain.away;   /* 請假的第二輪 */
+    S.sprint++; if (S.rl) S.payN = null; if (S.ch) S.settled = 0; S.phase = 'prep'; S.prev = cp(S.m); S.met = []; S.plan = []; S.aligns = []; S.pay = []; S.paid = []; S.bet = S.ev = S.res = S.gate = S.push = null; if (S.rl) S.rq = [];
+    if (S.ch && S.awayTill === S.sprint) { S.evNext += D.chain.away; if (S.ate) S.ate.n += D.chain.away }   /* 請假的第二輪 */ S.ateWas = S.ate || null; S.ate = null;
     S.capDebt = debtUse(S); S.capLock = S.ch ? S.capDebt - Math.min(S.capDebt, debtAll(S)) : 0; S.owe = S.nx.over; S.under = S.nx.under; S.help = S.nx.help; S.cut = S.nx.cut; S.nx = {over: 0, under: 0, help: null, cut: null}; S.evSp = S.evNext; S.evNext = 0;
     S.fat = rested(S); S.carry = S.fat > 0 ? 1 : 0; S.dull = weary(S) ? 1 : 0;   /* 累了，下一輪開工就好；快爆了，下一輪還會累，聽不進口風 */
     ev.push({t: 'sprint', n: S.sprint}); enter(S);
@@ -176,9 +177,10 @@
   const lastOne = S => S.tut || S.sprint === V3.last, finale = S => !S.tut && S.sprint === V3.last;
   /* 最後一輪一定上線，炸不炸看健康度。只用公開的東西算：技術債、Eval、這一季炸過幾次、少談幾位。hit＝炸到哪個指標 */
   function health(S, miss) {
-    const F = D.release.finale, debt = debtAll(S), noEval = !isSt(S, D.release.bug.by, 'done'), booms = (S.hist || []).reduce((a, h) => a + (h.release || []).filter(q => q.boom).length, 0), d = F.debt * debt, o = (noEval ? F.noEval : 0) + F.boom * booms + F.miss * (miss || 0), n = clamp(F.base + d + o, F.min, F.max);
+    const F = D.release.finale, debt = debtAll(S) + (finale(S) ? S.plan.reduce((a, p) => a + (isSt(S, p.id, 'done') ? 0 : S.cards[p.id].owe || 0), 0) : 0), noEval = !isSt(S, D.release.bug.by, 'done'), booms = (S.hist || []).reduce((a, h) => a + (h.release || []).filter(q => q.boom).length, 0), d = F.debt * debt, o = (noEval ? F.noEval : 0) + F.boom * booms + F.miss * (miss || 0), n = clamp(F.base + d + o, F.min, F.max);
     return {n, lv: n < F.lv[0] ? 'good' : n < F.lv[1] ? 'ok' : 'bad', hit: d > o ? 'gm' : 'ren', debt, noEval, booms, soft: isSt(S, F.soft, 'done')};
   }
+  const rvFirst = S => !!(S.ch || S.rl && S.tut);   /* 先 Review 再 Release：正式局和教學局都一樣 */
   function finish(S, ev) {
     const B = D.release; S.res = {cards: [], ask: null, sig: 0, pays: [], blocked: {}, how: {}}; S.rq = []; let n = 0, eased = 0;
     for (const src of S.paid) { const x = S.debt.find(x => x.src === src); if (x) { const k = Math.min(x.n, locked(S, x).n); S.res.pays.push({id: 'D-' + src, n: k}); pay(S, src, k, ev) } }
@@ -186,29 +188,30 @@
       const id = p.id, c = S.cards[id], d = X(S).cards[id], first = !c.wrap;
       if (first) {
         const g0 = spOf(S, id, c.d) - p.sp; c.eased = S.ch ? Math.min(S.buf, Math.max(0, g0)) : 0; if (c.eased) S.buf -= c.eased; eased += c.eased;   /* 留的緩衝先抵做超過的，抵掉的不進下一輪、也不多欠債 */
-        const gap = g0 - c.eased, k = debtOf(S, id) + (gap > 0 ? 1 : 0); c.over = Math.max(0, gap); c.under = Math.max(0, -gap); c.owed = k; S.nx.over += c.over; S.nx.under += c.under;
-        if (c.over) ev.push({t: 'over', card: id, n: c.over}); if (c.under) ev.push({t: 'under', card: id, n: c.under}); owe(S, id, k, ev);
+        const gap = g0 - c.eased, k = debtOf(S, id) + (gap > 0 ? 1 : 0); c.over = Math.max(0, gap); c.under = Math.max(0, -gap); c.owed = 0; S.nx.over += c.over; S.nx.under += c.under;
+        if (c.over) ev.push({t: 'over', card: id, n: c.over}); if (c.under) ev.push({t: 'under', card: id, n: c.under}); c.owe = k;   /* 這張卡會欠的債先記著，真的上線或做完才算 */
       } else c.over = c.under = c.owed = c.eased = 0;
       const miss = needOf(S, id).filter(x => !x.soft && unaligned(S, id).includes(x.who));
       if (!d.value && !miss.length) { c.wrap = 0; c.by = {sprint: S.sprint, step: 'plan', card: id, how: 'done'}; done(S, id, ev); land(S, id, ev); continue }   /* Task：做完就算，不用討論 */
       let why = null;
       if (first) { const pc = Math.max(B.bug.min, B.bug.base - (c.pbr ? B.bug.refine : 0) - (isSt(S, B.bug.by, 'done') ? B.bug.eval : 0) + (S.ch && S.flags.bugup ? D.chain.bugup : 0)); c.bug = d.value && (rnd(S) * 100 < pc || S.tut) ? 1 : 0; n++; why = c.over ? 'over' : n > B.test ? 'busy' : c.bug ? 'bug' : null;
-        if (S.ch && d.value && !miss.length) { const yes = !d.oppose || agreed(S, id, d.oppose), t = !d.oppose || talked(S, id, d.oppose); if (t && hiM(S, 'eng') || yes && had(S, ['B08'])) { c.bug = 0; why = null } else if (!why && d.oppose && !d.soft && !yes) why = 'against' }   /* 談過而且有 Eval：林主管直接放行。談了沒同意：兩邊吵，玩家選 */
+        if (S.ch && d.value && !miss.length) { const yes = !d.oppose || okBy(S, id, d.oppose), t = !d.oppose || talked(S, id, d.oppose); if (t && hiM(S, 'eng') || yes && had(S, ['B08'])) { c.bug = 0; why = null } }   /* 談過而且有 Eval：林主管直接放行。談了沒同意：兩邊吵，玩家選 */
       }
-      c.qa = !d.value ? 'ok' : !why ? 'ok' : why === 'bug' ? 'bug' : 'untested'; const block = S.ch && d.value && S.flags.noship === S.sprint && !finale(S) && !S.rq.some(q => q.block) ? 1 : 0, no = (miss.length || block) && !finale(S); S.rq.push(Object.assign({card: id, qa: no ? 'blocked' : c.qa, why: block ? 'public' : no ? null : why, miss, how: null}, block ? {block} : {}));
+      if (S.ch && d.value && !miss.length && !why && d.oppose && !d.soft && !okBy(S, id, d.oppose)) why = 'against';   /* 林主管放行、或第二次送，反對方還是沒同意 */
+      c.qa = !d.value || !why || why === 'against' ? 'ok' : why === 'bug' ? 'bug' : 'untested'; const block = S.ch && d.value && S.flags.noship === S.sprint && !finale(S) && !S.rq.some(q => q.block) ? 1 : 0, no = (miss.length || block) && !finale(S); S.rq.push(Object.assign({card: id, qa: no ? 'blocked' : c.qa, why: block ? 'public' : no ? null : why, miss, how: null}, block ? {block} : {}));
     }
     if (eased) saved(S, ev, null, {kind: 'buffer', n: eased, id: null});
-    if (S.ch && S.buf) {   /* 剩下的緩衝再抵 Daily 選項吃掉的點數；事件本身就會少的（請假、季中檢討）抵不了 */
+    const ate = S.evNext; if (S.ch && S.buf) {   /* 剩下的緩衝再抵 Daily 選項吃掉的點數；事件本身就會少的（請假、季中檢討）抵不了 */
       const L = S.evs.filter(e => e.sp > 0).sort((a, b) => b.sp - a.sp), k = Math.min(S.buf, S.evNext, L.reduce((a, e) => a + e.sp, 0)); if (k) { S.buf -= k; S.evNext -= k; saved(S, ev, L[0].kind === 'event' ? L[0].key : null, {kind: 'buffer', n: k, id: null}) }
     }
-    if (S.ch) { S.phase = 'review'; return }   /* 事件鏈：先 Review（只說做完什麼），再 Release 會議 */
+    S.ate = {n: ate, saved: ate - S.evNext}; if (rvFirst(S)) { S.phase = 'review'; return }   /* 先 Review（只說做完什麼），再 Release 會議 */
     S.phase = 'release'; if (!S.rq.length) wrapUp(S, ev);
   }
-  function done(S, id, ev) { const c = S.cards[id]; c.st = 'done'; c.at = S.sprint; S.res.cards.push(id); ev.push({t: 'ship', card: id, truth: X(S).cards[id].value ? null : truthId(S, id)}); if (!c.liked) { c.liked = 1; rel(S, {[X(S).cards[id].from]: D.doneRel}) } }
+  function done(S, id, ev) { const c = S.cards[id]; c.st = 'done'; c.at = S.sprint; c.owed = c.owe || 0; c.owe = 0; owe(S, id, c.owed, ev); S.res.cards.push(id); ev.push({t: 'ship', card: id, truth: X(S).cards[id].value ? null : truthId(S, id)}); if (!c.liked) { c.liked = 1; rel(S, {[X(S).cards[id].from]: D.doneRel}) } }
   /* 結果揭曉：這時真相才公開，指標才變。cut＝帶著 bug 撐著，好的效果只剩一半；cut＝'blown' 是最後一輪炸掉、沒機會修，好的效果全沒了，剩下的併進那一則「炸了」 */
   function land(S, id, ev, cut) {
-    const c = S.cards[id], r = real(S, id), f = {}; c.wait = 0; c.known = 1; for (const k in r.fx) f[k] = !cut || r.fx[k] < 0 ? r.fx[k] : cut === 'blown' ? 0 : Math.floor(r.fx[k] / 2);
-    fx(S, f, ev, id, {kind: cut === 'blown' ? 'bug' : 'result', from: cp(c.by)}); if (!c.blown && !c.rush && X(S).cards[id].value && !r.flop) S.proved = S.sprint;   /* 這一輪證實有人用：客戶期待那一筆不扣 */ if (r.cap && !c.capped) { c.capped = 1; pay(S, 'prompt', r.cap, ev) }
+    const c = S.cards[id], r = real(S, id), f = {}; c.wait = 0; c.known = 1; for (const k in r.fx) f[k] = cut === 'blown' || c.burst && r.fx[k] < 0 ? 0 : cut ? Math.floor(r.fx[k] / 2) : r.fx[k];
+    fx(S, f, ev, id, {kind: cut === 'blown' ? 'bug' : 'result', from: cp(c.by)}); if (!c.burst && !c.rush && X(S).cards[id].value && !r.flop) S.proved = S.sprint;   /* 這一輪證實有人用：客戶期待那一筆不扣 */ if (r.cap && !c.capped) { c.capped = 1; pay(S, 'prompt', r.cap, ev) }
     if (S.ch) landCh(S, id, ev);
   }
   const relOpts = (S, q) => finale(S) ? ['ship'] : q.miss.length || q.block ? ['hold'] : ['ship', 'hold'];
@@ -217,12 +220,13 @@
     const id = q.card, c = S.cards[id], how = q.how = a.how, by = {sprint: S.sprint, step: 'release', card: id, how, qa: q.qa}, now = {kind: 'choice', from: by}, out = how !== 'hold' ? how : q.block ? 'blocked' : !q.miss.length ? 'hold' : q.miss.some(x => x.role === 'ask') ? 'rejected' : 'blocked';
     S.res.how[id] = out; const h = note(S); (h.release = h.release || []).push({card: id, qa: q.qa, why: q.why, how: out, who: q.miss.map(x => x.who), boom: null}); ev.push({t: 'release', card: id, qa: q.qa, how: out, who: q.miss.map(x => x.who)});
     if (how === 'hold') {
-      c.st = 'held'; c.wrap = B.wrap; c.bug = 0; S.res.cards.push(id);   /* 收尾時修好、補測完 */
+      c.st = 'held'; c.wrap = B.wrap; c.bug = 0; S.res.cards.push(id); if (c.prom && c.prom.st === 'open' && !c.due) c.prom.st = 'held';   /* 答應的排了、這輪延後或打回：不算失信，上線那輪才算守住 */   /* 收尾時修好、補測完 */
       if (q.miss.length) { S.res.blocked[id] = {how: out, who: q.miss.map(x => x.who)}; if (S.ch) rel(S, {[DC.cards[id].from]: D.chain.miss}); else { fx(S, B.miss.fx, ev, 'align', now); for (const x of q.miss) rel(S, {[x.who]: B.miss.rel}) } } else if (!q.block) {
-        if (S.ch) { rel(S, D.chain.hold.rel); fx(S, half(D.chain.hold.fx, hiM(S, 'sales')), ev, id, now) } else rel(S, B.hold); c.holds = (c.holds || 0) + 1; if (c.holds > 1 && !lastOne(S)) S.later.push({id: 'wait-' + id + '@' + S.sprint, due: S.sprint + B.again.in, kind: 'bite', card: id, key: 'wait', fx: cp(B.again.fx), src: by});   /* 一拖再拖，客戶等不下去 */
+        if (S.ch) { rel(S, {[DC.cards[id].from]: D.chain.hold.ask}); fx(S, half(D.chain.hold.fx, hiM(S, 'sales')), ev, id, now) } else rel(S, B.hold); c.holds = (c.holds || 0) + 1; if (c.holds > 1 && !lastOne(S)) S.later.push({id: 'wait-' + id + '@' + S.sprint, due: S.sprint + B.again.in, kind: 'bite', card: id, key: 'wait', fx: cp(B.again.fx), src: by});   /* 一拖再拖，客戶等不下去 */
       }
     } else {
-      if (q.qa !== 'ok' && !finale(S)) rel(S, S.ch ? D.chain.ship : B.ship);
+      if (S.ch && !finale(S)) { const C = D.chain.ship, d = DC.cards[id], no = d.oppose && !d.soft && !okBy(S, id, d.oppose), raw = q.qa !== 'ok', r = {}; if (raw) r.eng = C.eng; if (no) r[d.oppose] = C.oppose; if ((raw || no) && !r[d.from]) r[d.from] = C.ask; rel(S, r) }   /* 沒測或有 bug：得罪林主管；沒同意：得罪反對的人；要這張卡的人高興 */
+      else if (q.qa !== 'ok' && !finale(S)) rel(S, B.ship);
       c.wrap = 0; c.wait = 1; c.by = by; done(S, id, ev); S.later.push({id: id + '@' + S.sprint, due: S.sprint + 1, kind: c.bug ? 'bug' : 'data', card: id, src: by});
       if (S.ch && id === 'B01' && !c.erp) { c.erp = 1; plan(S, 'E09', 2, by, S.sprint + 1) }
     }
@@ -240,12 +244,12 @@
       if (x.kind === 'bug') { explode(S, x, ev); const c = S.cards[x.card]; c.st = 'held'; c.wait = 0; c.wrap = D.release.redo; S.res.how[x.card] = 'boomed' } else reveal(S, x, ev);
     }
     if (S.ch && S.sprint === V3.last) endCh(S, ev);
-    S.phase = S.ch ? 'release' : 'review'; if (S.ch) S.settled = 1; settle(S, ev);
+    S.phase = rvFirst(S) ? 'release' : 'review'; if (rvFirst(S)) S.settled = 1; settle(S, ev);
   }
-  function reveal(S, x, ev) { land(S, x.card, ev); ev.push({t: 'reveal', kind: 'data', card: x.card, truth: truthId(S, x.card), flop: !!real(S, x.card).flop, src: cp(x.src)}) }
+  function reveal(S, x, ev) { land(S, x.card, ev); ev.push({t: 'reveal', kind: 'data', card: x.card, truth: truthId(S, x.card), flop: real(S, x.card).flop ? true : S.cards[x.card].burst ? null : false, src: cp(x.src)}) }   /* 炸過的不說「有人在用」 */
   function explode(S, x, ev, f, hit) {
     const h = (S.hist || []).find(h => h.sprint === x.src.sprint), q = h && (h.release || []).find(q => q.card === x.card); if (q) { q.boom = S.sprint; if (hit) q.hit = hit } const l = S.log.find(l => l.card === x.card && l.sprint === x.src.sprint); if (l) { l.then = 'bad'; l.boom = S.sprint; l.w += 20 }
-    S.cards[x.card].qa = 'bug'; S.cards[x.card].blown = S.sprint; ev.push({t: 'reveal', kind: 'bug', card: x.card, truth: null, flop: null, src: cp(x.src)}); fx(S, f || D.release.boom, ev, x.card, {kind: 'bug', from: cp(x.src)});
+    S.cards[x.card].qa = 'bug'; S.cards[x.card].blown = S.cards[x.card].burst = S.sprint; ev.push({t: 'reveal', kind: 'bug', card: x.card, truth: null, flop: null, src: cp(x.src)}); fx(S, f || D.release.boom, ev, x.card, {kind: 'bug', from: cp(x.src)});
     if (S.ch) { const b = D.chain.boom; if (S.flags.sla) fx(S, b.sla, ev, x.card, {kind: 'bug', from: cp(x.src), event: 'E10'});   /* 來源記炸開的卡，回顧才有卡名；event 標出是 SLA 的罰則 */ if (S.flags.rosy) rel(S, {ceo: b.rosy}); if (loM(S, 'cs')) rel(S, {ceo: b.cs}) }
   }
   /* 延遲後果回來。補救了就取消：undo 的卡做完，或那一筆技術債還掉 */
@@ -262,7 +266,7 @@
     if (S.ch) dailyCh(S, ev); const B = D.release.daily, add = second => { const keep = S.evNext; draw(S, ev, second); S.evNext = keep + S.ev.eat; S.evs.push({key: S.ev.id, kind: 'event', card: null, src: null, pick: null, ev: cp(S.ev)}) };
     if (!S.ch) add(false); if (!S.ch && !S.tut && S.sprint >= B.from && S.evs.length < B.max && rnd(S) * 100 < B.extra) add(true);
     if (S.ch) for (const e of S.evs) e.shown = e.kind === 'bug' ? D.release.opts.map(o => bugOpt(S, o)) : chOpts(S, e);   /* 選項在開場就定下來：先選了哪一件，都不會改到別件的選項和數字 */
-    const h = note(S); h.events = S.evs.filter(e => e.kind === 'event').map(e => ({id: e.key, opt: null, cause: e.ev.cause})); h.event = cp(h.events[0]); S.phase = 'daily';
+    const h = note(S); h.events = S.evs.filter(e => e.kind === 'event').map(e => ({id: e.key, opt: null, cause: e.ev.cause})); h.event = cp(h.events[0]) || null; S.phase = 'daily'; if (!S.evs.length) finish(S, ev);   /* 沒有事件條件成立：這一輪平安過 */
   }
   function bugOpt(S, o) { const sp = o.safe && isSt(S, o.safe, 'done') ? o.sp2 : o.sp || 0, late = S.sprint === V3.last ? sp : 0, f = cp(o.fx); if (late) f.ren = (f.ren || 0) + D.lastSp * late; return {id: o.id, fx: f, sp: late ? 0 : sp, free: 0, late, debt: o.debt || 0, safe: o.safe && sp === o.sp2 ? o.safe : null} }
   const evOpts = (S, e) => e.shown ? cp(e.shown) : e.kind === 'bug' ? D.release.opts.map(o => bugOpt(S, o)) : S.ch ? chOpts(S, e) : X(S).events[e.key].opts.map((o, i) => { const L = lateOf(S, e.key, i), w = optOf(S, L ? Object.assign({}, o, {fx: L.now}) : o); w.later = !!L; return w });
@@ -274,7 +278,7 @@
     e.pick = a.i; fx(S, r.fx, ev, e.card || e.key, e.card ? {kind: 'choice', from: cp(e.src), opt: r.id} : {kind: 'choice', from: by}); if (L) S.later.push({id: e.key + '@' + S.sprint, due: Math.min(V3.last, S.sprint + L.in), kind: 'bite', card: null, event: e.key, key: 'choice', fx: cp(L.fx), undo: L.undo.slice(), debt: r.debt, src: by}); owe(S, e.card || e.key, r.debt, ev); if (r.sp) { S.evNext += r.sp; ev.push({t: 'sp', n: r.sp}) } if (S.ch) e.sp = e.kind === 'event' && EV[e.key].nobuf ? 0 : r.sp;
     if (e.kind === 'bug') {
       const c = S.cards[e.card]; c.bug = 0; const h = note(S); (h.bugs = h.bugs || []).push({card: e.card, opt: r.id, src: cp(e.src)}); ev.push({t: 'bug', card: e.card, opt: r.id});
-      if (r.id !== 'ride') c.blown = 0; if (r.id === 'rollback') { c.st = 'held'; c.wait = 0; c.wrap = D.release.redo } else { land(S, e.card, ev, r.id === 'ride'); ev.push({t: 'reveal', kind: 'data', card: e.card, truth: truthId(S, e.card), flop: real(S, e.card).flop ? true : null, src: cp(e.src)}) }   /* 炸過的不說「有人在用」 */
+      if (r.id !== 'ride') c.blown = 0; if (r.id === 'rollback') { c.st = 'held'; c.wait = 0; c.wrap = D.release.redo } else { land(S, e.card, ev, r.id === 'ride'); ev.push({t: 'reveal', kind: 'data', card: e.card, truth: truthId(S, e.card), flop: real(S, e.card).flop ? true : null, src: cp(e.src)}) }   /* 修好、撐著：真相照樣揭曉、不再扣負的；炸過的不說「有人在用」 */
     } else { if (S.ch) chPick(S, e, r.id, r.card, ev, by); else { const o = D.events[e.key].opts[a.i]; rel(S, o.rel); pay(S, 'prompt', r.free, ev) } const h = note(S), x = h.events.find(x => x.id === e.key); x.opt = by.opt; if (h.event.id === e.key) h.event.opt = by.opt }
     if (S.evs.every(e => e.pick != null)) finish(S, ev);
   }
@@ -298,12 +302,12 @@
       if (S.rl && S.res.how[p.id] === 'boomed' && !isSt(S, p.id, 'done')) { S.log.push({sprint: S.sprint, card: p.id, knew: !!p.knew, bet: null, then: 'bad', truth: truthId(S, p.id), w: 20, boom: S.sprint}); continue }
       if (S.rl && !isSt(S, p.id, 'done')) continue;   /* 延後、打回的等真的上線那一輪再記 */
       const c = S.cards[p.id], on = !!S.bet && S.bet.card === p.id, sc = score(real(S, p.id)), gap = sc - score(base(S, p.id));
-      vow(S, p.id, !(c.st === 'done' && on && S.res.sig && !p.knew));
+      if (S.rl) { if (c.prom && ['open', 'held'].includes(c.prom.st)) { c.prom.st = 'kept'; vow(S, p.id, true) } } else vow(S, p.id, !(c.st === 'done' && on && S.res.sig && !p.knew));   /* 守住＝答應過，而且真的做完上線 */
       S.log.push({sprint: S.sprint, card: p.id, knew: !!p.knew, bet: on ? S.bet.stop : null, then: S.res.blocked && S.res.blocked[p.id] ? 'bad' : c.st === 'stopped' ? (gap < -4 ? 'saved' : 'missed') : gap < -4 ? 'bad' : 'good', truth: truthId(S, p.id), w: Math.abs(gap) + (on ? 3 : 0)});
       if (S.rl && S.res.how[p.id] === 'boomed') Object.assign(S.log[S.log.length - 1], {then: 'bad', w: Math.abs(gap) + 20, boom: S.sprint});
     }
   }
-  function vow(S, id, ok) { const k = ok ? 'kept' : 'broken', c = S.cards[id]; if (!S.promise[k].includes(id)) S.promise[k].push(id); if (!ok) c.prom = Object.assign(c.prom || {at: S.sprint, due: S.sprint}, {st: 'broken'}) }   /* 同一張卡一次檢查最多算一次 */
+  function vow(S, id, ok) { const k = ok ? 'kept' : 'broken', c = S.cards[id]; if (!S.promise[k].includes(id) && !(S.rl && !ok && S.br.includes(id))) S.promise[k].push(id); if (!ok) c.prom = Object.assign(c.prom || {at: S.sprint, due: S.sprint}, {st: 'broken'}) }   /* 同一張卡一次檢查最多算一次 */
   const score = r => M.reduce((v, k) => v + (r.fx[k] || 0) + 2 * (r.tax[k] || 0), 3 * r.cap - 1.5 * r.sp);   /* 只用來挑關鍵決定 */
   const truthId = (S, id) => id + '-' + (S.cards[id].t + 1);
 
@@ -312,8 +316,8 @@
   const passR = S => { const g = D.gate.at[S.sprint], end = S.sprint === V3.last; return flow(S) >= g.flow && (end ? S.br.length : 0) + S.promise.broken.length <= (end ? D.release.goal.broken : g.broken) && (!end || goals(S).every(x => x.ok)) };
   function gateR(S, ev) {
     const p0 = passR(S); S.phase = 'gate'; ev.push({t: 'gate', pass: p0}); fx(S, p0 ? D.gate.ok : D.gate.no, ev, 'gate', {kind: 'gate', from: null});   /* 先扣再寫原因：畫面上的數字都是最後的數字 */
-    const g = D.gate.at[S.sprint], end = S.sprint === V3.last, all = S.br.concat(S.promise.broken), kept = S.promise.kept.filter(id => !all.includes(id) && !S.cards[id].blown && !(isSt(S, id, 'done') && S.cards[id].known && real(S, id).flop)), broken = end ? all.slice() : S.promise.broken.slice(), G = end ? goals(S) : [], f = flow(S) >= g.flow, max = end ? D.release.goal.broken : g.broken, few = broken.length <= max, GL = [{id: 'flow', have: flow(S), need: g.flow, ok: f}].concat(G), cards = {kept: kept.slice(), broken: [...new Set(broken)]};
-    const why = GL.slice(0, 1).filter(x => !x.ok).concat(few ? [] : {id: 'broken', have: broken.length, need: max, cards: cards.broken}, G.filter(x => !x.ok)).map(({ok, ...x}) => x);   /* 沒過的真正原因，重要的在前；broken 的 need 是最多幾次 */
+    const g = D.gate.at[S.sprint], end = S.sprint === V3.last, all = S.br.concat(S.promise.broken), kept = S.promise.kept.filter(id => !all.includes(id) && !S.cards[id].blown && !(isSt(S, id, 'done') && S.cards[id].known && flopOf(S, id))), broken = end ? all.slice() : S.promise.broken.slice(), G = end ? goals(S) : [], f = flow(S) >= g.flow, max = end ? D.release.goal.broken : g.broken, few = broken.length <= max, GL = [{id: 'flow', have: flow(S), wait: waits(S).length, need: g.flow, ok: f}].concat(G), cards = {kept: kept.slice(), broken: [...new Set(broken)]};
+    const why = GL.slice(0, 1).filter(x => !x.ok).concat(few ? [] : {id: 'broken', have: broken.length, need: max, cards: cards.broken}, G.filter(x => !x.ok)).map(({ok, wait, ...x}) => x);   /* 沒過的真正原因，重要的在前；broken 的 need 是最多幾次 */
     for (const x of G) (x.ok ? kept : broken).unshift(x.id); (f ? kept : broken).unshift('flow');
     S.br = all; S.gate = {pass: p0, kept, broken, goals: cp(GL), cards, why}; S.gates[S.sprint] = S.gate.pass; S.promise = {kept: [], broken: []};
   }
@@ -336,7 +340,9 @@
   /* ── 事件鏈（S.ch）：docs/design/V4-CHAINS.md ──
      S.chain＝排好還沒發生的事件 {ev, omen: 第幾輪有口風, due: 第幾輪發生, src: 哪個決定造成的}。條件、選項都寫在 V3D.chain，這裡只管什麼時候來、怎麼算。 */
   const H = D.chain, EV = H.events, hiM = (S, w) => S.rel[w] >= H.hi, loM = (S, w) => S.rel[w] <= H.lo, had = (S, L) => L.find(id => isSt(S, id, 'done') || (S.did || {})[id]) || null;
-  const lockN = S => Math.min(H.custom.max, Math.floor(S.custom / H.custom.per)), dmMax = S => H.dm - (loM(S, 'ceo') ? 1 : 0), talked = (S, id, who) => (S.cards[id].talk || []).includes(who), agreed = (S, id, who) => (S.cards[id].yes || []).includes(who);
+  /* 沒 Refine 就排進去：點數可能更多，做超過會多欠 1 點債 */
+  const mayOwe = (S, id) => { const e = estOf(S, id); return !!e && e[1] > shown(S, id).sp ? 1 : 0 };
+  const lockN = S => Math.min(H.custom.max, Math.floor(S.custom / H.custom.per)), dmMax = S => H.dm - (loM(S, 'ceo') ? 1 : 0), talked = (S, id, who) => (S.cards[id].talk || []).includes(who), okBy = (S, id, who) => agreed(S, id, who) || who === 'eng' && talked(S, id, who) && hiM(S, 'eng'), agreed = (S, id, who) => (S.cards[id].yes || []).includes(who);
   /* 事件能不能來，只從這裡放行：第幾輪、每季上限、冷卻、誰引出的、默契、前置條件，全部讀 V3D.chain.events。QA 指定的（force）不檢查 */
   const times = (S, id) => S.seenEv.filter(x => x === id).length;
   function ready(S, id) {
@@ -349,7 +355,7 @@
   function when(S, c) {
     if (!c) return true;
     for (const k in c) { const x = c[k]; if (!({had: () => had(S, x), no: () => !had(S, x), met: () => S.metAll.includes(x), flag: () => S.flags[x], tpl: () => S.tpl, open: () => has(S.cards, x) && ['later', 'open'].includes(S.cards[x].st), can: () => has(S.cards, x) && ['later', 'open', 'in', 'held'].includes(S.cards[x].st), early: () => S.sprint < V3.last, away: () => !!(S.awayTill >= S.sprint) === !!x, hi: () => hiM(S, x), lo: () => loM(S, x),
-      any: () => x.some(y => when(S, y)), more: () => times(S, x) < EV[x].max, custom: () => S.custom >= x, stock: () => S.custom - S.stuck >= x, full: () => S.full >= x, vol: () => S.vol >= x, unplanned: () => !S.hist.some(h => h.plan && h.plan.some(p => p.card === x)) && !S.plan.some(p => p.id === x)})[k]()) return false }
+      any: () => x.some(y => when(S, y)), more: () => times(S, x) < EV[x].max, custom: () => S.custom >= x, stock: () => S.custom - S.stuck >= x, full: () => S.full >= x, vol: () => S.vol >= x, unplanned: () => !S.hist.some(h => h.plan && h.plan.some(p => p.card === x)) && !S.plan.some(p => p.id === x), out: () => !S.plan.some(p => p.id === x)})[k]()) return false }
     return true;
   }
   const saved = (S, ev, event, why, part) => ev.push({t: 'saved', event, why, part: !!part});   /* 預防成功（part＝只擋掉一部分），給 #OKR */
@@ -375,7 +381,7 @@
     if (k || m) { o.fx = half(o.fx, true); o.by = k ? {kind: 'card', id: k} : {kind: 'meet', id: m} } return o;
   }
   function occur(S, ev, id, src) {
-    if (S.evs.some(e => e.key === id)) return false; if (V3.onEvent) V3.onEvent(S, id);   /* 只給測試：事件發生前的狀態 */
+    if (S.evs.some(e => e.key === id)) return false; if (V3.onEvent) V3.onEvent(S, id, src);   /* 只給測試：事件發生前的狀態 */
     const E = EV[id], h = hurt(S, id), from = src || {sprint: S.sprint, step: 'market', event: id};
     S.evAt[id] = S.sprint; S.seenEv.push(id); if (E.mood) S.moods[id] = 1; if (E.eat) { S.evNext += E.eat; ev.push({t: 'sp', n: E.eat}) } if (E.away) { S.awayTill = S.sprint + E.away; S.evNext += H.away; ev.push({t: 'sp', n: H.away}) }
     S.evs.push({key: id, kind: 'event', card: null, src: cp(from), pick: null, opts: id === 'rush' ? rushOpts(S) : null, ev: {id, fx: h.fx, cause: src ? cp(src) : null, eat: (E.eat || 0) + (E.away ? H.away : 0), by: h.by}});
@@ -394,9 +400,10 @@
   }
   const rushNow = S => S.sprint === S.rush && ready(S, 'rush');   /* 一季剛好一次（TC 2026-12-21） */
   function rushOpts(S) {
-    const R = H.rush, L = [], P = S.plan.slice().sort((a, b) => a.sp - b.sp || (a.id < b.id ? -1 : 1)), req = R.cards.find(k => S.cards[k].st === 'later'), n = req ? shown(S, req).sp : 0, left = caps(S).left, given = id => !!((S.cards[id].talk || []).length || S.cards[id].prom);   /* 談過、或答應過的卡，拿掉就是失信 */
+    const R = H.rush, L = [], P = S.plan.slice().sort((a, b) => a.sp - b.sp || (a.id < b.id ? -1 : 1)), req = R.cards.find(k => S.cards[k].st === 'later'), n = req ? shown(S, req).sp : 0, left = caps(S).left, given = id => { const c = S.cards[id], p = c.prom && c.prom.st; return p !== 'broken' && p !== 'freed' && !!((c.talk || []).length || p) };   /* 談過、或答應過的卡，拿掉就是失信；已經放掉或失信過的不再算一次 */
     const put = p => ({add: req, sp: Math.max(0, n - (p ? p.sp : 0) - left)});   /* 接下來的插單變成一張卡，這一輪就做；續約率等它上線才加。騰出來的不夠，差的吃下一輪 */
-    if (S.sprint < V3.last && req) L.push({id: 'later', rel: {sales: 2}, vow: req}); if (req && S.buf >= H.buf) L.push(Object.assign({id: 'buffer', buf: 1}, put()));
+    if (S.sprint < V3.last && req) L.push({id: 'later', vow: req});   /* 只是答應，陳主管不加分；做完那一刻才加（done 裡的 doneRel） */
+     if (req && S.buf >= H.buf) L.push(Object.assign({id: 'buffer', buf: 1}, put()));
     if (req) for (const p of P.slice(0, 2)) { const f = DC.cards[p.id].from, broke = given(p.id) && !S.flags.broke; L.push({id: 'take', card: p.id, ...put(p), rel: {[f]: broke ? R.broke : R.bump, eng: (f === 'eng' ? (broke ? R.broke : R.bump) : 0) + R.eng}, broke: broke ? 1 : 0, extra: 1}) }
     if (req && P.length && (hiM(S, 'ceo') || S.ceoOk === S.sprint)) { const p = P.find(p => !given(p.id)) || P[0]; L.push({id: 'swap', card: p.id, ...put(p), broke: given(p.id) && !S.flags.broke ? 1 : 0}) } if (S.metAll.includes('data')) L.push({id: 'data', rel: {ceo: 6, sales: -4}});
     if (!L.length) L.push({id: 'no', rel: {sales: -4}}); return L;
@@ -415,11 +422,11 @@
       if (t.id === 'flood' && hiM(S, 'cs') && !S.flags.grace) { S.flags.grace = S.sprint; saved(S, ev, 'flood', {kind: 'mood', id: 'cs'}); continue }   /* 蘇主管默契高：替你撐一輪，整季一次 */
       const w = stopBy(S, t.id); if (w) { S.evAt[t.id] = S.sprint; saved(S, ev, t.id, w); continue } if (!room() || evN() >= (S.extra ? H.items + 1 : H.items)) break; if (EV[t.id].must || !evN() || S.extra || rnd(S) * 100 < B.daily.extra) { if (evN()) S.extra = 0; if (ready(S, t.id)) occur(S, ev, t.id, t.src) } else break }
     if (!evN() || S.extra && room()) {
-      S.extra = 0; const L0 = Object.keys(EV).filter(id => EV[id].w && !S.evs.some(e => e.key === id)), L1 = L0.filter(id => ready(S, id)), L = L1.length || S.evs.length ? L1 : L0, w = id => EV[id].w * (S.evAt[id] ? .4 : 1); let r = rnd(S) * L.reduce((a, k) => a + w(k), 0), id = L[0]; for (const k of L) { id = k; if ((r -= w(k)) < 0) break } if (id) occur(S, ev, id, null);
+      S.extra = 0; const L = Object.keys(EV).filter(id => EV[id].w && !S.evs.some(e => e.key === id) && ready(S, id)), w = id => EV[id].w * (S.evAt[id] ? .4 : 1); let r = rnd(S) * L.reduce((a, k) => a + w(k), 0), id = L[0]; for (const k of L) { id = k; if ((r -= w(k)) < 0) break } if (id) occur(S, ev, id, null);
     }
   }
   function chOpts(S, e) {
-    return (e.opts || EV[e.key].opts).filter(o => when(S, o.when)).map(o => { const a = (o.alt || []).find(a => when(S, a.if)), r = optOf(S, a || o); return {id: o.id, card: o.card || null, fx: r.fx, sp: r.sp, free: o.free ? Math.min(o.free, S.custom - S.stuck) : 0, late: r.late, debt: r.debt, vol: o.vol || 0, vow: o.vow || null, ...(o.vow ? {ask: askOf(S, o.vow)} : {}), broke: !!o.broke, add: o.add ? {id: o.add, sp: shown(S, o.add).sp, fx: cp(shown(S, o.add).fx)} : null, mood: Object.entries(o.rel || {}).filter(x => x[1]).map(([who, n]) => ({who, dir: Math.sign(n)})), by: a ? cp(a.by) : null, later: !!(o.go || ['sla', 'rosy', 'bugup', 'volUp'].includes(o.flag) || o.extra)} });
+    return (e.opts || EV[e.key].opts).filter(o => when(S, o.when)).map(o => { const a = (o.alt || []).find(a => when(S, a.if)), r = optOf(S, a || o); return {id: o.id, card: o.card || null, fx: r.fx, sp: r.sp, free: o.free ? Math.min(o.free, S.custom - S.stuck) : 0, late: r.late, debt: r.debt, vol: o.vol || 0, vow: o.vow || null, ...(o.vow ? {ask: askOf(S, o.vow, e)} : {}), broke: !!o.broke, add: o.add ? {id: o.add, sp: shown(S, o.add).sp, fx: cp(shown(S, o.add).fx), est: estOf(S, o.add), debt: debtOf(S, o.add), mayOwe: mayOwe(S, o.add)} : null, mood: Object.entries(o.rel || {}).filter(x => x[1]).map(([who, n]) => ({who, dir: Math.sign(n)})), by: a ? cp(a.by) : null, later: !!(o.go || ['sla', 'rosy', 'bugup', 'volUp'].includes(o.flag) || o.extra)} });
   }
   /* 選項的特別效果。一般的 fx、sp、debt 在 dailyOpt 算 */
   function chPick(S, e, id, card, ev, by) {
@@ -432,12 +439,27 @@
   }
   function swear(S, id) { Object.assign(S.cards[id], {vow: 1, due: S.sprint + 1, prom: {at: S.sprint, due: S.sprint + 1, st: 'open'}}) }
   /* 答應下一輪做之前先看：它要幾點、下一輪估計剩幾點（扣掉現在就知道的債、超支、請假，和已經答應下一輪做的） */
-  const askOf = (S, id) => ({sp: shown(S, id).sp, left: Math.max(D.cap.min, D.cap.all - debtUse(S) - S.nx.over - S.evNext - (S.ch && S.awayTill > S.sprint ? H.away : 0)) - Object.keys(S.cards).filter(k => k !== id && S.cards[k].due === S.sprint + 1).reduce((a, k) => a + shown(S, k).sp, 0)});
+  const nextRoom = (S, eat) => Math.max(D.cap.min, D.cap.all - debtUse(S) + S.nx.under + (S.nx.help ? 1 : 0) - S.nx.over - (S.nx.cut ? 1 : 0) - S.evNext - (S.ch && S.awayTill === S.sprint + 1 ? H.away : 0) - (eat || 0));   /* 請假：第一輪已經在 evNext，只補第二輪那一筆 */
+  const owedNext = S => Object.keys(S.cards).filter(k => S.cards[k].due === S.sprint + 1 && !['in', 'done'].includes(S.cards[k].st)).map(id => ({id, sp: shown(S, id).sp})), bySize = (a, b) => a.sp - b.sp || (a.id < b.id ? -1 : 1);
+  const askOf = (S, id, e) => { const sp = shown(S, id).sp, left = nextRoom(S) - owedNext(S).filter(x => x.id !== id).reduce((a, x) => a + x.sp, 0); return {sp, left, fits: sp <= left, more: !S.evs || S.evs.some(x => x !== e && x.pick == null)} };   /* more：Daily 還沒選完，之後可能再吃掉點數 */
+  /* 下一輪只有 room 點，答應的卡從小的開始放，放不下的有哪幾張 */
+  const over1 = (L, room) => L.slice().sort(bySize).filter(x => (room -= x.sp) < 0).map(x => x.id);
+  /* 照 picks（事件 key → 選第幾個）選的話，下一輪剩幾點、會害哪幾張答應的卡排不下。沒選的不算 */
+  function fit(S, picks) {
+    let eat = 0, buf = 0, debt = 0, save = 0; const L = owedNext(S); if (S.ch && S.phase === 'daily') for (const e of S.evs) { if (e.pick != null || !has(picks || {}, e.key)) continue; const o = evOpts(S, e)[picks[e.key]]; if (!o) continue; eat += o.sp; debt += o.debt; if (o.id === 'buffer') buf = 1; if (o.vow && !L.some(x => x.id === o.vow) && !['in', 'done'].includes(S.cards[o.vow].st)) L.push({id: o.vow, sp: o.ask.sp}); if (o.sp && !(e.kind === 'event' && EV[e.key].nobuf)) save += o.sp }
+    const use = debtUse(S), room = nextRoom(S, eat + Math.min(D.debt.max, use + debt) - use); return {sp: eat, buf: buf ? 0 : Math.min(S.buf || 0, save), room, need: L.reduce((a, x) => a + x.sp, 0), hurts: over1(L, room)};
+  }
+  /* 這一輪到期的承諾：現在定案的話會怎樣。怎麼排都放不下（太大、和別的承諾擠、卡不見了）＝freed，不算失信 */
+  function dues(S) {
+    const L = Object.keys(S.cards).filter(k => S.cards[k].due === S.sprint).map(id => ({id, sp: shown(S, id).sp})), room = caps(Object.assign({}, S, {met: S.met.filter(x => x !== 'spike')})).room, ok = id => ['in', 'done'].includes(S.cards[id].st);
+    const left = room - L.filter(x => S.cards[x.id].st === 'in').reduce((a, x) => a + x.sp, 0), no = over1(L.filter(x => !ok(x.id) && S.cards[x.id].st !== 'gone' && !badOf(S, x.id)), left);
+    return L.map(x => { const st = ok(x.id) ? 'kept' : badOf(S, x.id) || S.cards[x.id].st === 'gone' || no.includes(x.id) ? 'freed' : 'broken'; return {...x, st, why: st !== 'freed' ? null : badOf(S, x.id) ? 'bad' : S.cards[x.id].st === 'gone' ? 'gone' : 'cap'} });
+  }
   function reveal1(S, ev) { const id = ids(S, 'open').find(id => !S.cards[id].known); if (id) { S.cards[id].known = 1; ev.push({t: 'truth', card: id, truth: truthId(S, id)}) } }
   /* 上線或做完：接下來會引出什麼 */
   function landCh(S, id, ev) {
     const c = S.cards[id], d = DC.cards[id], from = cp(c.by), next = S.sprint + 1; if (c.landed && id !== 'B10') return; c.landed = 1; S.did[id] = 1; rel(S, H.like[id]);
-    if (id === 'B12') { if (c.plus) { if (!real(S, id).flop) plan(S, 'E12', 2, from) } else plan(S, 'E06', 1, from, next) }
+    if (id === 'B12') { if (c.plus) { if (!c.burst && !real(S, id).flop) plan(S, 'E12', 2, from) } else plan(S, 'E06', 1, from, next) }
     if (id === 'B07') { if (had(S, ['B08']) && S.flags.cases) fx(S, {gm: H.evalGm}, ev, 'B08', {kind: 'result', from}); else plan(S, 'E03', 1, from, next) }
     if (id === 'B10') { keep(S, id, H.custom.clear); S.tpl = 1; fx(S, H.custom.lose, ev, id, {kind: 'result', from}) }
     if (id === 'B16') { const k = Object.keys(S.cards).filter(k => DC.cards[k].custom && ['later', 'open'].includes(S.cards[k].st)).pop(); if (k) S.cards[k].st = 'gone'; if (!c.asked) plan(S, 'wizard', 1, from) }
@@ -471,7 +493,7 @@
     if (o.id === 'evid') c.shut = 1; if (o.id === 'later') swear(S, id);
     if (o.power === 'strong' || o.power === 'weak') rel(S, {[who]: D.push[o.power]});
     if (o.power === 'strong' && S.rel[who] >= D.hi) S.nx.help = who; if (o.power === 'weak' && S.rel[who] < D.lo) S.nx.cut = who;
-    note(S).push = {who, card: id, opt: o.id, power: o.power}; ev.push({t: 'push', who, power: o.power, card: id, opt: o.id, sp: S.nx.help ? 1 : S.nx.cut ? -1 : 0});
+    note(S).push = {who, card: id, opt: o.id, power: o.power, bad: o.bad || null, with: o.card || null};   /* bad：evid 講的壞消息；with：swap、debt 拿來換的卡 */ ev.push({t: 'push', who, power: o.power, card: id, opt: o.id, sp: S.nx.help ? 1 : S.nx.cut ? -1 : 0});
     if (S.rl) return openDaily(S, ev);
     draw(S, ev); S.phase = 'daily';
   }
@@ -518,9 +540,9 @@
     },
     dm(S, a, ev) {   /* 私訊：算找了幾位主管，同一位談第二張起不算次數，一位最多談 same 張。需求方談自己的卡一定同意；反對方沒同意，下一輪可以再談，比較容易點頭 */
       if (!S.ch) return 'bad-act'; if (S.phase !== 'prep') return 'phase'; if (!isSt(S, a.card, 'open')) return 'need-card'; if (!team(S).includes(a.who)) return 'bad-opt'; const c = S.cards[a.card], d = DC.cards[a.card], C = D.chain; const no = dmWhy(S, a.card, a.who); if (no) return no;
-      const n = (c.tries = c.tries || {})[a.who] || 0, ok = a.who === d.from || S.rel[a.who] >= C.yes - C.soften * n, hit = a.who === d.oppose, hint = !hit || !ok ? null : a.card === 'B01' ? 'erp' : a.card === 'B12' ? 'guard' : ['B07', 'B08'].includes(a.card) ? 'cases' : d.custom ? (S.tpl ? 'tpl' : 'queue') : null;
-      c.tries[a.who] = n + 1; if (!talked(S, a.card, a.who)) (c.talk = c.talk || []).push(a.who); if (ok) (c.yes = c.yes || []).push(a.who); if (hint === 'guard') c.plus = 1; if (a.who === 'cs' && ok && ['B07', 'B08'].includes(a.card)) S.flags.cases = S.sprint; if (a.who === 'ceo' && ok) S.ceoOk = S.sprint; if (a.who === d.from) rel(S, {[a.who]: C.ask});
-      S.dm.push({card: a.card, who: a.who, ok, role: hit ? 'oppose' : a.who === d.from ? 'ask' : null, hint}); const h = note(S); (h.dm = h.dm || []).push(cp(S.dm[S.dm.length - 1])); ev.push(Object.assign({t: 'dm'}, cp(S.dm[S.dm.length - 1])));
+      const n = (c.tries = c.tries || {})[a.who] || 0, ok = a.who === d.from || S.rel[a.who] >= C.yes - C.soften * n, hit = a.who === d.oppose, help = a.who === C.cases.who && C.cases.cards.includes(a.card), hint = !ok ? null : help ? 'cases' : !hit ? null : a.card === 'B01' ? 'erp' : a.card === 'B12' ? 'guard' : d.custom ? (S.tpl ? 'tpl' : 'queue') : null;
+      c.tries[a.who] = n + 1; if (!talked(S, a.card, a.who)) (c.talk = c.talk || []).push(a.who); if (ok) (c.yes = c.yes || []).push(a.who); if (hint === 'guard') c.plus = 1; if (hint === 'cases') S.flags.cases = S.sprint; if (a.who === 'ceo' && ok) S.ceoOk = S.sprint; if (a.who === d.from) rel(S, {[a.who]: C.ask});
+      S.dm.push({card: a.card, who: a.who, ok, role: hit ? 'oppose' : a.who === d.from ? 'ask' : help ? 'help' : null, hint}); const h = note(S); (h.dm = h.dm || []).push(cp(S.dm[S.dm.length - 1])); ev.push(Object.assign({t: 'dm'}, cp(S.dm[S.dm.length - 1])));
     },
     align(S, a) {   /* 再按一次取消。不在名單上的人也選得到：猜錯就浪費一件 */
       if (!D.align.on || S.ch) return 'bad-act'; if (S.phase !== 'plan') return 'phase'; if (!isSt(S, a.card, 'in')) return 'need-card'; if (!P.includes(a.who)) return 'bad-opt'; if ((S.cards[a.card].talk || []).includes(a.who)) return 'card-done';
@@ -532,8 +554,9 @@
       S.plan = ids(S, 'in').map(id => ({id, knew: S.cards[id].known, sp: shown(S, id).sp})); S.paid = S.pay.slice(); if (S.rl) { S.payN = {}; for (const x of S.debt) if (S.paid.includes(x.src)) S.payN[x.src] = x.n }   /* 定案時欠多少就還多少，Daily 新欠的不會一起還掉 */
       if (S.rl) for (const x of S.aligns) { const c = S.cards[x.card]; c.talk = (c.talk || []).concat(x.who) }   /* 談過的一直有效，延後的不用重談 */
       for (const p of S.plan) S.cards[p.id].skips = 0; for (const id of ids(S, 'open')) S.cards[id].skips++;
+      const Due = S.rl ? dues(S) : Object.keys(S.cards).filter(k => S.cards[k].due === S.sprint).map(id => ({id, st: isSt(S, id, 'in') || isSt(S, id, 'done') ? 'kept' : badOf(S, id) ? 'freed' : 'broken', why: null}));
       for (const id in S.cards) if (S.cards[id].due === S.sprint) {   /* 上一輪答應這一輪做的 */
-        const c = S.cards[id], kept = c.st === 'in' || c.st === 'done', freed = !kept && !!badOf(S, id); c.due = 0; if (c.prom && c.prom.st === 'open') c.prom.st = kept ? 'kept' : freed ? 'freed' : 'broken'; ev.push({t: 'due', card: id, kept: kept || freed, freed}); if (!kept && !freed) { vow(S, id, false); rel(S, {[X(S).cards[id].from]: D.push.broke}) }
+        const c = S.cards[id], x = Due.find(x => x.id === id), kept = x.st === 'kept', freed = x.st === 'freed'; c.due = 0; if (c.prom && c.prom.st === 'open' && (!kept || c.st === 'done')) { c.prom.st = x.st; if (freed) c.prom.why = x.why; if (kept) vow(S, id, true) } ev.push({t: 'due', card: id, kept: kept || freed, freed, why: x.why}); if (!kept && !freed) { vow(S, id, false); rel(S, {[X(S).cards[id].from]: D.push.broke}) }
       }
       if (S.ch) { const n = caps(S).left; S.full = n === 0 ? S.full + 1 : 0; S.buf = n >= D.chain.buf ? D.chain.buf : 0 }
       let q = asks(S); if (q && S.ch && hiM(S, 'ceo') && !S.flags.free) { S.flags.free = S.sprint; q = null } const o = {}; for (const id of ids(S, 'open')) { const w = X(S).cards[id].from; if (!S.cards[id].shut && (!q || w !== X(S).cards[q.id].from)) o[w] = D.push.other } rel(S, o);
@@ -549,8 +572,8 @@
     stop: (S, a, ev) => S.rl ? 'bad-act' : decide(S, true, ev),
     go: (S, a, ev) => S.rl ? 'bad-act' : decide(S, false, ev),
     next(S, a, ev) {
-      if (S.ch && S.phase === 'review') { if (S.rq.length) { S.phase = 'release'; return } wrapUp(S, ev) }   /* 沒有要討論的就直接結算 */
-      if (S.ch ? !(S.phase === 'release' && S.settled) && S.phase !== 'gate' : S.phase !== 'review' && S.phase !== 'gate') return 'phase'; if (S.phase === 'review' && S.res.ask) return 'ask';
+      if (rvFirst(S) && S.phase === 'review') { if (S.rq.length) { S.phase = 'release'; return } wrapUp(S, ev) }   /* 沒有要討論的就直接結算 */
+      if (rvFirst(S) ? !(S.phase === 'release' && S.settled) && S.phase !== 'gate' : S.phase !== 'review' && S.phase !== 'gate') return 'phase'; if (S.phase === 'review' && S.res.ask) return 'ask';
       if (over(S, ev)) return; if (S.phase !== 'gate' && D.gate.at[S.sprint]) gate(S, ev); else nextSprint(S, ev);
     }
   };
@@ -573,7 +596,7 @@
   function traceOf(S) {
     const G = {}; for (const x of S.news) { if (!x.from || !x.from.sprint || ['upkeep', 'other'].includes(x.kind)) continue; const k = [x.from.sprint, x.from.step, x.from.card, x.from.event].join('|'); (G[k] = G[k] || {from: cp(x.from), steps: []}).steps.push({sprint: x.sprint, kind: x.kind, card: x.card, event: x.event, flop: x.flop, opt: x.opt, fx: cp(x.fx), ...(x.extra ? {extra: cp(x.extra)} : {})}) }
     const size = t => t.steps.reduce((a, s) => a + Object.values(s.fx).reduce((b, n) => b + Math.abs(n), 0), 0);
-    return Object.values(G).filter(t => t.steps.some(s => s.sprint > t.from.sprint || s.kind === 'bug')).sort((a, b) => size(b) - size(a) || a.from.sprint - b.from.sprint).slice(0, 5).map(t => { const s = t.steps; return {from: t.from, steps: s.length > 3 ? [s[0]].concat(s.slice(-2)) : s} });
+    return Object.values(G).filter(t => t.steps.some(s => s.sprint > t.from.sprint || s.kind === 'bug')).sort((a, b) => size(b) - size(a) || a.from.sprint - b.from.sprint).slice(0, 5).sort((a, b) => a.from.sprint - b.from.sprint || a.steps[0].sprint - b.steps[0].sprint).map(t => { const s = t.steps; return {from: t.from, steps: s.length > 3 ? [s[0]].concat(s.slice(-2)) : s} });
   }
   function act(S, a) {
     const ev = [], keep = S.relD; if (!a || !has(ACT, a.a)) return {ok: false, why: 'bad-act', ev};
@@ -592,7 +615,7 @@
   function gateReq(S) {
     if (S.rl) {   /* 季末看整季失信；goals 只有季末那次有 */
       const n = gateNo(S), g = D.gate.at[n], end = n === V3.last, cards = L => L.filter(x => has(DC.cards, x)).length, all = S.br.length + S.promise.broken.length;
-      return {flow: {need: g.flow, have: flow(S)}, safe: {need: 0, have: 0}, broken: {max: end ? D.release.goal.broken : g.broken, have: end ? all : S.gate ? cards(S.gate.broken) : S.promise.broken.length}, goals: end ? goals(S) : []};
+      return {flow: {need: g.flow, have: flow(S), wait: waits(S).length}, safe: {need: 0, have: 0}, broken: {max: end ? D.release.goal.broken : g.broken, have: end ? all : S.gate ? cards(S.gate.broken) : S.promise.broken.length}, goals: end ? goals(S) : []};
     }
     const g = D.gate.at[gateNo(S)], b = S.gate ? S.gate.broken.filter(x => has(DC.cards, x)) : S.promise.broken;
     return {flow: {need: g.flow, have: flow(S)}, safe: {need: g.safe, have: D.safe.filter(id => isSt(S, id, 'done')).length}, broken: {max: g.broken, have: b.length}};
@@ -618,16 +641,18 @@
   }
 
   /* 每張卡現在的狀態，畫面和文本只讀這個：
-     open 還沒談好｜aligned 該談的都點頭了｜rejected 打回（需求方沒談）｜blocked 擋下（反對方沒談、或客戶在罵）｜held 延後、下線重修｜shipped 上線了，等結果；Task 做完也是｜used 有人用｜unused 沒人用｜blown 炸了｜stopped 停掉。
+     fixed 炸過、修好了，還在線上｜open 還沒談好｜aligned 該談的都點頭了｜rejected 打回（需求方沒談）｜blocked 擋下（反對方沒談、或客戶在罵）｜held 延後、下線重修｜shipped 上線了，等結果；Task 做完也是｜used 有人用｜unused 沒人用｜blown 炸了｜stopped 停掉。
      排進這一輪沒有另外看 st。 */
   function stateOf(S, id) {
     const c = S.cards[id], q = S.phase === 'release' && (S.rq || []).find(q => q.card === id), no = q && !finale(S) && (q.block ? 'blocked' : q.miss.length ? q.miss.some(x => x.role === 'ask') ? 'rejected' : 'blocked' : null), how = S.res && S.res.how && S.res.how[id];
     if (c.blown) return 'blown'; if (c.st === 'stopped') return 'stopped'; if (no) return no;
     if (c.st === 'held') return how === 'rejected' || how === 'blocked' ? how : 'held';
-    if (c.st === 'done') return c.wait || !X(S).cards[id].value ? 'shipped' : real(S, id).flop ? 'unused' : 'used';
+    if (c.st === 'done') return c.wait || !X(S).cards[id].value ? 'shipped' : flopOf(S, id) ? 'unused' : c.burst ? 'fixed' : 'used';
     return needOf(S, id).some(n => !n.soft && !(S.ch ? agreed(S, id, n.who) : aligned(S, id, n.who))) ? 'open' : 'aligned';
   }
 
+  /* 這張卡這一輪的結果是哪一種，畫面照它挑字，不用自己判斷：stopped 停掉｜null 沒上線｜wait 等結果｜blown 炸了｜fixed 炸過修好｜flop 沒人用｜used 有人用｜internal 內部工作，不算上線 */
+  const verdict = (S, id) => { const c = S.cards[id]; return c.st === 'stopped' ? 'stopped' : c.blown ? 'blown' : c.st !== 'done' ? null : !X(S).cards[id].value ? 'internal' : c.wait ? 'wait' : flopOf(S, id) ? 'flop' : c.burst ? 'fixed' : 'used' };
   const artOf = (S, e) => e.kind === 'event' && S.ch ? EV[e.key].art : D.release.art[e.kind === 'event' ? e.key : 'bug'];
   function view(S) {
     const plan = S.phase === 'plan', tr = id => S.cards[id].known ? truthId(S, id) : null;
@@ -635,12 +660,12 @@
       phase: S.phase, sprint: S.sprint, act: S.act, tut: !!S.tut, gateAt: S.tut ? null : gateNo(S), gateReq: S.tut ? null : gateReq(S), omen: S.omen && !S.dull && ['prep', 'plan'].includes(S.phase) ? {id: S.omen, who: X(S).events[S.omen].who[0]} : null, hist: histOf(S), pick: cp(S.pick),
       metrics: M.map(id => ({id, v: S.m[id], prev: S.prev[id], fail: D.fail[id], goal: S.rl && D.release.goal[id] || null})), cap: caps(S), energy: {lv: level(S), next: lvOf(S, rested(S)), dull: !!S.dull, carry: !!S.carry},
       /* 上線和贏：季末那次檢查要什麼、現在有哪幾項算上線。下一次檢查的進度看 gateReq */
-      win: S.tut ? null : {at: V3.last, need: S.rl ? {flow: D.gate.at[V3.last].flow, safe: 0, broken: D.release.goal.broken, ren: D.release.goal.ren, gm: D.release.goal.gm} : cp(D.gate.at[V3.last]), broken: S.rl ? S.br.length + S.promise.broken.length : null, have: ids(S, 'done').filter(k => works(S, k)), wait: ids(S, 'done').filter(k => S.cards[k].wait)}, rl: !!S.rl, debt: {all: debtAll(S), used: S.capDebt, list: cp(S.debt)}, met: S.met.slice(), meets: meets(S), aligns: {on: !!D.align.on, max: D.align.max, used: (S.aligns || []).length},
+      win: S.tut ? null : {at: V3.last, need: S.rl ? {flow: D.gate.at[V3.last].flow, safe: 0, broken: D.release.goal.broken, ren: D.release.goal.ren, gm: D.release.goal.gm} : cp(D.gate.at[V3.last]), broken: S.rl ? S.br.length + S.promise.broken.length : null, have: S.rl ? up(S) : ids(S, 'done').filter(k => works(S, k)), wait: S.rl ? waits(S) : ids(S, 'done').filter(k => S.cards[k].wait)}, rl: !!S.rl, debt: {all: debtAll(S), used: S.capDebt, list: cp(S.debt)}, met: S.met.slice(), meets: meets(S), aligns: {on: !!D.align.on, max: D.align.max, used: (S.aligns || []).length},
       cards: Object.keys(S.cards).filter(id => !['later', 'gone'].includes(S.cards[id].st)).map(id => {
         const c = S.cards[id], d = X(S).cards[id], r = shown(S, id);
         /* 要對齊的人。默契差的那位不會先講，只看得到「有人有意見」 */
-        const need = D.align.on ? needOf(S, id).map(n => Object.assign({who: !S.ch && n.role !== 'ask' && S.rel[n.who] < D.lo ? null : n.who, aligned: aligned(S, id, n.who)}, S.rl ? {role: n.role} : {}, S.ch ? {soft: n.soft, ok: agreed(S, id, n.who), why: S.phase !== 'prep' || c.st !== 'open' ? 'phase' : dmWhy(S, id, n.who)} : {})) : [];
-        return {id, src: null, kind: 'card', ...(S.rl ? {state: stateOf(S, id), counts: !d.value || c.known && r.flop ? false : c.st === 'done' && !c.wait ? works(S, id) : null, blown: c.blown || null, promise: c.prom ? cp(c.prom) : null} : {}), pays: 0, goal: d.value && !(S.rl && c.known && r.flop) ? 'launch' : !S.rl && D.safe.includes(id) ? 'safe' : null, live: works(S, id), wait: !!c.wait, wrap: c.wrap || 0, need, aligned: (S.aligns || []).filter(a => a.card === id).map(a => a.who), debt: debtOf(S, id), debtCut: debtCut(S, id), est: c.st === 'done' ? null : estOf(S, id), was: c.pbr && !c.redo && !c.wrap ? est(S, id) : null, due: c.due === S.sprint, skips: c.skips, from: d.from, sp: r.sp, oneway: !!d.oneway, loud: !!d.loud, value: !!d.value && !r.flop, gap: !c.known, gapt: d.gapt, gapk: gapk(id), truth: tr(id), fx: cp(r.fx), tax: cp(r.tax), free: r.cap, st: c.st, lock: lockOf(S, id), isNew: S.sprint > 1 && c.sp === S.sprint && c.st === 'open' && !c.redo && !c.wrap && !(S.ch && S.did[id]), redo: !!c.redo, canBet: plan && !S.rl && c.st === 'in' && !c.redo, links: c.st === 'done' ? [] : cp(linkOf(S, id))};
+        const need = D.align.on ? needOf(S, id).concat(S.ch && H.cases.cards.includes(id) ? [{who: H.cases.who, role: 'help', soft: true}] : []).map(n => Object.assign({who: !S.ch && n.role !== 'ask' && S.rel[n.who] < D.lo ? null : n.who, aligned: aligned(S, id, n.who)}, S.rl ? {role: n.role} : {}, S.ch ? {soft: n.soft, ok: agreed(S, id, n.who), why: S.phase !== 'prep' || c.st !== 'open' ? 'phase' : dmWhy(S, id, n.who)} : {})) : [];   /* role:'help'＝不用他點頭，找他談有案例（B07、B08 找蘇主管） */
+        return {id, src: null, kind: 'card', ...(S.rl ? {state: stateOf(S, id), counts: !d.value || c.known && r.flop ? false : c.st === 'done' ? up(S).includes(id) : null, blown: c.blown || null, burst: c.burst || null, promise: c.prom ? cp(c.prom) : null} : {}), pays: 0, goal: d.value && !(S.rl && c.known && r.flop) ? 'launch' : !S.rl && D.safe.includes(id) ? 'safe' : null, live: works(S, id), wait: !!c.wait, wrap: c.wrap || 0, need, aligned: (S.aligns || []).filter(a => a.card === id).map(a => a.who), debt: debtOf(S, id), mayOwe: c.st === 'done' ? 0 : mayOwe(S, id), debtCut: debtCut(S, id), est: c.st === 'done' ? null : estOf(S, id), was: c.pbr && !c.redo && !c.wrap ? est(S, id) : null, due: c.due === S.sprint, skips: c.skips, from: d.from, sp: r.sp, oneway: !!d.oneway, loud: !!d.loud, value: !!d.value && !r.flop, gap: !c.known, gapt: d.gapt, gapk: gapk(id), truth: tr(id), fx: cp(r.fx), tax: cp(r.tax), free: r.cap, st: c.st, lock: lockOf(S, id), isNew: S.sprint > 1 && c.sp === S.sprint && c.st === 'open' && !c.redo && !c.wrap && !(S.ch && S.did[id]), redo: !!c.redo, canBet: plan && !S.rl && c.st === 'in' && !c.redo, links: c.st === 'done' ? [] : cp(linkOf(S, id))};
       }).concat(payable(S).filter(() => ['prep', 'plan', 'push', 'daily'].includes(S.phase)).map(x => locked(S, x)).map(x => ({id: 'D-' + x.src, src: x.src, kind: 'debt', goal: null, live: false, wait: false, wrap: 0, need: [], aligned: [], pays: x.n, debt: 0, debtCut: null, est: null, was: null, due: false, skips: 0, from: 'eng', sp: payCost(x), oneway: false, loud: false, value: false, gap: false, gapt: null, gapk: null, truth: null, fx: {}, tax: {}, free: 0, st: (S.paid.length ? S.paid : S.pay).includes(x.src) ? 'in' : 'open', lock: null, isNew: false, redo: false, canBet: false, links: []}))),
       bet: S.bet && cp(S.bet), canLock: plan && !lockWhy(S), why: plan ? lockWhy(S) : null,
       people: team(S).map(id => ({id, mood: S.rel[id] >= D.hi ? 'hi' : S.rel[id] < D.lo ? 'lo' : 'neutral', dir: Math.sign(S.relD[id] || 0), big: Math.abs(S.relD[id] || 0) >= D.big})),
@@ -648,27 +673,30 @@
     };
     if (S.phase === 'intro') V.scene = {kind: 'intro', id: 'I' + S.act, who: introAt(S).who.slice(), fx: {}, cause: null, eat: 0, opts: Array.from({length: introAt(S).n}, (_, i) => ({i, fx: {}, sp: 0, free: 0, late: 0}))};
     if (S.phase === 'push') V.scene = {kind: 'push', id: S.push.id, who: S.ch ? 'ceo' : D.cards[S.push.id].from, skips: S.cards[S.push.id].skips, opts: reasons(S)};
-    if (S.phase === 'daily' && S.rl) { const items = S.evs.map(e => { const E = e.kind === 'event'; return {key: e.key, kind: e.kind, id: E ? e.key : null, card: e.card, pic: artOf(S, e)[0], icon: artOf(S, e)[1], line: E && !S.ch && D.release.line[e.key] || null, who: E ? X(S).events[e.key].who.slice() : ['eng', 'sales'], fx: cp(E ? e.ev.fx : D.release.boom), cause: E ? (e.ev.cause ? cp(e.ev.cause) : null) : cp(e.src), eat: E ? e.ev.eat || 0 : 0, pick: e.pick, ...(S.ch ? {huddle: !E || !!EV[e.key].huddle, by: E ? cp(e.ev.by) : null} : {}), opts: evOpts(S, e).map((o, i) => Object.assign({i}, o))} }); V.scene = {kind: 'daily', items, left: items.filter(x => x.pick == null).length, sum: {sp: S.evNext}} }
+    if (S.phase === 'daily' && S.rl) { const items = S.evs.map(e => { const E = e.kind === 'event'; return {key: e.key, kind: e.kind, id: E ? e.key : null, card: e.card, pic: artOf(S, e)[0], icon: artOf(S, e)[1], line: E && !S.ch && D.release.line[e.key] || null, who: E ? X(S).events[e.key].who.slice() : ['eng', 'sales'], fx: cp(E ? e.ev.fx : D.release.boom), cause: E ? (e.ev.cause ? cp(e.ev.cause) : null) : cp(e.src), eat: E ? e.ev.eat || 0 : 0, pick: e.pick, ...(S.ch ? {huddle: !E || !!EV[e.key].huddle, by: E ? cp(e.ev.by) : null} : {}), opts: evOpts(S, e).map((o, i) => Object.assign({i}, o, S.ch ? {hurts: e.pick == null ? fit(S, {[e.key]: i}).hurts : []} : {}))} }); V.scene = {kind: 'daily', items, left: items.filter(x => x.pick == null).length, sum: {sp: S.evNext}} }
     else if (S.phase === 'release') V.scene = {kind: 'release', who: ['eng', 'sales'].concat([...new Set(S.rq.flatMap(q => q.miss.map(x => x.who)))].filter(w => !['eng', 'sales'].includes(w))), last: S.sprint === V3.last, left: S.rq.filter(q => !q.how).length, items: S.rq.map(q => ({card: q.card, qa: q.qa, why: q.why, missing: cp(q.miss), opts: relOpts(S, q), pick: q.how, risk: finale(S) && (q.qa !== 'ok' || q.miss.length) ? health(S, q.miss.length).lv : null, hit: finale(S) && (q.qa !== 'ok' || q.miss.length) ? health(S, q.miss.length).hit : null}))};
     else if (S.phase === 'daily') V.scene = {kind: 'event', id: S.ev.id, who: X(S).events[S.ev.id].who.slice(), fx: cp(S.ev.fx), cause: S.ev.cause ? cp(S.ev.cause) : null, eat: S.ev.eat || 0, opts: X(S).events[S.ev.id].opts.map((o, i) => Object.assign({i}, optOf(S, o)))};
-    if (S.ch && S.phase === 'review') V.result = {askStop: null, settled: false, pays: cp(S.res.pays), gate: null, pending: S.rq.map(q => q.card), made: S.plan.map(p => ({id: p.id, over: S.cards[p.id].over, eased: S.cards[p.id].eased || 0, under: S.cards[p.id].under, debt: S.cards[p.id].owed || 0, rush: !!S.cards[p.id].rush})), cards: []};
-    else if (S.rl && (S.phase === 'review' || S.phase === 'gate' || S.ch && S.phase === 'release' && S.settled)) V.result = {askStop: null, ...(S.ch ? {settled: true} : {}), pays: cp(S.res.pays), gate: S.gate && cp(S.gate), cards: S.res.cards.map(id => { const c = S.cards[id], how = S.res.how[id];
-      return {id, state: stateOf(S, id), counts: works(S, id), eased: c.eased || 0, outcome: ({hold: 'held', rejected: 'rejected', blocked: 'blocked', boomed: 'boomed'})[how] || 'launched', hit: (S.res.hit || {})[id] || null, wait: !!c.wait, unaligned: (S.res.blocked[id] || {who: []}).who.slice(), truth: c.st === 'done' && !c.wait && !c.blown ? tr(id) : null, signal: null, st: c.st, over: c.over, under: c.under, debt: c.owed || 0, tell: null, flop: c.st === 'done' && !c.wait && !c.blown ? !!real(S, id).flop : null} })};
+    if (rvFirst(S) && S.phase === 'review') V.result = {askStop: null, settled: false, pays: cp(S.res.pays), gate: null, pending: S.rq.map(q => q.card), made: S.plan.map(p => ({id: p.id, over: S.cards[p.id].over, eased: S.cards[p.id].eased || 0, under: S.cards[p.id].under, debt: S.cards[p.id].owed || 0, willOwe: S.cards[p.id].owe || 0, rush: !!S.cards[p.id].rush})), cards: []};
+    else if (S.rl && (S.phase === 'review' || S.phase === 'gate' || rvFirst(S) && S.phase === 'release' && S.settled)) V.result = {askStop: null, ...(rvFirst(S) ? {settled: true} : {}), pays: cp(S.res.pays), gate: S.gate && cp(S.gate), cards: S.res.cards.map(id => { const c = S.cards[id], how = S.res.how[id];
+      return {id, state: stateOf(S, id), verdict: verdict(S, id), counts: up(S).includes(id), eased: c.eased || 0, outcome: ({hold: 'held', rejected: 'rejected', blocked: 'blocked', boomed: 'boomed'})[how] || 'launched', hit: (S.res.hit || {})[id] || null, wait: !!c.wait, unaligned: (S.res.blocked[id] || {who: []}).who.slice(), truth: c.st === 'done' && !c.wait && !c.blown ? tr(id) : null, signal: null, st: c.st, over: c.over, under: c.under, debt: c.owed || 0, tell: null, flop: c.st === 'done' && !c.wait && !c.blown ? (flopOf(S, id) ? true : c.burst ? null : false) : null} })};   /* 和 reveal() 同一套：炸過又修好的不說「有人在用」 */
     else if (S.phase === 'review' || S.phase === 'gate') V.result = {
       cards: S.res.cards.concat(S.res.ask || []).map(id => ({id, outcome: (S.res.blocked || {})[id] ? S.res.blocked[id].how : S.cards[id].st === 'done' ? 'launched' : S.res.ask === id ? null : 'stopped', unaligned: (S.res.blocked || {})[id] ? S.res.blocked[id].who.slice() : [], truth: tr(id), signal: S.bet && S.bet.card === id ? !!S.res.sig : null, st: S.cards[id].st, over: S.cards[id].over, under: S.cards[id].under, debt: S.cards[id].st === 'done' ? S.cards[id].owed : 0, tell: S.bet && S.bet.card === id && S.res.ask !== id ? tell(id, S.bet.stop) : null, flop: S.res.ask === id ? null : S.cards[id].st === 'done' && !!real(S, id).flop})), pays: cp(S.res.pays), askStop: S.res.ask, gate: S.gate && cp(S.gate)};
     if (S.rl && !S.tut) { const h = health(S), n = k => (D.release.finale[k]); V.health = {lv: h.lv, hit: h.hit, soft: h.soft, parts: [{id: 'debt', n: h.debt, bad: h.debt * n('debt') >= n('noEval')}, {id: 'eval', n: h.noEval ? 0 : 1, bad: h.noEval}, {id: 'booms', n: h.booms, bad: h.booms > 0}]} } else if (S.rl) V.health = null;
     if (V.health && S.sprint === V3.last) for (const c of V.cards) { const m = c.kind === 'card' && ['open', 'in'].includes(c.st) ? needOf(S, c.id).filter(n => !n.soft && !aligned(S, c.id, n.who)).length : 0; c.risk = c.kind === 'card' && ['open', 'in'].includes(c.st) && (m || X(S).cards[c.id].value) ? health(S, m).lv : null }
-    if (S.ch) Object.assign(V, {ch: true, next: S.phase === 'end' ? cp(S.next || []) : [], dm: {max: dmMax(S), why: dmMax(S) < H.dm ? 'ceo' : null, left: Math.max(0, dmMax(S) - dmUsed(S)), same: H.same, who: team(S).map(id => ({id, n: S.dm.filter(x => x.who === id).length, open: S.phase === 'prep' && S.dm.filter(x => x.who === id).length < H.same && (S.dm.some(x => x.who === id) || dmUsed(S) < dmMax(S)), offers: ids(S, 'open').concat(ids(S, 'in')).filter(k => DC.cards[k].from === id).map(k => ({id: k, sp: shown(S, k).sp}))})), log: cp(S.dm)}, custom: {n: S.custom, lock: lockN(S), stuck: S.stuck, tpl: !!S.tpl}, vol: {n: S.vol, max: D.chain.vol}, buf: S.phase === 'plan' ? (V.cap.left >= D.chain.buf ? D.chain.buf : 0) : S.buf});
-    if (S.ch) {   /* 定案前：排進去的卡，要先問的人還有誰沒點頭。blocked＝連談都沒談，上線時會被打回 */
-      const L = plan ? ids(S, 'in').map(id => { const w = needOf(S, id).filter(n => !n.soft && !agreed(S, id, n.who)); return {id, who: w.map(n => n.who), blocked: !finale(S) && w.some(n => !talked(S, id, n.who))} }).filter(x => x.who.length) : [];
+    if (S.ch) V.dues = ['prep', 'plan'].includes(S.phase) ? dues(S) : [];   /* 這一輪到期的承諾，和現在定案的下場 */
+    if (S.ch) Object.assign(V, {ch: true, next: S.phase === 'end' ? cp(S.next || []) : [], dm: {max: dmMax(S), why: dmMax(S) < H.dm ? 'ceo' : null, left: Math.max(0, dmMax(S) - dmUsed(S)), same: H.same, who: team(S).map(id => ({id, n: S.dm.filter(x => x.who === id).length, open: S.phase === 'prep' && S.dm.filter(x => x.who === id).length < H.same && (S.dm.some(x => x.who === id) || dmUsed(S) < dmMax(S)), offers: ids(S, 'open').concat(ids(S, 'in')).filter(k => DC.cards[k].from === id).map(k => ({id: k, sp: shown(S, k).sp}))})), log: cp(S.dm)}, custom: {n: S.custom, lock: S.capLock, next: Math.min(lockN(S), Math.max(0, D.debt.max - debtAll(S))), full: Math.floor(S.custom / H.custom.per) > 0 && debtAll(S) + lockN(S) > D.debt.max, stuck: S.stuck, tpl: !!S.tpl}, vol: {n: S.vol, max: D.chain.vol}, buf: S.phase === 'plan' ? (V.cap.left >= D.chain.buf ? D.chain.buf : 0) : S.buf});
+    V.steps = ['prep', 'plan', 'daily'].concat(rvFirst(S) ? ['review', 'release'] : S.rl ? ['release', 'review'] : ['review']);   /* 這一局的步驟順序 */
+    if (S.ch || S.rl && S.tut) {   /* 定案前：排進去的卡，要先問的人還有誰沒點頭。blocked＝連談都沒談，上線時會被打回 */
+      const L = plan ? ids(S, 'in').map(id => { const w = needOf(S, id).filter(n => !n.soft && !(S.ch ? agreed : aligned)(S, id, n.who)); return {id, who: w.map(n => n.who), blocked: !finale(S) && w.some(n => !(S.ch ? talked : aligned)(S, id, n.who))} }).filter(x => x.who.length) : [];
       V.unready = {n: L.length, cards: L}; V.ready = V.canLock && !L.length;
     }
+    V.cap.freed = Math.max(0, (S.cap0 == null ? S.capDebt : S.cap0) - S.capDebt); V.cap.nextFreed = S.sprint < V3.last ? Math.max(0, S.capDebt - debtUse(S)) : 0;   /* 比開局多空出幾點；下一輪會比這一輪多空出幾點 */
     V.cap.why = [['debt', debtNow(S)], ['custom', S.capDebt - debtNow(S)]].filter(x => x[1]).map(([why, n]) => ({why, n: -n, who: null})).concat(V.cap.lost.map(x => ({why: x.why, n: -x.n, who: x.who})), V.cap.gain.map(cp));   /* 這一輪容量的全部加減，由上到下，加起來就是 room */
     V.news = S.rl ? cp(S.news) : []; V.trace = S.rl && S.phase === 'end' ? traceOf(S) : [];
-    if (S.rl && S.phase === 'end') for (const h of V.hist) for (const p of h.plan || []) if ((S.cards[p.card] || {}).blown) p.blown = S.cards[p.card].blown;
+    if (S.rl && S.phase === 'end') for (const h of V.hist) for (const p of h.plan || []) { const q = (h.release || []).find(q => q.card === p.card && q.boom); if (q) p.blown = q.boom }   /* 只標炸掉的那一次上線 */
     if (S.phase === 'end') V.keys = keyLog(S).sort((a, b) => a.sprint - b.sprint).map(({sprint, card, knew, bet, then, truth, boom}) => ({sprint, card, knew, bet, then, truth: boom && !knew ? null : truth, ...(S.rl ? {state: stateOf(S, card)} : {}), boom: boom || null, tell: bet == null ? null : tell(card, bet)}));
     return V;
   }
 
-  const V3 = {last: 6, fresh, act, view, chain: DC}; root.V3 = V3; if (typeof module !== 'undefined' && module.exports) module.exports = V3;
+  const V3 = {last: 6, fresh, act, view, fit, chain: DC}; root.V3 = V3; if (typeof module !== 'undefined' && module.exports) module.exports = V3;
 })(typeof window !== 'undefined' ? window : globalThis);

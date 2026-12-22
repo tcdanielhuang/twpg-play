@@ -157,7 +157,8 @@
     custom: {start: 4, per: 2, max: 4, clear: 2, lose: {ren: -3}, tired: 6, burst: 7},   /* 舊客製：開局幾份、幾份鎖 1 SP、最多鎖幾點、清一次少幾份 */
     evLo: {eng: 46, design: 42, cs: 48},   /* 第 3 輪起，低默契事件比代價早來（TC：放寬，正常玩也看得到）。第 2 輪和沒寫的照 lo */
     buf: 2, full: 2, vol: 1, volOut: 2, away: 3, items: 2, rush: {at: [3, 4], cards: ['R1', 'R2'], bump: -8, broke: -14, eng: -6},
-    miss: -8, soft: -4, ask: 2, ship: {sales: 6, eng: -8}, hold: {rel: {sales: -6}, fx: {ren: -2}}, bugup: 20, evalGm: 4,
+    miss: -8, soft: -4, ask: 2, ship: {ask: 6, oppose: -8, eng: -8}, hold: {ask: -6, fx: {ren: -2}}, cases: {who: 'cs', cards: ['B07', 'B08']}, bugup: 20, evalGm: 4,
+    /* ship／hold：硬上、延後時默契怎麼變。ask 要這張卡的人，oppose 反對而且沒同意的人，eng 有 bug 或沒測時的林主管。cases：找誰談，Eval 才有真實案例可以比（畫面列在 need，role:'help'，不用他點頭） */
     like: {B08: {cs: 8}, B09: {cs: 6}, B13: {cs: 4, design: 4}, B15: {cs: 4}, C1: {design: -8}, C2: {design: -8}, C3: {design: -8}, C4: {design: -8}},   /* 上線時，挺的、反對的主管默契怎麼變（規格「在意、反對」） */ renOk: -5,   /* renOk：有交付的那一輪，客戶期待也在往上，續約率照樣掉一點；剛證實有人用的那一輪不扣 */
     boom: {sla: {trust: -3}, rosy: -10, cs: -3},
     enter: {1: ['B01', 'B02', 'B03', 'B08', 'B09', 'B10', 'C3'], 2: ['B11', 'B12', 'B13', 'B14'], 3: ['B04', 'B06', 'B15', 'B16', 'C2'], 4: ['B05', 'B07', 'C1'], 5: ['C4']},
@@ -204,7 +205,7 @@
       /* 插單：選項由規則產生（later、buffer、take、swap、data） */
       rush: {max: 1, from: 3, to: 4, who: ['sales', 'ceo'], huddle: 1, must: 1, art: ['evp-rush', 'ev-bigclient'], opts: []},
       /* 客服量 */
-      repeat: {max: 1, from: 3, who: ['cs'], art: ['evp-repeat', 'ev-complaint'], stop: {cards: ['B14']}, opts: [{id: 'kb', fx: {ren: 3}, sp: 2}, {id: 'hand', vol: 1}, {id: 'ignore', fx: {ren: -4}, go: [['three', 1]]}]},
+      repeat: {max: 1, from: 3, pre: {out: 'B14'}, who: ['cs'], art: ['evp-repeat', 'ev-complaint'], stop: {cards: ['B14']}, opts: [{id: 'kb', fx: {ren: 3}, sp: 2}, {id: 'hand', vol: 1}, {id: 'ignore', fx: {ren: -4}, go: [['three', 1]]}]},
       three: {max: 1, via: ['repeat'], who: ['cs'], art: ['evp-three', 'ev-complaint'], fx: {ren: -6, trust: -4}, stop: {cards: ['B14']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
       flood: {max: 3, cool: 2, pre: {vol: 1}, who: ['cs'], art: ['evp-flood', 'ev-overtime'], opts: [{id: 'borrow', sp: 3, rel: {cs: 6}}, {id: 'ai', fx: {trust: -6}, go: [['promiseAi', 1]]}, {id: 'slow', fx: {ren: -3}}]},
       promiseAi: {max: 2, cool: 1, via: ['flood'], who: ['cs', 'ceo'], art: ['evp-promiseAi', 'ev-complaint'], fx: {trust: -8}, rel: {cs: -8}, alt: [{if: {had: ['B02']}, fx: {trust: -2}, by: {kind: 'card', id: 'B02'}, safe: 1}], cut: {cards: ['B06'], meet: []}, opts: [{id: 'ok'}]},

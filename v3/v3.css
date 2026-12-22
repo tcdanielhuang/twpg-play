@@ -181,7 +181,7 @@ select:focus-visible{outline:3px solid #2B7A9B;outline-offset:2px}
 .foot>button,.mbar button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border-radius:50%;flex:none}.foot .ic,.mbar button .ic{width:22px;height:22px;margin:0}
 .tipbar{flex:1;min-width:0;display:flex;align-items:center;gap:8px}.tipbar button{border:0;background:none;min-width:36px;min-height:36px;padding:0}.tipbar p{display:none;margin:0;font-size:13px;font-weight:700}.tipbar.open p{display:block}
 @media(max-width:899px){.hud{gap:4px 8px}.hud .okr{grid-column:1/-1;justify-content:space-around}.hud .where{grid-column:2/-1}.where .sprints li{font-size:10px;line-height:1.3}}
-@media(min-width:900px){.hud{gap:8px 16px}.hud .okr{grid-column:3}.shell{grid-template-columns:200px minmax(0,1fr)}.shell>.side{grid-column:1;grid-row:2}.foot{grid-column:1/-1;grid-row:3}.foot .narrow,.mbar .narrow{display:none}}
+@media(min-width:900px){.hud{gap:8px 16px}.hud .okr{grid-column:3}.shell{grid-template-columns:200px minmax(0,1fr)}.shell>.side{grid-column:1;grid-row:2}.foot{grid-column:1/-1;grid-row:3}.foot .narrow{display:none}}
 .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;line-height:20px;padding:0 4px;border-radius:10px;background:#B03A2E;color:#fff;font-size:12px;font-weight:900;text-align:center;box-shadow:0 0 0 2px #fff}
 .tabs button{position:relative}.tabs{padding-top:5px}.tabs .badge{top:-5px;right:-2px}.side .badge{position:static;box-shadow:none;margin-left:auto}
 .tabs .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
@@ -260,3 +260,56 @@ fieldset button.sel{border-color:#1F6684;background:#CDE9F2;box-shadow:inset 0 0
 
 #toast.low{top:auto;bottom:10px}
 @media(max-width:899px){#toast.low{left:62px;transform:none;max-width:168px;bottom:12px}}
+/* B6 修正（UI）*/
+#toast b{color:#FFC857;margin-right:6px}#toast span+span{margin-left:8px}
+.settle-h{margin:8px 0 2px;font-size:12px;color:#55677F;border-top:1px dashed #D5DDE8;padding-top:6px}
+.met.final li.ok{border-color:#9CC9B1;background:#EFF8F3}.met.final li.ok small{color:#1F6B45;font-weight:800}.met.final li.danger small{color:#8A2A20;font-weight:800}
+/* U9：開場橫幅不切角色、桌機私訊不蓋按鈕且不超出畫面、通知條不蓋標題與重新開局 */
+.talk .cast{padding:10px 8px 0;gap:4px}
+.talk .who img{object-fit:contain;object-position:center bottom}
+.talk .who figcaption{left:2px;right:2px;bottom:4px;transform:none;max-width:none;padding:2px 4px;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.talk .who figcaption small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){.talk .who img{height:clamp(160px,22vh,240px)}.talk .who figcaption{left:50%;right:auto;bottom:6px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);padding:2px 12px;font-size:14px}.talk .who figcaption small{font-size:12px}}
+.cbody{flex:1;min-height:0}
+@media(min-width:900px){
+  #chats{right:12px;bottom:58px;max-width:calc(100vw - 224px);pointer-events:none}
+  #chats>*{pointer-events:auto}
+  .chat{width:280px;flex:0 1 280px;min-width:0;max-height:min(62vh,calc(100vh - 148px));border-bottom:2px solid #4A154B;border-radius:14px}
+}
+@media(min-width:1100px){
+  body:has(#chats .chat) .stage{padding-right:304px}
+  body:has(#chats .chat:nth-of-type(2)) .stage{padding-right:584px}
+  body:has(.huddle.mini) #chats{right:472px;max-width:calc(100vw - 684px)}
+}
+.who5{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+@media(min-width:900px){
+  #toast.low{top:12px;right:16px;left:auto;bottom:auto;transform:none;max-width:320px}
+  #toast.low[data-phase=push]{top:84px;left:212px;right:auto}
+}
+@media(max-width:899px){
+  #toast,#toast.low{left:50%;transform:translateX(-50%);max-width:calc(100vw - 16px);font-size:13px;padding:4px 10px}
+  #toast{top:auto;bottom:58px}
+  #toast.low,body:has(.huddle:not(.mini)) #toast{top:6px;bottom:auto}
+  body:has(.huddle.mini) #toast,#toast.low[data-phase=push]{top:120px;bottom:auto}
+  #toast.low[data-phase=end]{top:auto;bottom:68px}
+}
+/* B6 第 2 批（U10／U8）*/
+.dock .warn{width:100%;margin:0 0 6px;font-size:13px;font-weight:800;color:#9A4B12}
+.bar .hint{width:100%;margin:2px 0 0;font-size:12px;color:#55677F}
+.strip li.mid{border-color:#8A5A12;color:#8A5A12}
+.slot3 li.wait{border-color:#8A5A12}
+/* B6 第 2 批第 1 次退回：390 排程頁把 cap.ate 與 dues 移到卡片下方並壓緊高度，不遮第一個排卡按鈕；1280 維持原樣 */
+@media(min-width:900px){.plan-notes{display:none}}
+@media(max-width:899px){
+  .plan .bar .ate,.plan .bar .due-warn{display:none}
+  .plan-notes{margin:8px 0 4px;padding:6px 10px;background:#fff;border:1px solid #D5DDE8;border-radius:10px;font-size:12px}
+  .plan-notes p{margin:2px 0}.plan-notes .warn{color:#9A4B12;font-weight:800}.plan-notes .freed{color:#1F6B45;font-weight:800}.plan-notes .hint{font-size:12px}
+  .stage>.plan .bar{padding:6px 12px calc(20px + env(safe-area-inset-bottom));gap:4px 8px}
+  .plan .bar .cap p{font-size:11px;line-height:1.35}
+  .plan .bar .slots{margin:2px 0}.plan .bar .slots i{height:9px}
+  .plan .bar .todo,.plan .bar .warn{font-size:11px;line-height:1.3}
+  .plan h1{margin-bottom:4px;line-height:1.3}
+  .plan .omen{padding:4px 8px;margin-bottom:4px;line-height:1.35}
+  .plan .gatebox{padding:4px 8px;margin-bottom:4px}.plan .gatebox .req{line-height:1.35}
+  .plan .health{margin-bottom:4px}.plan .health ul{font-size:12px;line-height:1.35}
+}
