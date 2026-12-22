@@ -7,26 +7,30 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%A6%8E%3C/text%3E%3C/svg%3E">
 <meta name="description" content="AI PM 學習資源：每個概念一頁短教材，搭配判斷力模擬器的案例。">
 
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#EEF3F9;--deep:#E3EBF5;--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.92);--ink:#17263A;--mute:#62748C;--gold:#2B7A9B;--steel:#4F86B5;--rule:rgba(30,60,100,.16);--red:#C2493A}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(98,116,140,.35) transparent}
+*::-webkit-scrollbar{width:5px;height:5px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(98,116,140,.35);border-radius:999px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(98,116,140,.55)}
+@media(max-width:899px){*::-webkit-scrollbar{width:3px;height:3px}}
 html,body{margin:0}
-body{background:none;color:var(--ink);font:16px/1.7 "Nunito","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+body{background:none;color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:clip}
 a{color:var(--gold)}
 h1,h2,h3{line-height:1.2;margin:0;font-weight:900}
-h1,h2{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:700}
+h1,h2{font-weight:700}
 h1{font-size:clamp(30px,5vw,44px)}
 h2{font-size:22px;margin:28px 0 8px;color:var(--gold)}
 p{margin:0 0 12px}
 header{border-bottom:1px solid var(--rule);background:rgba(255,255,255,.82);backdrop-filter:blur(14px);padding:12px max(5vw,16px)}
 .bar{max-width:980px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.bar a.brand{display:flex;gap:12px;align-items:center;color:var(--ink);text-decoration:none;font-weight:700}
+.bar a.brand{display:flex;gap:12px;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-weight:700;overflow:hidden}
 .bar img{width:38px;height:auto;border:1px solid var(--gold)}
-.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;background:#FFC857;color:#14243A;border:0;border-radius:8px;padding:10px 20px;min-height:44px;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;background:#FFC857;color:#14243A;border:0;border-radius:8px;padding:10px 20px;min-height:44px;max-width:100%;text-decoration:none;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
-.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
-main{max-width:980px;margin:auto;padding:28px max(5vw,16px) 64px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+main{max-width:980px;margin:auto;padding:28px max(5vw,16px) 64px;overflow-wrap:break-word}
 .kick{color:var(--gold);font-weight:700;font-size:14px;margin-bottom:6px}
 .lead{font-size:18px;color:#3A4B63;max-width:62ch}
 .note{font-size:13px;color:var(--mute)}
@@ -52,9 +56,16 @@ main{max-width:980px;margin:auto;padding:28px max(5vw,16px) 64px}
 ul,ol{margin:6px 0 0;padding-left:22px}
 li{margin-bottom:6px}
 .rel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.rel a{border:1px solid var(--rule);border-radius:20px;padding:2px 14px;text-decoration:none;font-size:14px}
+.rel a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;border:1px solid var(--rule);border-radius:22px;padding:6px 14px;text-decoration:none;font-size:14px}
 .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:34px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 4px}
+.toolbar label{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;cursor:pointer}
+.toolbar input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--gold)}
 dl{margin:0}dt{font-weight:700;color:var(--ink);margin-top:12px}dd{margin:2px 0 0;color:#3A4B63}
+.gloss dl{padding-bottom:14px}
+.gloss dt .also{font-weight:400;font-size:13px;color:var(--mute);margin-left:6px}
+.gloss .gl-ref{margin-top:4px}
+.gloss .glink{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:6px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--panel2);text-decoration:none;font-size:14px;font-weight:700}
 input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--rule);border-radius:8px;padding:10px 12px;width:min(360px,100%);min-height:44px}
 .dom{margin:14px 0;border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding:0 16px}
 .dom>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:900;list-style:none}
@@ -71,23 +82,24 @@ html{background:linear-gradient(180deg,#F6F9FD 0,#EAF1F8 100%);min-height:100%}
 .lv{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap}
 .lv i{font-style:normal;font-size:10px;letter-spacing:2px;color:var(--gold)}
 .bar a.brand{margin-right:auto}
-.tabs{gap:0;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden}
-.tabs .btn{border:0;border-radius:0;padding:8px 14px;background:transparent;color:var(--gold)}
+.tabs{gap:0;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden;flex:none}
+.tabs .btn{border:0;border-radius:0;padding:8px 14px;background:transparent;color:var(--gold);white-space:nowrap}
 .tabs .btn[aria-current]{background:var(--gold);color:#fff}
 .card .tag .lv{color:var(--gold)}
 .card .done.rd{background:#2E7D4F}.card .done.rd::before{content:'✓ '}
 select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel2);border:1.5px solid var(--rule);border-radius:8px;padding:6px 10px;min-height:44px}
 .near{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 14px;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;font-weight:700;color:var(--mute)}
 .near .rel{display:inline-flex;flex-wrap:wrap;gap:6px;margin:0 6px 0 0}
-.near .rel a{background:var(--panel2);border-color:var(--gold);font-weight:700;min-height:32px;display:inline-flex;align-items:center}
+.near .rel a{background:var(--panel2);border-color:var(--gold);font-weight:700}
 .box{margin:8px 0}
 h2{margin:22px 0 6px}
 @media (max-width:700px){
-  header{padding:8px 12px}
-  .bar{flex-wrap:nowrap;gap:8px}
-  .bar a.brand span{font-size:15px;white-space:nowrap}
+  header{padding:8px 10px}
+  .bar{flex-wrap:nowrap;gap:6px}
+  .bar a.brand span{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .em{display:none}
-  .tabs .btn{padding:8px 12px;font-size:14px}
+  .tabs .btn{padding:0 10px;font-size:13px}
+  .toolbar input[type=search]{flex:1 1 100%;width:100%}
   main{padding-top:18px}
   .one{font-size:18px;margin:12px 0}
 }
@@ -95,16 +107,12 @@ h2{margin:22px 0 6px}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="btn ghost back" id="bk" href="index.html" aria-label="回到模擬器" title="回到模擬器"><span aria-hidden="true">←</span></a><a class="brand" href="learn.html"><span>🦎 PM 知識庫</span></a><nav class="tabs" aria-label="瀏覽模式"><a class="btn" href="learn.html" aria-current="page"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn ghost" href="graph.html"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav></div></header>
+<header><div class="bar"><a class="btn ghost back" id="bk" href="index.html" aria-label="回到模擬器" title="回到模擬器"><span aria-hidden="true">←</span></a><a class="brand" href="learn.html"><span><span class="em" aria-hidden="true">🦎 </span>PM 知識庫</span></a><nav class="tabs" aria-label="瀏覽模式"><a class="btn" href="learn.html" aria-current="page"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn ghost" href="graph.html"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav></div></header>
 <main id="app"></main>
-<script>/* 借用案例檔裡的行話與概念，不跑遊戲：先給一個假的 SIM 接住它 */
-window.GLOSS = []; window.CASES = []; window.SIM = {add: c => { window.CASES.push(c); window.GLOSS = window.GLOSS.concat(c.gloss || []) }, fx: () => {}};</script>
 <script src="knowledge/graph.js"></script>
 <script src="learn/concepts.js"></script>
 <script src="v3/text.js"></script>
 <script src="v3/learn.js"></script>
-<script src="cases/manifest.js"></script>
-<script>CASE_FILES.forEach(function(f){document.write('<script src="cases/'+f+'.js"><\/script>')})</script>
 <script>
 const D = window.CONCEPT_DATA, $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -132,9 +140,11 @@ function index() {
   app.innerHTML = welcome() + '<h1>PM 知識庫</h1><p class="lead">每個概念一頁，頁與頁之間互相連結。用「列表」或「圖譜」瀏覽，內容是同一份。</p>'
     + '<div class="prog"><b>已讀 ' + read.length + '　・　完整頁 ' + D.length + ' / ' + K.nodes.length + '</b><div class="cap"><i style="width:' + read.length / K.nodes.length * 100 + '%"></i></div><p class="note">進度只存在這台裝置的瀏覽器裡。標「架構中」的頁，有定義與連結，內容之後補上。</p></div>'
     + '<h2>先讀這 5 頁</h2><div class="rel">' + ['user-research', 'prioritization', 'agile', 'tradeoffs', 'mvp'].map((id, i) => K.byId[id] ? '<a href="#' + id + '">' + (i + 1) + '. ' + esc(K.byId[id].title) + '</a>' : '').join('') + '</div>'
-    + '<input type="search" id="nq" placeholder="搜尋概念，例如 Retention" aria-label="搜尋概念"> <label style="margin-left:10px;font-size:14px"><input type="checkbox" id="nt"> 只看遊戲用到的</label> <label style="margin-left:10px;font-size:14px">等級 <select id="nl" aria-label="等級篩選"><option value="0">全部</option><option value="1">入門</option><option value="2">進階</option><option value="3">資深</option></select></label><div id="doms"></div>'
-    + '<h2>行話速查</h2><p class="note">PM 常用的詞，一句話解釋。</p><dl id="gl"></dl>';
+    + '<div class="toolbar"><input type="search" id="nq" placeholder="搜尋概念或行話，例如 Retention、ERP" aria-label="搜尋概念或行話"><label><input type="checkbox" id="nt"> 只看遊戲用到的</label><label>等級 <select id="nl" aria-label="等級篩選"><option value="0">全部</option><option value="1">入門</option><option value="2">進階</option><option value="3">資深</option></select></label></div><div id="doms"></div>'
+    + '<details class="dom gloss" id="glbox"><summary>行話速查<span class="cnt" id="glcnt"></span></summary><p class="note">PM 常用的詞，一句話解釋。</p><dl id="gl"></dl></details>';
+  const terms = Object.entries((L && L.terms) || {});
   const openDoms = new Set();
+  let glossOpen = false;
   const drawN = () => {
     const q = $('#nq').value.trim().toLowerCase();
     const lvf = +$('#nl').value, forced = !!q || $('#nt').checked || lvf > 0;
@@ -144,9 +154,21 @@ function index() {
       return ns.length ? '<details class="dom" data-k="' + k + '"' + (forced || openDoms.has(k) ? ' open' : '') + '><summary style="color:color-mix(in srgb,' + d.color + ' 45%,#17263A)">' + esc(d.name) + '<span class="cnt">已讀 ' + rd + ' / ' + all.length + '</span></summary><div class="grid">' + ns.map(n => '<a class="card" href="#' + n.id + '" style="border-left:4px solid ' + d.color + '">' + (read.includes(n.id) ? '<span class="done rd">已讀</span>' : DEEP.has(n.id) ? '<span class="done">完整</span>' : '<span class="wip">架構中</span>') + '<span class="tag">' + lvTag(n.lv) + '</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.one) + '</p></a>').join('') + '</div></details>' : '';
     }).join('') || '<p class="note">找不到。</p>';
   };
-  const draw = () => { $('#gl').innerHTML = (window.GLOSS || []).map(g => '<dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + (g[2] && window.CONCEPTS && window.CONCEPTS[g[2]] ? ' <a href="#' + g[2] + '">→ ' + esc(window.CONCEPTS[g[2]]) + '</a>' : '') + '</dd>').join('') };
+  const drawG = () => {
+    const q = $('#nq').value.trim().toLowerCase();
+    const hit = terms.filter(([k, t]) => !q || (k + ' ' + (t.short || '') + ' ' + (t.also || []).join(' ')).toLowerCase().includes(q));
+    $('#glcnt').textContent = q ? '符合 ' + hit.length + ' / ' + terms.length + ' 個詞' : '共 ' + terms.length + ' 個詞';
+    $('#gl').innerHTML = hit.map(([k, t]) => {
+      const also = t.also && t.also.length ? '<span class="also">（又稱：' + esc(t.also.join('、')) + '）</span>' : '';
+      const ref = t.concept && K.byId[t.concept] ? '<div class="gl-ref"><a class="glink" href="#' + esc(t.concept) + '">→ ' + esc(K.byId[t.concept].title) + '</a></div>' : '';
+      return '<dt>' + esc(k) + also + '</dt><dd>' + esc(t.short || '') + ref + '</dd>';
+    }).join('') || '<p class="note">找不到符合的行話。</p>';
+    $('#glbox').open = q ? hit.length > 0 : glossOpen;
+  };
+  const redraw = () => { drawN(); drawG() };
   $('#doms').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k && !$('#nq').value.trim() && !$('#nt').checked && !+$('#nl').value) { e.target.open ? openDoms.add(k) : openDoms.delete(k) } }, true);
-  $('#nq').oninput = drawN; $('#nt').onchange = drawN; $('#nl').onchange = drawN; drawN(); draw(); scrollTo(0, 0);
+  $('#glbox').addEventListener('toggle', () => { if (!$('#nq').value.trim()) glossOpen = $('#glbox').open });
+  $('#nq').oninput = redraw; $('#nt').onchange = drawN; $('#nl').onchange = drawN; redraw(); scrollTo(0, 0);
 }
 function links(n) {
   const rel = [...new Set([...n.see, ...n.back])].filter(x => !n.pre.includes(x) && !n.next.includes(x));

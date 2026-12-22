@@ -330,7 +330,7 @@
         E09: {name: '立暉家電的 ERP 改版', lines: ['eng|立暉家電的 ERP 改版了，退款串接要跟著改。'], opts: {hotfix: {t: 'hotfix 先頂著', re: 'eng|能動，但這筆我記在債上。'}, redo: {t: '照新版把串接重做', re: 'sales|慢一點沒關係，他們要穩的。'}, manual: {t: '關掉自動退款，改人工', re: 'cs|那退款單全回到我這邊了。'}}},
         refund: {name: '退款錯帳', lines: ['cs|立暉家電發現多退了錢，電話打進來了。'], opts: {ok: {t: '知道了'}}},
         E04: {name: '立暉家電法遵稽核', lines: ['ceo|立暉家電法遵要查：那筆退款誰核准的？'], opts: {stop: {t: '全組停下整理', re: 'eng|整理得出來，手上的先放。'}, records: {t: '用現有紀錄回', re: 'ceo|缺的地方，你打算讓誰解釋？'}, proof: {t: '拿出法遵審查紀錄', re: 'ceo|有紀錄就好講了。'}, approve: {t: '拿出人工核准紀錄', re: 'eng|每一筆誰按的都在。'}}},
-        E06: {name: '客戶在衝解決率', lines: ['cs|客戶主管為了數字好看，難的問題不讓轉。'], opts: {recount: {t: '改算法：擋掉的不算解決', re: 'sales|數字會掉，客戶要我解釋。'}, floor: {t: '加轉真人保底規則', re: 'cs|這樣客人至少找得到人。'}, watch: {t: '先觀察', re: 'cs|被擋的人不會等我們觀察完。'}}},
+        E06: {name: '客戶主管在衝漂亮數字', lines: ['cs|客戶主管為了數字好看，難的問題不讓轉。'], opts: {recount: {t: '改算法：擋掉的不算解決', re: 'sales|數字會掉，客戶要我解釋。'}, floor: {t: '加轉真人保底規則', re: 'cs|這樣客人至少找得到人。'}, watch: {t: '先觀察', re: 'cs|被擋的人不會等我們觀察完。'}}},
         noHuman: {name: '終端客戶投訴：找不到真人', lines: ['cs|客人貼文罵：找半天找不到真人。'], opts: {ok: {t: '知道了'}}},
         regul: {name: '主管機關來函', lines: ['ceo|主管機關來函，問青嵐金控的客人怎麼找不到人。'], opts: {explain: {t: '改回人工轉接並說明', re: 'sales|客戶會不高興，但交代得過去。'}, delay: {t: '請法務回函拖時間', re: 'ceo|拖得了一時，他們會再來。'}}},
         E12: {name: '標竿案例傳開', lines: ['ceo|立暉家電主動幫我們宣傳，好幾家來問。'], opts: {steady: {t: '照原本節奏走', re: 'ceo|穩是穩，機會不會一直等你。'}, all: {t: '新要求都接下來', re: 'sales|太好了，我現在就回信。'}, price: {t: '趁勢調高報價', re: 'sales|有人會嫌貴，我盡量談。'}}},
@@ -616,8 +616,9 @@
       /* B5 新增：UI 照 key 接。ask＝提案欄位 {sp, left}，left 可能是負的 */
       unready: n => `還有 ${n} 張沒談好`,
       ask: (sp, left) => left >= 0 ? `這張要 ${sp} SP，下一輪估計剩 ${left} SP` : `這張要 ${sp} SP，下一輪估計不夠，差 ${-left} SP`,
+      askOver: '放不下，放掉會扣默契',
       promise: {open: '答應了，下一輪要做', held: '延後了，之後上線就算守住', kept: '守住了', broken: '沒做到，失信', freed: '後來發現不該做，不算失信', freedFit: '點數放不下，不算失信', freedGone: '這張卡不在待排裡，不算失信'},
-      promiseWhy: {bad: '後來發現不該做，不算失信', cap: '這輪點數真的放不下，不算失信', gone: '這張卡不在待排裡了，不算失信'},
+      promiseWhy: {bad: '後來發現不該做，不算失信', cap: '這輪點數真的放不下，不算失信', gone: '這張卡不在待排裡了，不算失信', over: '答應時就放不下，會扣需求方默契，不算失信'},
       addCard: (name, sp) => `多一張卡：「${name}」${sp} SP`,
       moodChange: (name, dir) => dir > 0 ? `${name}對你的好感會變好` : `${name}對你的好感會變差`,
       soft: '沒談不會擋', disagree: '沒同意', wrongOne: '找錯人', helpOk: '拿到案例', helpNo: '還沒給案例', dmHist: '私訊',
@@ -635,6 +636,323 @@
       align: {warn: n => `還有 ${n} 張卡沒談好，上線時會被打回。`, need: '要點頭', talk: '先跟誰談', left: n => n ? `先跟誰談（還能談 ${n} 次）` : '這一輪能談的次數用完了', missed: '沒先談',
         rejected: '打回票：下一輪要重送。', failed: '上線失敗：東西有問題，要重做。', short: {rejected: '打回票', failed: '上線失敗'}},
       gateItem: {flow: '上線項目', safe: '能跑 Eval 或能 Rollback'}, kept: '守住', broken: '沒守住'
+    },
+
+    /* 全站改版（沉浸感升級）文字鍵。出處：docs/design/immersion/immersion-proposal.md、immersion-draft.html */
+    imm: {
+      /* 1. 首頁（1.首頁）與開局劇本線（2.開局劇本） */
+      home: {
+        sub: 'TWPG 產品經理實戰教材・PM 判斷力模擬器',
+        badge: 'TWPG 產品經理實戰教材',
+        eyebrow: 'PRODUCT JUDGMENT',
+        title: 'PM 判斷力模擬器',
+        lead: '人力永遠不夠全做。在不同的商業階段與組織拉扯裡，決定做什麼、不做什麼，並承擔後果。',
+        start: '開始新的一季',
+        startSub: '選擇劇本 →',
+        cont: '繼續這一季',
+        tut: '兩分鐘互動教學',
+        tutSub: '新手建議',
+        learn: 'PM 知識庫',
+        learnSub: n => `${n} 篇`,
+        rulesBtn: '玩法與過關原則',
+        rulesTitle: '核心玩法與過關原則',
+        rules: [
+          '先查線索、私訊對齊主管，再決定每個 Sprint 排什麼。',
+          '守住目標指標與承諾，任何指標掉到紅線就喊停。'
+        ]
+      },
+      setup: {
+        title: '選擇劇本與開局',
+        backHome: '← 首頁',
+        selected: name => `已選劇本：${name}`,
+        trackTitle: '劇本線',
+        trackHint: '未來會陸續加入更多商業情境',
+        bgTitle: '你的出身',
+        tieTitle: '跟誰比較熟',
+        status: {open: '已開放', soon: '即將開放'},
+        tracks: {
+          tob: {name: 'To B × 1→10 × AI 客服平台', short: 'To B AI 客服', status: '已開放', meta: n => `${n} 個 Sprint`, desc: '在客戶續約、毛利率、技術債與 AI 風險間取捨。'},
+          toc: {name: 'To C 成長篇', short: 'To C 成長篇', status: '即將開放', desc: '敬請期待。'},
+          platform: {name: 'Platform 生態篇', short: 'Platform 生態篇', status: '即將開放', desc: '敬請期待。'}
+        },
+        bg: {
+          general: {name: '一般 PM', short: '一般 PM', tag: '平衡開局', desc: '沒有特別加成，靠現場判斷。'},
+          eng: {name: '工程師出身', short: '工程師', tag: '懂架構', desc: '看得懂架構風險，Refinement 較省力。'},
+          design: {name: '設計出身', short: '設計', tag: '懂體驗', desc: '看得懂使用者行為，訪談較省力。'}
+        },
+        tie: {
+          design: {name: '設計團隊', who: cast.design.name, desc: `開局和${cast.design.name}默契較高。`},
+          eng: {name: '工程團隊', who: cast.eng.name, desc: `開局和${cast.eng.name}默契較高。`},
+          sales: {name: '業務團隊', who: cast.sales.name, desc: `開局和${cast.sales.name}默契較高。`}
+        },
+        summary: (bg, tie) => `${bg} × ${tie}`,
+        footHint: (track, bg, tie) => `${track}｜${bg}・${tie}`
+      },
+
+      /* 2. 設定介面（全站共用設定 Modal） */
+      settings: {
+        gearAria: '設定與音效',
+        dialogAria: '遊戲設定',
+        title: '設定與選單',
+        close: '關閉',
+        closeDesc: '收起設定視窗，回到原本畫面。',
+        sound: {label: '遊戲音效', desc: '開啟按鈕、排卡、私訊提示與過關音效。', on: '已開啟', off: '已關閉'},
+        motion: {label: '減少動態效果', desc: '關閉立繪微動、蓋章與警示動畫。', on: '已開啟', off: '已關閉'},
+        tut: {label: '前往兩分鐘互動教學', desc: '用一輪快速練習查線索、排程與看結果。'},
+        learn: {label: 'PM 知識庫', labelCount: n => `PM 知識庫（${n} 篇）`, desc: '查閱名詞說明、決策概念與延伸閱讀。'},
+        report: {label: '回報問題', desc: '附上目前進度的重現碼，幫我們追查問題。'},
+        home: {label: '回到首頁', desc: '目前進度會自動留著，之後可接著玩。'}
+      },
+
+      /* 3. 頂欄／底欄（共用 HUD、SP 能量條、階段進度與主按鈕） */
+      hud: {
+        sprintOf: (n, max) => `Sprint ${n} / ${max}`,
+        meAria: (lv, n, max) => `${lv}，Sprint ${n} / ${max}，點開看精神狀態說明`,
+        energyTitle: lv => `精神狀態：${lv}`,
+        energyPop: {
+          great: '上一輪最多開一場會且沒欠疲勞，這輪第一場查線索會順便拆清點數。',
+          ok: '狀態平穩，開會查線索都正常；一輪開太多會，下一輪會帶著累。',
+          tired: '體力偏低，查線索多半問不出結果，這輪少開點會喘口氣。',
+          burn: '體力見底，這輪無法開查資料的會；同步會、Spike、Refinement 還能開。'
+        },
+        okrGroupAria: '四項 OKR 指標，點擊前往 OKR 儀表板',
+        okrShort: {ren: '續約', gm: '毛利', arch: '架構', trust: '信任'},
+        okrAria: {
+          ren: (v, warn) => `續約率 ${v}${warn ? '，接近紅線' : ''}，前往 OKR 儀表板`,
+          gm: (v, warn) => `毛利率 ${v}${warn ? '，接近紅線' : ''}，前往 OKR 儀表板`,
+          arch: (v, warn) => `架構健康 ${v}${warn ? '，接近紅線' : ''}，前往 OKR 儀表板`,
+          trust: (v, warn) => `信任 ${v}${warn ? '，接近紅線' : ''}，前往 OKR 儀表板`
+        }
+      },
+      nav: {
+        chansHead: '頻道',
+        dmHead: '私訊主管',
+        chans: {prep: '開會準備', plan: 'Planning', okr: 'OKR', saved: '線索紀錄', newcomers: 'New Comers'}
+      },
+      sp: {
+        avail: '可用',
+        used: '已排',
+        customLock: '舊客製鎖',
+        buf: '緩衝',
+        debtLock: '技術債鎖',
+        summary: (room, used) => `可用 ${room} SP・已排 ${used}`,
+        lockTag: n => `舊客製鎖 ${n} SP`,
+        bufOk: n => `緩衝 ${n} SP ✓`,
+        bufNone: '無緩衝',
+        barAria: (room, used, lock, buf) => `SP 能量條：可用 ${room}、已排 ${used}${lock ? `、舊客製鎖 ${lock}` : ''}${buf ? `、緩衝 ${buf}` : ''}`
+      },
+      flow: {
+        steps: {prep: '對齊', plan: 'Planning', daily: 'Daily', review: 'Review', release: 'Release'},
+        stepNum: (i, name) => `${i} ${name}`,
+        status: {
+          intro: '開場劇情・最後一句會浮出選項',
+          prep: '準備階段：先查缺口與私訊對齊',
+          plan: '排程階段：分配 SP 並留好緩衝',
+          push: 'Huddle・主管追問',
+          daily: (done, total) => `Meeting・Daily 插播（${done}／${total} 件）`,
+          review: 'Meeting・Sprint Review',
+          release: 'Meeting・Release 會議',
+          gate: '發布檢查',
+          okr: '#OKR 儀表板・結論 → 主目標 → 護欄 → 明細',
+          saved: '線索以便利貼呈現，每輪決定自動收進時間軸',
+          newcomers: '圖解手冊常駐在 #New Comers，隨時可切回',
+          dm: (sprint, stage) => `目前階段：Sprint ${sprint} ${stage}（可切回左側頻道）`,
+          endVn: '最終發表・點對話框進入結算報告',
+          endReport: '季末發表結算・可分享戰績或重新開局'
+        },
+        cta: {
+          home: '開始新的一季',
+          setup: '開始這一季 →',
+          introNext: '下一句 →',
+          introPick: '請選擇回應',
+          introDone: '去開會準備 →',
+          prep: '進入 Planning →',
+          plan: '定案出發 →',
+          push: '送出回應 →',
+          daily: '結束會議 →',
+          review: '繼續下一步 →',
+          release: '送出上線決定 →',
+          gateNext: '進下一個 Sprint →',
+          gateEnd: '進入季末發表 →',
+          backPlan: '回 Planning →',
+          backPrep: '回開會準備',
+          backNow: '回目前階段 →',
+          endNext: '下一句 →',
+          endReport: '進入發表結算 →',
+          restart: '重新開局 ↻'
+        }
+      },
+
+      /* 4. 主管私訊（10.主管私訊） */
+      dm: {
+        pickTitle: '選擇要跟這位主管對齊的卡片：',
+        freeNote: (max = 3) => `同一位主管第 2 張起不扣次數（最多 ${max} 張）`,
+        previewIdle: '請先點選上方卡片預覽你要講的話，避免誤按扣次數。',
+        previewCard: card => `即將送出：「這輪想排『${card}』，先跟你對齊立場？」`,
+        send: (n, max = 3) => `確認送出（剩 ${n}／${max} 次）`,
+        sendIdle: (n, max = 3) => `送出對齊（剩 ${n}／${max} 次）`,
+        cancel: '取消',
+        doneTag: '✓ 已談過',
+        empty: '還沒有對話，選下方卡片預覽並確認送出。',
+        leftTag: (n, max = 3) => `剩 ${n}／${max}`,
+        openFromPrep: (n, max = 3) => `先私訊主管對齊（剩 ${n}／${max}）`,
+        mood: {
+          hi: {icon: '✦', label: '✦ 站在你這邊', tip: '會主動透露風險，關鍵時刻還會幫你一次。'},
+          mid: {icon: '●', label: '● 公事公辦', tip: '看證據與優先順序決定立場，談之前先帶線索。'},
+          lo: {icon: '⚠', label: '⚠ 關係緊繃', tip: '可能擋提案或丟出突發狀況，建議優先找他對齊。'}
+        }
+      },
+
+      /* 5. #OKR 四層漏斗（7.#OKR）、儲存頁便利貼與時間軸（8.#便利貼+時間軸）、#New Comers（9.#NewComers大卡） */
+      okr: {
+        tier1: {
+          title: '全局結論',
+          desc: '一眼看主目標進度、上線 Story 格數與失信額度。',
+          headLead: need => need > 0 ? `雙目標領先紫線・再上 ${need} 個 Story 過關` : '雙目標領先紫線・上線 Story 已達標',
+          headBehind: '有主目標還在紫線下方，優先補回進度',
+          headDanger: name => `留意：${name}接近紅線，先穩住風險`,
+          storyTitle: '上線 Story',
+          storyOk: name => `✓ ${name}`,
+          storyWait: name => `⏱ ${name}`,
+          storyEmpty: '待排',
+          brokenTitle: '失信額度',
+          brokenLeft: n => `剩 ${n}`,
+          brokenCount: n => `${n} 次失信`
+        },
+        tier2: {
+          title: '雙主目標',
+          desc: '續約率與毛利率都要站上紫線，季末才算達標。',
+          above: (diff, goal) => `+${diff} 高於目標 ${goal}`,
+          below: (diff, goal) => `差 ${diff} 到目標 ${goal}`,
+          atGoal: goal => `剛好在目標 ${goal}`
+        },
+        tier3: {
+          title: '三項護欄',
+          desc: '架構健康與信任不能碰紅線；技術債每輪會占 SP。',
+          safe: '距離紅線安全',
+          nearFail: n => `距紅線只剩 ${n} 點！`,
+          debtUnit: n => `${n} 點`,
+          debtCost: n => `每輪額外占 ${n} SP`
+        },
+        tier4: {
+          title: '結算明細',
+          desc: '本輪事件、上線結果與結算對各項指標的變動。',
+          roundTitle: n => `Sprint ${n} 結算明細`,
+          jump: name => `定位${name}`
+        }
+      },
+      saved: {
+        wallTitle: '線索牆（探索便利貼）',
+        legend: '紫＝口風未處理｜黃＝已查證線索｜綠＝已處理口風',
+        noteState: {
+          omen: '口風未處理',
+          found: '已查證線索',
+          calm: '已處理口風'
+        },
+        omenFrom: who => `口風・${who}`,
+        tagUnresolved: '未處理',
+        tagResolved: '已處理',
+        tagFound: how => `✓ ${how}`,
+        timelineTitle: '決策時間軸',
+        roundDot: n => `S${n}`,
+        roundTitle: (n, tag) => tag ? `Sprint ${n}・${tag}` : `Sprint ${n}`,
+        roundTag: {start: '接手開工', gate: '期中發布檢查', final: '季末發表', normal: '進行輪次'},
+        roundStatus: {pass: '✓ 放行', fail: '✕ 未放行', done: '完成', now: '進行中'},
+        row: {dm: '私訊：', release: 'Release：', daily: 'Daily：', meet: '開會：', plan: '排程：', push: '追問：'}
+      },
+      newcomers: {
+        title: '# New Comers・新進 PM 圖解手冊',
+        tutHint: '想重跑互動教學，可點右上角「設定」。',
+        cards: [
+          {step: 'STEP 1・開工前探索與對齊', title: '先查缺口，再私訊主管', desc: '開訪談、數據或 Spike 查清不確定，排程前再私訊主管對齊。'},
+          {step: 'STEP 2・Sprint Planning', title: '排卡留緩衝、定期還技術債', desc: '新功能會累積技術債並鎖 SP；留緩衝可接住臨時插單。'},
+          {step: 'STEP 3・Daily 與主管追問', title: '用證據回追問，別亂開支票', desc: '沒排的需求會被追問；答應下一輪做卻沒做到算失信。'},
+          {step: 'STEP 4・Review 與 Release', title: '季末過關看四項硬指標', desc: '上線的 Story 要有人用，守住續約與毛利，任一指標別碰紅線。'}
+        ]
+      },
+
+      /* 6. 開場選項置中浮層（3.開場VN） */
+      intro: {
+        prog: (cur, total) => `接手第一天・${cur} / ${total}`,
+        goalBar: (flow, ren, gm, broken) => `目標：上線 ${flow} Story・續約 ≥ ${ren}・毛利 ≥ ${gm}・失信 ≤ ${broken}`,
+        skip: '跳過',
+        choicePrompt: '你要怎麼回應？',
+        choiceHint: '請在畫面中央選擇回應',
+        tapNext: '點擊繼續 ▾',
+        tapReplay: '點擊重播，或按右下角開工 →'
+      },
+
+      /* 7. 其餘改版畫面標籤（4.開會準備、5.Planning+詳情、6.Meeting、11.最終發表+分享） */
+      prep: {
+        title: '開工前，要開哪些探索或準備會議？',
+        onceHint: '每種會議一輪一次',
+        deepTag: '絕佳多拆點',
+        costEnergy: '耗體力',
+        noEnergy: '不吃體力',
+        costSp: n => `本輪 −${n} SP`,
+        pbrTag: '解鎖高風險卡・防超支',
+        syncTag: '追問加分',
+        pickTitle: name => `${name}：要查哪一張？`,
+        pickCancel: '取消',
+        doneSync: name => `✓ 「${name}」已開完：這輪主管追問多一個強依據。`,
+        doneMeet: (mname, cname, deep) => `✓ 「${mname}」（${cname}）查到了，線索已貼牆${deep ? '，也順便拆清點數' : ''}。`
+      },
+      plan: {
+        views: {list: '清單 List', board: '看板 Board', matrix: '矩陣 Matrix'},
+        barHint: '點需求標題可展開單卡詳情',
+        cols: {idea: '需求（點標題看詳情）', impact: '預估影響', gap: '風險／缺口', align: '對齊對象', effort: '投入', action: '動作'},
+        boardCols: {backlog: '待排 Backlog', sprint: '本輪 Sprint（已排入）', debt: '技術債／維護', empty: '目前沒有'},
+        quads: {tl: '★ 高影響・小點數（優先）', tr: '⚡ 高影響・大工程', bl: '● 中影響・快做', br: '✕ 低影響・大點數'},
+        noAlign: '免對齊',
+        alignedTip: name => `${name}：已同意`,
+        unalignedTip: name => `${name}：尚未談好`,
+        put: sp => `排入 ${sp}`,
+        out: sp => `移出 ${sp}`,
+        drawer: {
+          aria: '需求詳情',
+          close: '關閉',
+          tabs: {overview: '概要', insights: '探索洞察', align: '對齊與技術債'},
+          fields: {what: '做什麼', from: '提出主管', who: '誰會用', found: '目前掌握', terms: '相關 PM 專有名詞', user: '使用者研究', data: '數據分析', tech: '技術與 SP', legal: '法規與合約', need: '需要點頭的主管', debt: '技術債影響'},
+          notGap: '未列為缺口',
+          noAlignNote: '免私訊對齊。',
+          okTag: '✓ 已同意',
+          waitTag: '未談好',
+          goDm: '去私訊對齊',
+          putBtn: sp => `排入本輪（+${sp} SP）`,
+          outBtn: sp => `移出本輪（−${sp} SP）`
+        }
+      },
+      meet: {
+        dailyTag: 'Daily 插播・突發',
+        okrNoti: '#OKR 有新通知',
+        pickedTag: '✓ 已決定，可結束會議'
+      },
+      finale: {
+        prog: (cur, total) => `季末發表・${cur} / ${total}`,
+        skip: '直看報告 →',
+        tapNext: '點擊繼續發表 ▾',
+        stampPass: '這一季過關',
+        stampMiss: '這一季沒過',
+        stampBlow: '專案喊停',
+        badgePass: '✓ 季末發表通過',
+        badgeMiss: '✕ 季末未達標',
+        badgeBlow: '✕ 專案喊停',
+        replayVn: '↻ 重看發表演出',
+        goalOk: n => `目標 ≥ ${n} ✓`,
+        goalMiss: n => `目標 ≥ ${n} ✕`,
+        failOk: n => `紅線 ${n} ✓`,
+        failHit: n => `紅線 ${n} ✕`,
+        causalTitle: '一路怎麼走到這裡（關鍵因果）',
+        nextHint: '伏筆預告：',
+        keysTitle: '三個關鍵決定與延伸閱讀',
+        shareTitle: '分享你的本季戰績',
+        shareBadge: ok => ok ? 'TWPG PM 判斷力模擬器・本季通關' : 'TWPG PM 判斷力模擬器・本季回顧',
+        btnDownload: '下載分享圖',
+        btnCopy: '複製戰績文字',
+        btnCopied: '已複製戰績文字',
+        btnCommunity: '加入 TWPG 社群',
+        btnKofi: '請團隊喝杯咖啡'
+      }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V3T; else root.V3T = V3T;

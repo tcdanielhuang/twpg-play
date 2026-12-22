@@ -7,24 +7,28 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%A6%8E%3C/text%3E%3C/svg%3E">
 <meta name="description" content="AI PM 與軟體 PM 的知識圖譜：概念與概念之間的先備與相關連結，標示遊戲用到哪些。">
 
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#EEF3F9;--deep:#E3EBF5;--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.92);--ink:#17263A;--mute:#62748C;--gold:#2B7A9B;--steel:#4F86B5;--rule:rgba(30,60,100,.16);--red:#C2493A}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(98,116,140,.35) transparent}
+*::-webkit-scrollbar{width:5px;height:5px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(98,116,140,.35);border-radius:999px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(98,116,140,.55)}
+@media(max-width:899px){*::-webkit-scrollbar{width:3px;height:3px}}
 html,body{margin:0;height:100%}
-body{background:none;color:var(--ink);font:16px/1.6 "Nunito","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body{background:none;color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 a{color:var(--gold)}
 header{flex:none;border-bottom:1px solid var(--rule);background:rgba(255,255,255,.82);backdrop-filter:blur(14px);padding:8px max(3vw,12px)}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bar h1{font-size:18px;margin:0;font-weight:900;margin-right:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:14px;background:#FFC857;color:#14243A;border:0;border-radius:10px;padding:6px 14px;min-height:40px;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:14px;background:#FFC857;color:#14243A;border:0;border-radius:10px;padding:6px 14px;min-height:44px;max-width:100%;text-decoration:none;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
 .btn:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.chipf:focus-visible,.nd:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
-input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--rule);border-radius:10px;padding:6px 12px;width:min(220px,100%);min-height:40px}
-.filters{display:flex;gap:6px;flex-wrap:wrap;padding:8px max(3vw,12px) 0}
-.chipf{font:inherit;font-size:13px;font-weight:700;border-radius:20px;padding:2px 12px;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
+input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--rule);border-radius:10px;padding:6px 12px;width:min(220px,100%);min-height:44px}
+.filters{flex:none;display:flex;gap:6px;flex-wrap:wrap;padding:8px max(3vw,12px) 0;max-width:100%}
+.chipf{font:inherit;font-size:13px;font-weight:700;border-radius:22px;padding:6px 12px;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer;min-height:44px;white-space:nowrap;flex:none}
 .chipf[aria-pressed=true]{background:var(--c);color:#14243A}
-main{flex:1;position:relative;min-height:0}
+main{flex:1;position:relative;min-height:0;overflow:hidden}
 #svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #svg.drag{cursor:grabbing}
 .e{stroke:#46618A;stroke-width:1.2;fill:none;opacity:.55}
@@ -45,12 +49,12 @@ main{flex:1;position:relative;min-height:0}
 #info p{margin:0 0 8px}
 #info h3{font-size:13px;color:var(--gold);margin:8px 0 4px}
 .links{display:flex;flex-wrap:wrap;gap:6px}
-.links button{font:inherit;font-size:13px;border-radius:14px;border:1px solid var(--rule);background:var(--panel2);color:var(--ink);padding:1px 10px;cursor:pointer}
-#list{position:absolute;inset:0;overflow:auto;padding:12px max(3vw,12px) 80px;background:rgba(255,255,255,.7)}
+.links button{font:inherit;font-size:13px;border-radius:22px;border:1px solid var(--rule);background:var(--panel2);color:var(--ink);padding:6px 12px;min-height:44px;max-width:100%;cursor:pointer}
+#list{position:absolute;inset:0;overflow:auto;padding:12px max(3vw,12px) 80px;background:rgba(255,255,255,.7);overflow-wrap:break-word}
 #list details{margin:6px 0;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:6px 12px}
-#list summary{cursor:pointer;font-weight:900}
+#list summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:center}
 #list ul{list-style:none;margin:6px 0;padding:0}
-#list li button{font:inherit;text-align:left;width:100%;background:none;border:0;color:var(--ink);padding:5px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
+#list li button{font:inherit;text-align:left;width:100%;min-height:44px;background:none;border:0;color:var(--ink);padding:8px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
 #list li small{color:var(--mute);display:block;font-size:13px}
 /* UI（KB-UI-NOTES 1–8）：背景畫在 html，長頁不斷層；返回鈕只放圖示；等級點 */
 html{background:linear-gradient(180deg,#F6F9FD 0,#EAF1F8 100%);min-height:100%}
@@ -61,21 +65,25 @@ html{background:linear-gradient(180deg,#F6F9FD 0,#EAF1F8 100%);min-height:100%}
 .btn.back{min-height:44px}
 .tabs .btn,#mode{min-height:44px}
 input[type=search]{min-height:44px}
-.tabs{gap:0!important;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden}
-.tabs .btn{border:0;border-radius:0;background:transparent;color:var(--gold)}
+.tabs{display:flex;gap:0;flex:none;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden}
+.tabs .btn{border:0;border-radius:0;background:transparent;color:var(--gold);white-space:nowrap}
 .tabs .btn[aria-current]{background:var(--gold);color:#fff}
+#mode{flex:none;white-space:nowrap}
 @media (max-width:700px){
+  header{padding:5px 10px}
   .em{display:none}
-  .bar{gap:6px 8px}
-  .bar h1{font-size:16px}
+  .bar{gap:6px}
+  .bar h1{font-size:15px;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:0}
   #q{order:9;flex:1 1 100%;width:100%}
-  .tabs .btn,#mode{padding:6px 10px;font-size:13px}
+  .tabs .btn,#mode{padding:0 10px;font-size:13px}
+  .filters{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}
+  .filters .note{white-space:nowrap;flex:none}
 }
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="btn ghost back" href="index.html" aria-label="回到模擬器" title="回到模擬器"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式" style="display:flex;gap:8px"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button">清單模式</button></div></header>
+<header><div class="bar"><a class="btn ghost back" href="index.html" aria-label="回到模擬器" title="回到模擬器"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button">清單模式</button></div></header>
 <div class="filters" id="filters" role="group" aria-label="領域篩選"></div>
 <main>
   <svg id="svg" role="img" aria-label="知識圖譜，另有清單模式可用鍵盤瀏覽"><g id="vp"></g></svg>
@@ -86,13 +94,7 @@ input[type=search]{min-height:44px}
 <script src="knowledge/graph.js"></script>
 <script src="learn/concepts.js"></script>
 <script src="v3/learn.js"></script>
-<script src="cases/manifest.js"></script>
 <script>
-window.SIM = {add: c => { (window.CASES = window.CASES || []).push(c) }, fx: () => {}};
-(async () => {
-  for (const f of window.CASE_FILES) await new Promise(r => { const s = document.createElement('script'); s.src = 'cases/' + f + '.js'; s.onload = s.onerror = r; document.head.appendChild(s) });
-  start();
-})();
 const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const META = 'twpg-sim:meta';
@@ -174,6 +176,7 @@ function start() {
   window.KGVIEW = {select, nodes: N.length, edges: E.length, isList: () => listMode};
   if (matchMedia('(max-width:700px)').matches) $('#mode').onclick();
 }
+start();
 setInterval(() => { if (document.visibilityState === 'visible') { try { const m = meta(); m.readMs = (m.readMs || 0) + 5000; localStorage.setItem(META, JSON.stringify(m)) } catch (e) {} } }, 5000);
 </script>
 </body>

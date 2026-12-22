@@ -5,13 +5,25 @@
       B01: ['human-in-loop', 'decision-frameworks'], B02: ['human-in-loop', 'ai-ux'], B03: ['privacy-compliance', 'b2b-sales'],
       B04: ['opportunity-assessment', 'cloud-cost'], B05: ['privacy-compliance', 'opportunity-assessment'], B06: ['guardrails', 'tech-debt'],
       B07: ['model-selection', 'latency-cost'], B08: ['eval', 'golden-set'], B09: ['beta-rollout', 'feature-flag'],
-      B10: ['tech-debt', 'deprecation'], B11: ['build-buy-partner', 'dependency-mgmt'], B12: ['metrics-trap', 'guardrail-metric']
+      B10: ['tech-debt', 'deprecation'], B11: ['build-buy-partner', 'dependency-mgmt'], B12: ['metrics-trap', 'guardrail-metric'],
+      B13: ['refusal', 'human-in-loop'], B14: ['rag-context', 'ai-lifecycle'], B15: ['usability', 'ai-ux'],
+      B16: ['ai-ux', 'guardrails'], C1: ['prompt-versioning', 'tech-debt'], C2: ['prompt-versioning', 'privacy-compliance'],
+      C3: ['prompt-versioning', 'scalability'], C4: ['prompt-versioning', 'ai-safety'],
+      R1: ['scope-cutting', 'expectation-mgmt'], R2: ['saying-no', 'stakeholder']
     },
     events: {
       E01: ['b2b-sales', 'expectation-mgmt'], E02: ['model-selection', 'eval'], E03: ['incident-mgmt', 'hallucination'],
       E04: ['decision-log', 'privacy-compliance'], E05: ['competitive-analysis', 'saying-no'], E06: ['metrics-trap', 'guardrail-metric'],
       E07: ['burnout', 'scope-cutting'], E08: ['cloud-cost', 'scalability'], E09: ['dependency-mgmt', 'tech-debt'],
-      E10: ['reliability-sla', 'pricing'], E11: ['tech-debt', 'tradeoffs'], E12: ['saying-no', 'prioritization']
+      E10: ['reliability-sla', 'pricing'], E11: ['tech-debt', 'tradeoffs'], E12: ['saying-no', 'prioritization'],
+      refund: ['blast-radius', 'guardrails'], noHuman: ['refusal', 'metrics-trap'], regul: ['privacy-compliance', 'incident-mgmt'],
+      news2: ['postmortem', 'eval'], dumb: ['precision-recall', 'ai-ux'], contract: ['b2b-sales', 'tech-debt'],
+      leave: ['burnout', 'dependency-mgmt'], wizard: ['ai-ux', 'customer-onboarding'], rush: ['scope-cutting', 'stakeholder'],
+      repeat: ['rag-context', 'support-triage'], three: ['non-determinism', 'rag-context'], flood: ['support-triage', 'scalability'],
+      promiseAi: ['hallucination', 'human-in-loop'], brief: ['exec-comms', 'storytelling'], midrev: ['trust-bank', 'expectation-mgmt'],
+      floor: ['trust-bank', 'b2b-sales'], doubt: ['prioritization', 'stakeholder'], volunteer: ['trust-bank', 'tech-debt'],
+      noship: ['trust-bank', 'launch-plan'], video: ['usability-test', 'continuous-discovery'], vent: ['conflict', 'stakeholder'],
+      listen: ['user-research', 'support-triage'], csLeave: ['burnout', 'refusal']
     },
     general: {stop: ['experiment-design', 'decision-log'], drop: ['saying-no', 'tradeoffs'], research: ['assumption-mapping', 'interview-skills']},
     /* 遊戲裡的專有名詞。key＝建議的畫面寫法；also＝同一個詞的其他寫法；concept＝知識庫頁（null＝沒有頁）；short＝就地解釋；note 只給編劇看，不顯示。 */
@@ -54,7 +66,13 @@
       "轉真人成功率": {"concept":"metrics-trap","short":"要轉真人的客人，有多少真的順利接到人。"},
       "重複來單率": {"concept":"guardrail-metric","short":"客人為同一件事又開一次單的比例。"},
       "Human in the loop": {"concept":"human-in-loop","short":"高風險的步驟留給人確認後才送出。"},
-      "KPI": {"concept":"metrics-basics","short":"拿來看做得好不好、常常也跟考核綁在一起的數字。"}
+      "KPI": {"concept":"metrics-basics","short":"拿來看做得好不好、常常也跟考核綁在一起的數字。"},
+      "OKR": {"concept":"okr","short":"這段時間想達成的目標，配上幾個看得到進度的關鍵結果。"},
+      "SP": {"concept":"estimation","short":"估工作量用的點數（Story Points），這輪能做多少看可用點數。"},
+      "hotfix": {"concept":"incident-mgmt","short":"出事時先緊急修補上線止血，通常會留下技術債之後要整理。","also":["Hotfix"]},
+      "Huddle": {"concept":null,"short":"臨時拉相關人開的短會，用來快速對齊或當場決定怎麼處理。","also":["huddle"]},
+      "Retro": {"concept":"agile","short":"一輪或一季結束後的回顧會，檢討哪裡做得好、下次怎麼改。","also":["回顧","Retrospective"]},
+      "緩衝": {"concept":"sprint-planning","short":"排程刻意空下來的點數，用來接臨時插單或突發狀況多花的工。","also":["Buffer"]}
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V3L; else root.V3L = V3L;
