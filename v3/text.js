@@ -638,7 +638,9 @@
       goal: {launch: '有人用才算', safe: '保險，至少做一張', title: '季末目標', flowRow: (h, n) => `上線 ${h}／${n} 項`, safeRow: (h, n) => `Eval 或 Rollback 做完 ${h}／${n} 張`, brokenRow: (h, n) => `失信 ${h} 次，最多 ${n} 次`, metricsRow: '四項指標都沒掉到紅線'},
       align: {warn: n => `還有 ${n} 張卡沒談好，上線時會被打回。`, need: '要點頭', talk: '先跟誰談', left: n => n ? `先跟誰談（還能談 ${n} 次）` : '這一輪能談的次數用完了', missed: '沒先談',
         rejected: '打回票：下一輪要重送。', failed: '上線失敗：東西有問題，要重做。', short: {rejected: '打回票', failed: '上線失敗'}},
-      gateItem: {flow: '上線項目', safe: '能跑 Eval 或能 Rollback'}, kept: '守住', broken: '沒守住'
+      gateItem: {flow: '上線項目', safe: '能跑 Eval 或能 Rollback'}, kept: '守住', broken: '沒守住',
+      /* 知識庫入口小標籤 */
+      learnMore: '想學更多：', seeKb: '看知識庫'
     },
 
     /* 全站改版（沉浸感升級）文字鍵。出處：docs/design/immersion/immersion-proposal.md、immersion-draft.html */
@@ -1033,7 +1035,8 @@
         refuse: '對方不同意，怎麼聊才不會越談越僵？',
         wrong: '開工前怎麼一眼找出真正握有決定權的人？',
         low: '默契已經掉下來了，還有哪幾招能補救？'
-      }
+      },
+      bug: '上線出包，怎麼先止血、不讓同樣的事再發生？'
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V3T; else root.V3T = V3T;

@@ -894,7 +894,7 @@ a.btn:hover{background:var(--surface-hi)}
 .ev-opt small{font-size:12px;color:var(--mute);line-height:1.4}
 .fin-title{font-size:12px;padding:3px 10px;margin-left:6px}
 
-/* ── 6. 季末發表分享頁：1280 左右兩欄等高對齊 ── */
+/* ── 6. 季末發表分享頁：1280 右欄靠上 sticky＋16:9 預覽圖（390 維持原單欄） ── */
 .fin-report{max-width:none;display:flex;flex-direction:column;gap:0}
 .fin-hero{display:flex;align-items:center;gap:16px;text-align:left;justify-items:start;padding:18px 22px;border:2px solid var(--gold);margin-bottom:0}
 .fin-hero-txt{flex:1;min-width:220px}
@@ -911,12 +911,21 @@ a.btn:hover{background:var(--surface-hi)}
 .share-card-preview::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,17,28,.45),rgba(11,17,28,.88))}
 .share-card-preview>*{position:relative;z-index:2}
 .share-card-preview img.art{width:100%;max-height:168px;object-fit:cover;border-radius:10px;background:var(--paper);padding:4px;border:1.5px solid var(--paper-border);margin-bottom:4px}
+.share-tags{display:contents}
 .share-card-preview h3{margin:4px 0 0;font-size:18px;color:var(--ink)}
 .share-card-preview p{margin:0;font-size:12.5px;color:#DCE7F5}
 .share-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .share-btns .gbtn{margin:0}
 .kofi-btn{background:linear-gradient(180deg,#3D2C16,#2B1E0E);border-color:#D99B38;color:#FFE29A}
 .comm-btn{background:linear-gradient(180deg,#1A384D,#132A3A);border-color:var(--accent);color:#B5ECFF}
+@media(min-width:900px){
+  .fin-cols{align-items:start}
+  .share-box{position:sticky;top:14px;align-self:start;justify-content:flex-start;gap:10px;padding:14px;z-index:1}
+  .share-card-preview{flex:none;justify-content:flex-start;padding:14px;gap:6px}
+  .share-card-preview img.art{width:100%;aspect-ratio:16/9;height:auto;max-height:none;object-fit:cover;margin-bottom:2px}
+  .share-tags{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+  .share-tags .fin-title{margin-left:0}
+}
 @media(max-width:899px){
   .fin-hero{flex-direction:column;text-align:center}.fin-hero-txt{padding-right:0}
   .fin-mets{grid-template-columns:repeat(2,1fr)}
@@ -1159,7 +1168,8 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .fin-stage-mets li.danger small{color:var(--danger-ink)}
 
 .fin-report-screen{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:0}
-.fin-report-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+.fin-report-screen>.hud[data-testid="topbar"]{flex:none;position:relative;z-index:10}
+.fin-report-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;z-index:1}
 .fin-report-screen .end-inner{max-width:1200px;width:100%;margin:0 auto;padding:16px 22px 28px;display:flex;flex-direction:column;gap:14px}
 .fin-replay{flex:none;margin-left:auto}
 .fin-foot{flex:none}
@@ -1399,4 +1409,51 @@ html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-moti
 .retro-list li.retro-warn{border-left-color:var(--warn);background:rgba(240,169,68,.07)}
 .retro-list .retro-did{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink);line-height:1.45}
 .retro-list .retro-tip{margin:0 0 2px;font-size:13px;color:var(--mute);line-height:1.5}
-.retro-list .learn{min-height:40px;font-size:13px;line-height:1.35;flex-wrap:wrap;max-width:100%}
+.retro-list .learn{min-height:44px;font-size:13px;line-height:1.35;flex-wrap:wrap;max-width:100%}
+
+/* ── 知識庫 UI 第 2 批：遊戲內「想學更多」入口（.kb-tip）與行話解釋擴充（Daily／#OKR） ── */
+.kb-tip{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;
+  margin-top:8px;padding:6px 12px;border-radius:10px;
+  background:var(--accent-bg);border:1px solid rgba(56,163,199,.38);border-left:3px solid var(--accent);
+  font-size:13px;line-height:1.45;color:var(--mute);min-width:0;max-width:100%;overflow-wrap:anywhere
+}
+.kb-tip>.ic,.kb-tip-head>.ic{width:16px;height:16px;margin:0;flex:none}
+.kb-tip-head{display:flex;align-items:flex-start;gap:6px;flex:1 1 200px;min-width:0}
+.kb-tip-head>.ic{margin-top:2px}
+.kb-tip-hint{flex:1;min-width:0;color:var(--mute);font-weight:500}
+.kb-tip-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;max-width:100%}
+.kb-tip>.ic+.kb-tip-links{flex:1 1 0}
+.kb-tip-pre{color:var(--mute);font-weight:700;white-space:nowrap;flex:none}
+.kb-tip-link{
+  display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:8px;
+  background:rgba(56,163,199,.1);border:1px solid rgba(56,163,199,.28);
+  color:var(--accent-ink);font-weight:700;line-height:1.35;text-decoration:underline;text-underline-offset:3px;
+  max-width:100%;overflow-wrap:anywhere
+}
+.kb-tip-link:hover{background:rgba(56,163,199,.2);border-color:rgba(56,163,199,.52)}
+.kb-tip-link:focus-visible,a.learn:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.kb-tip-compact{padding:6px 10px;margin-top:6px}
+.kb-tip-dm{align-self:stretch;margin-top:6px}
+.kb-tip-tut{margin-top:12px}
+.kb-tip-end{margin-top:8px}
+
+/* 行話解釋：深色高對比、≥44px 觸控目標、Daily／#OKR 位置貼合 */
+.terms{align-items:center;max-width:100%;min-width:0}
+.terms button,.terms button.kb{min-height:44px;min-width:44px;padding:6px 10px}
+.terms button:not(.kb){background:var(--surface2);border-color:var(--border-hi);color:var(--ink)}
+.terms button:not(.kb)[aria-expanded=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-ink)}
+.terms button.kb[aria-expanded=true]{background:var(--accent-bg);border-radius:8px;color:var(--accent-ink)}
+.terms p{overflow-wrap:anywhere;max-width:100%;border:1px solid rgba(56,163,199,.32);padding:8px 12px;line-height:1.5}
+.terms p a.learn{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-left:4px;text-decoration:underline;text-underline-offset:3px}
+.ev>.terms{padding:4px 0 0;margin-top:4px}
+.okr-terms{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 12px;min-width:0;max-width:100%}
+.okr-terms .terms{padding:0}
+@media(max-width:899px){
+  .kb-tip{padding:8px 10px;gap:8px;font-size:12.5px}
+  .kb-tip-head{flex:1 1 100%}
+  .kb-tip-head+.kb-tip-links{flex:1 1 100%;padding-top:6px;border-top:1px solid rgba(56,163,199,.22)}
+  .kb-tip-link{padding:8px 10px;font-size:13px}
+  .okr-terms{padding:6px 10px}
+  .daily.has-left .ev.done>.terms{display:none}
+}
