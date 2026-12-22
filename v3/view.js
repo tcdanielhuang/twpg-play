@@ -91,6 +91,11 @@
     const ch = {main: v && v.phase === 'plan' ? 'ch-backlog' : 'ch-main', plan: 'ch-backlog', new: 'ch-newcomers'}[id];
     return btn(`<span>${has(ch) ? ico(ch) : '# '}${esc(chanName(id, v))}</span>${n ? `<b class="badge" aria-label="${n}">${n}</b>` : ''}`, {ui: 'chan', id}, id === chan ? 'sel' : '').replace('<button', `<button aria-current="${id === chan ? 'page' : 'false'}"`) };
   const danger = x => x.v - x.fail <= 10;
+  const endBad = (v, m) => { const K = v.end || {}, g = ((K.gate && K.gate.goals) || []).find(x => x.id === m.id), need = g ? g.need : v.win && v.win.need && v.win.need[m.id] != null ? v.win.need[m.id] : (m.goal != null && K.kind !== 'tut' ? m.goal : null);
+    return !!(K.fail === m.id || (K.why || []).some(x => x.id === m.id) || (g && !g.ok) || (K.kind !== 'blow' && !g && !(K.why || []).length && need != null && m.v < need)) };
+  const metDanger = (v, x) => v && v.phase === 'end' ? endBad(v, x) : danger(x);
+  const shareStoryTxt = v => { if (!v || !v.win) return ''; const IF = IMM().finale || {}, have = v.win.have.length, need = v.win.need.flow;
+    return 'shareStory' in IF && typeof IF.shareStory === 'function' ? IF.shareStory(have, need) : `${(IMM().okr && IMM().okr.tier1 ? IMM().okr.tier1.storyTitle : tx('dash').story)} ${have}/${need}` };
   const spNow = v => `SP 已排 <b>${v.cap.used}</b>／可用 <b>${v.cap.room}</b>`;
   const gateWhen = v => v.gateAt === v.sprint ? `這一輪結束就${X().gate.title}` : v.gateAt ? `下次${X().gate.title}：${U().sprint(v.gateAt)}` : '';
   /* 這一輪走到哪一步。Release 只有新規則才有 */
@@ -103,8 +108,8 @@
   const topGear = () => `<div class="top-floating-gear">${gear()}</div>`;
   function hud(v, opt) {
     const o = opt || {}, IH = IMM().hud || {}, okrS = IH.okrShort || {};
-    const m = v.metrics.map((x, i) => `<span class="m${danger(x) ? ' danger' : ''}" title="${esc(met(x.id))}">${ico(MICON[x.id] || 'm-goal')}<span class="lbl">${esc(okrS[x.id] || met(x.id))}</span><b${i === 0 ? ' data-testid="hud-okr-value"' : ''}>${x.v}</b></span>`).join('');
-    const label = v.metrics.map(x => (IH.okrAria && IH.okrAria[x.id] ? IH.okrAria[x.id](x.v, danger(x)) : `${met(x.id)} ${x.v}`)).join('；');
+    const m = v.metrics.map((x, i) => `<span class="m${metDanger(v, x) ? ' danger' : ''}" title="${esc(met(x.id))}">${ico(MICON[x.id] || 'm-goal')}<span class="lbl">${esc(okrS[x.id] || met(x.id))}</span><b${i === 0 ? ' data-testid="hud-okr-value"' : ''}>${x.v}</b></span>`).join('');
+    const label = v.metrics.map(x => (IH.okrAria && IH.okrAria[x.id] ? IH.okrAria[x.id](x.v, metDanger(v, x)) : `${met(x.id)} ${x.v}`)).join('；');
     const okrEl = o.staticOkr
       ? `<div class="okr" data-testid="hud-okr" role="group" aria-label="${esc(label)}">${m}</div>`
       : btn(m, {ui: 'chan', id: 'okr', testid: 'hud-okr'}, 'okr').replace('<button', `<button aria-label="${esc(label)}"`);
@@ -500,9 +505,9 @@
       const vRaw = top ? (imp - midImp) / Math.max(.5, maxImp - midImp) : imp / Math.max(.5, midImp);
       groups[q].push({c, right, u: Math.max(0, Math.min(1, uRaw)), vf: Math.max(0, Math.min(1, vRaw))});
     });
-    const ROW = 56, LBL = 28, PAD = 10, HALF = 22;
+    const ROW = 80, LBL = 28, PAD = 8, HALF = 38;
     const topRows = Math.max(groups.tl.length, groups.tr.length), botRows = Math.max(groups.bl.length, groups.br.length);
-    const halfNeed = n => Math.max(148, LBL + PAD + HALF * 2 + Math.max(0, n - 1) * ROW + PAD * 2);
+    const halfNeed = n => Math.max(168, LBL + PAD + HALF * 2 + Math.max(0, n - 1) * ROW + PAD * 2);
     const topH = halfNeed(topRows), botH = halfNeed(botRows), totalH = topH + botH;
     const placeQuad = (list, yMin, yMax) => {
       list.sort((a, b) => (b.vf - a.vf) || ((a.c.sp || 0) - (b.c.sp || 0)) || String(a.c.id).localeCompare(String(b.c.id)));
@@ -522,8 +527,13 @@
       ...placeQuad(groups.br, topH + PAD + HALF, totalH - LBL - PAD - HALF)
     ];
     const bubbles = pts.map(({c, right, u, y}) => {
-      const K = C(c.id), prom = c.promise && promiseText(c.promise) ? `<span class="sr">${esc(promiseText(c.promise))}</span>` : '';
-      return `<button type="button" class="tk mbubble ${right ? 'q-r' : 'q-l'}${c.st === 'in' ? ' in' : ''}${c.lock ? ' locked' : ''}${c.kind === 'debt' ? ' debt' : ''}${matCard === c.id ? ' sel' : ''}" style="--u:${u};top:${y}px" data-ui="ticket" data-id="${c.id}" data-testid="plan-item" aria-expanded="${matCard === c.id}">${c.kind === 'debt' ? lockIc : face(c.from, 20)}<span class="mb-name">${esc(K.name)}</span><span class="tag ${c.st === 'in' ? 'warn' : 'accent'}">${c.sp} SP</span>${prom}</button>`;
+      const K = C(c.id), ur = Math.round((1 - u) * 1000) / 1000;
+      const pTxt = c.promise && promiseText(c.promise);
+      const promCls = c.promise && (c.promise.st === 'broken' || (c.promise.st === 'freed' && c.promise.why === 'over') ? 'danger' : c.promise.st === 'kept' ? 'good' : 'warn');
+      const prom = pTxt ? `<span class="mb-prom ${promCls}" title="${esc(pTxt)}" aria-hidden="true">${ico('st-time')}</span><span class="sr">${esc(pTxt)}</span>` : '';
+      const lk = c.kind !== 'debt' && c.lock ? `<span class="mb-lk" aria-hidden="true">${lockIc}</span>` : '';
+      const isSel = matCard === c.id;
+      return `<div class="mb-lane ${right ? 'q-r' : 'q-l'}${isSel ? ' sel' : ''}" style="--u:${u};--ur:${ur};top:${y}px"><button type="button" class="tk mbubble ${right ? 'q-r' : 'q-l'}${c.st === 'in' ? ' in' : ''}${c.lock ? ' locked' : ''}${c.kind === 'debt' ? ' debt' : ''}${isSel ? ' sel' : ''}" data-ui="ticket" data-id="${c.id}" data-testid="plan-item" aria-expanded="${isSel}"><span class="mb-name">${esc(K.name)}</span><span class="mb-meta">${c.kind === 'debt' ? lockIc : face(c.from, 16)}<span class="tag ${c.st === 'in' ? 'warn' : 'accent'}">${c.sp} SP</span>${lk}${prom}</span></button></div>`;
     }).join('');
     const selC = matCard && v.cards.find(c => c.id === matCard);
     const det = selC ? `<div class="mat-detail"><div class="mat-head">${selC.kind === 'debt' ? lockIc : face(selC.from, 30)}<b>${esc(C(selC.id).name)}</b><span class="tag accent">${selC.sp} SP</span>${planGapCell(selC)}<div class="mat-acts">${planActionBtn(v, selC, ro)}${btn(`<span aria-hidden="true">✕</span><span class="sr">${esc(DR.close || '')}</span>`, {ui: 'mat-close'}, 'gbtn ghost sm')}</div></div>${!ro && !v.ch ? alignRow(v, selC) : ''}${ticketDetail(v, selC)}</div>` : '';
@@ -609,7 +619,7 @@
     const endNote = (w && (E.missNote || {})[w.id]) || (E.note || {})[K.kind], B = X().boss && X().boss.end, bossLine = B && ((w && (B.missWhy || {})[w.id]) || B[K.kind]);
     const IF = IMM().finale || {}, FL = IMM().flow || {}, FC = FL.cta || {}, FS = FL.status || {};
     const finalMet = m => { const g = ((K.gate && K.gate.goals) || []).find(x => x.id === m.id), need = g ? g.need : v.win && v.win.need && v.win.need[m.id] != null ? v.win.need[m.id] : null;
-      const bad = K.fail === m.id || (K.why || []).some(x => x.id === m.id) || (g && !g.ok) || (K.kind !== 'blow' && !g && !(K.why || []).length && need != null && m.v < need);
+      const bad = endBad(v, m);
       const ok = !bad && (g ? g.ok : K.kind !== 'blow' && need != null);
       const sub = need != null ? (bad ? (IF.goalMiss ? IF.goalMiss(need) : '') : ok ? (IF.goalOk ? IF.goalOk(need) : '') : '') : (bad ? (IF.failHit ? IF.failHit(m.fail) : '') : (IF.failOk ? IF.failOk(m.fail) : ''));
       return `<li class="${bad ? 'danger' : ok ? 'ok' : ''}"><span>${esc(met(m.id))}</span><b>${m.v}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</li>` };
@@ -636,14 +646,17 @@
         <footer class="gfoot vn-foot"><div class="foot-mid">${esc(FS.endVn || '')}</div><div class="foot-cta">${footCta}</div></footer></section>`;
     }
     const renM = v.metrics.find(x => x.id === 'ren'), gmM = v.metrics.find(x => x.id === 'gm');
-    const shareStats = [renM && `${met('ren')} ${renM.v}`, gmM && `${met('gm')} ${gmM.v}`, v.win && `${(IMM().okr && IMM().okr.tier1 ? IMM().okr.tier1.storyTitle : tx('dash').story)} ${v.win.have.length}/${v.win.need.flow}`].filter(Boolean).join('・');
+    const shareStats = [renM && `${met('ren')} ${renM.v}`, gmM && `${met('gm')} ${gmM.v}`, shareStoryTxt(v)].filter(Boolean).join('・');
     const traceCard = (v.trace || []).length || (v.next || []).length ? `<div class="fin-card">${traceList(v)}${nextSeason(v)}</div>` : '';
     const keysCard = `<div class="fin-card"><h2>${esc(IF.keysTitle || E.keys)}</h2><ol class="keys">${v.keys.map(k => { const no = bounced(v, k); return `<li class="${!no && (k.then === 'good' || k.then === 'saved') ? 'ok' : 'no'}"><h3>${esc(U().sprint(k.sprint))}・${cardName(k.card)}</h3><p>${esc(E.knew(k.knew ? truth(k.truth).find || '' : '', v.keys.indexOf(k)))}</p>${v.rl ? (k.boom ? `<p>${esc(U().boomAt(k.boom))}</p>` : '') : `<p>${esc(E.bet(k.bet == null ? '' : stopText(k.card, k.bet)))}</p>`}${k.state === 'blown' || k.boom ? '' : seen(k, no)}${noTell(k)}<p class="verdict">${esc(no ? tx('align')[no.how] : E.then(k.then))}</p>${learn(((window.V3L || {}).cards || {})[k.card])}</li>` }).join('') || `<li>${esc(U().empty)}</li>`}</ol></div>`;
+    const R = 'retro' in X() ? X().retro : null, retroOk = {checked: 1, paid: 1};
+    const retroItems = R && Array.isArray(v.retro) ? v.retro.map(r => { if (!r || !r.id || !(r.id in R) || !R[r.id]) return ''; const t = R[r.id], did = typeof t.did === 'function' ? t.did(r.n) : (t.did || ''), tip = t.tip || ''; if (!did && !tip) return ''; return `<li class="${retroOk[r.id] ? 'retro-ok' : 'retro-warn'}">${did ? `<p class="retro-did">${esc(did)}</p>` : ''}${tip ? `<p class="retro-tip">${esc(tip)}</p>` : ''}${learn(r.concept ? [r.concept] : [])}</li>` }).filter(Boolean) : [];
+    const retroCard = retroItems.length ? `<div class="fin-card retro-card" data-testid="retro">${'title' in R && R.title ? `<h2>${esc(R.title)}</h2>` : ''}<ul class="retro-list">${retroItems.join('')}</ul></div>` : '';
     const shareBox = `<aside class="share-box"><h2>${esc(IF.shareTitle || '')}</h2><div class="share-card-preview">${has(shareArt) ? `<img class="art" src="${ART}${shareArt}.webp" alt="">` : ''}<span class="tag ${badgeCls}">${esc(IF.shareBadge ? IF.shareBadge(tone === 'win') : '')}</span>${endTitle ? `<span class="tag purple fin-title">${esc(endTitle)}</span>` : ''}<h3>${esc(title)}</h3><p>${esc(shareStats)}</p></div><div class="share-btns">${btn(`${ico('btn-copy')}${esc(shareCopied ? (IF.btnCopied || '') : (IF.btnCopy || ''))}`, {ui: 'share-copy'}, 'gbtn cta sm')}<button type="button" class="gbtn sm" disabled>${ico('btn-download')}${esc(IF.btnDownload || '')}</button><button type="button" class="gbtn sm comm-btn" disabled>${ico('btn-community')}${esc(IF.btnCommunity || '')}</button><button type="button" class="gbtn sm kofi-btn" disabled>${ico('btn-kofi')}${esc(IF.btnKofi || '')}</button></div></aside>`;
     const replayBtn = IF.replayVn ? btn(esc(IF.replayVn), {ui: 'fin-replay'}, 'gbtn ghost sm fin-replay') : '', RS = (IMM().saved || {}).roundStatus || {};
     return `<section class="page end-page fin-report fin-report-screen">${hud(v, {lite: true, staticOkr: true})}<div class="fin-report-body"><div class="end-inner"><div class="hero fin-hero ${tone}" data-testid="end-reason">${face(v.ch && has('boss-' + bossMood) ? 'boss' : 'pm', 84, bossMood)}<div class="fin-hero-txt">${badgeTxt ? `<span class="tag ${badgeCls}">${esc(badgeTxt)}</span>` : ''}${endTitle ? `<span class="tag purple fin-title" data-testid="end-title">${esc(endTitle)}</span>` : ''}<h1 tabindex="-1">${esc(title)}</h1>${endNote ? `<p>${esc(endNote)}</p>` : ''}${w && w.cards && w.cards.length ? `<p>${esc(E.missCards(w.cards.map(id => C(id).name).join('、')))}</p>` : ''}${K.fail && (E.fail || {})[K.fail] ? `<p>${esc(E.fail[K.fail])}</p>` : ''}</div>${replayBtn}</div>${v.ch && bossLine ? says(v, [bossLine], () => bossMood) : ''}${why.length > 1 ? `<ul class="list">${why.slice(1).map(s => `<li class="no" data-testid="end-reason">${ico('st-warn')}${esc(s)}</li>`).join('')}</ul>` : ''}${Object.keys(v.gates).length ? `<ul class="checks" aria-label="${esc(X().gate.title)}">${Object.entries(v.gates).map(([n, ok]) => `<li class="${ok ? 'ok' : 'no'}">${esc(U().sprint(+n))} ${esc(X().gate.title)} ${esc(ok ? (RS.pass || '✓') : (RS.fail || '✕'))}</li>`).join('')}</ul>` : ''}
       <ul class="met final fin-mets" data-testid="end-metrics">${v.metrics.map(finalMet).join('')}</ul>
-      <div class="fin-cols"><div class="fin-left">${traceCard}${keysCard}</div>${shareBox}</div></div></div>
+      <div class="fin-cols"><div class="fin-left">${traceCard}${keysCard}${retroCard}</div>${shareBox}</div></div></div>
       <footer class="gfoot fin-foot"><div class="foot-mid">${esc(FS.endReport || '')}</div><div class="foot-cta">${btn(ico('nav-retry') + esc(FC.restart || U().restart), {ui: 'restart'}, 'gbtn cta')}</div></footer></section>`;
   }
 
@@ -1156,7 +1169,7 @@
     if (d.ui === 'fin-next') { advanceFinale(); return }
     if (d.ui === 'fin-report') { sfx('click'); finStep = 2; return render(true) }
     if (d.ui === 'fin-replay') { sfx('click'); finStep = 0; return render(true) }
-    if (d.ui === 'share-copy') { sfx('ping'); const v = S && V3.view(S), IF = IMM().finale || {}; const txt = v ? [IMM().home && IMM().home.title, v.metrics.map(m => `${met(m.id)} ${m.v}`).join('・')].filter(Boolean).join('｜') : ''; if (navigator.clipboard && txt) navigator.clipboard.writeText(txt).catch(() => {}); shareCopied = true; return render() }
+    if (d.ui === 'share-copy') { sfx('ping'); const v = S && V3.view(S); const txt = v ? [IMM().home && IMM().home.title, v.metrics.map(m => `${met(m.id)} ${m.v}`).concat(shareStoryTxt(v)).filter(Boolean).join('・')].filter(Boolean).join('｜') : ''; if (navigator.clipboard && txt) navigator.clipboard.writeText(txt).catch(() => {}); shareCopied = true; return render() }
     if (d.ui === 'start') { sfx('click'); if (!askNew && window.v3Save && v3Save.load()) { askNew = true; return render() } store.set(PLAYED, '1'); store.set(OKR, '{}'); store.set(NEWS, ''); reset(V3.fresh(Date.now() % 1e9, {...sel})); return render(true) }
     if (d.ui === 'tut') { sfx('click'); store.set(PLAYED, '1'); reset(V3.fresh(7, {...sel, mode: 'tut'}), true); return render(true) }
     if (d.ui === 'home') { sfx('click'); reset(null); return render(true) }

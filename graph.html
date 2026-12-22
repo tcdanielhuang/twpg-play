@@ -8,7 +8,7 @@
 <meta name="description" content="AI PM 與軟體 PM 的知識圖譜：概念與概念之間的先備與相關連結，標示遊戲用到哪些。">
 
 <style>
-:root{color-scheme:light;--bg:#EEF3F9;--deep:#E3EBF5;--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.92);--ink:#17263A;--mute:#62748C;--gold:#2B7A9B;--steel:#4F86B5;--rule:rgba(30,60,100,.16);--red:#C2493A}
+:root{color-scheme:light;--bg:#EEF3F9;--deep:#E3EBF5;--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.92);--ink:#17263A;--mute:#55677F;--gold:#206785;--steel:#4F86B5;--rule:rgba(30,60,100,.16);--red:#C2493A}
 *{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(98,116,140,.35) transparent}
 *::-webkit-scrollbar{width:5px;height:5px}
 *::-webkit-scrollbar-track{background:transparent}
@@ -37,19 +37,15 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
 .e.see{stroke-dasharray:3 4;opacity:.3}
 .e.on{stroke:var(--gold);opacity:1;stroke-width:2}
 .dim{opacity:.12}
-.nd circle{stroke:#fff;stroke-width:2}
-.nd.read circle{stroke:var(--gold);stroke-width:3}
-.nd.sel circle{stroke:var(--ink);stroke-width:3}
-.nd text{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none;display:none}
+.nd .dot{stroke:#fff;stroke-width:2}
+.nd.read .dot{stroke:var(--gold);stroke-width:3}
+.nd.sel .dot{stroke:var(--ink);stroke-width:3}
+.nd text{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none;display:none}
 .nd:hover text,.nd:focus text,.nd.lab text{display:block}
-.nd.sel text{font-weight:900;font-size:12px}
-#svg.lod-core:not(.has-sel) .nd.core text{display:block}
-#svg.lod-all:not(.has-sel) .nd text{display:block}
-.dom-lab{pointer-events:none;transition:opacity .18s ease}
-.dom-lab rect{fill:rgba(255,255,255,.92);stroke-width:2.5}
-.dom-lab text{font-size:15px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-#svg.has-sel .dom-lab{opacity:.14}
-#svg.lod-all .dom-lab{opacity:.25}
+.nd.sel text{font-weight:900;font-size:13px}
+.dom-lab{pointer-events:none}
+.dom-lab rect{fill:rgba(255,255,255,.94);stroke-width:2.5}
+.dom-lab text{font-size:13.5px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 .nd{cursor:pointer}
 #zoom{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
 #zoom button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel2);color:var(--ink);font-size:20px;cursor:pointer}
@@ -100,7 +96,7 @@ input[type=search]{min-height:44px}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="btn ghost back" href="v3.html" aria-label="回到遊戲" title="回到遊戲"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button" aria-label="切換清單模式">清單<span class="m-long">模式</span></button></div></header>
+<header><div class="bar"><a class="btn ghost back" href="v3.html" aria-label="回到遊戲" title="回到遊戲"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button" aria-label="看清單，切換為清單檢視">看清單</button></div></header>
 <div class="filters" id="filters" role="group" aria-label="領域篩選"></div>
 <main>
   <svg id="svg" role="img" aria-label="知識圖譜，另有清單模式可用鍵盤瀏覽"><g id="vp"></g></svg>
@@ -144,78 +140,284 @@ function start() {
   const svg = $('#svg'), vp = $('#vp'); let sel = null, hide = new Set(), taughtOnly = false;
   const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e };
   const ge = E.map(([a, b, t]) => { const l = mk('line', {class: 'e ' + t, x1: P[a].x, y1: P[a].y, x2: P[b].x, y2: P[b].y}); vp.appendChild(l); return l });
+  const estUnits = s => {
+    let u = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c > 127) u += 1.06;
+      else if (c >= 65 && c <= 90) u += 0.84;
+      else if (c === 32) u += 0.38;
+      else u += 0.65;
+    }
+    return u;
+  };
+  const labelUnits = N.map(n => estUnits(n.title));
+  const visR = N.map(n => 6 + n.lv * 2 + (taught[n.id] ? 2 : 0));
+  const gnTxt = [];
   const gn = N.map((n, i) => {
     const isCore = n.lv === 1 || !!taught[n.id];
     const g = mk('g', {class: 'nd' + (read.has(n.id) ? ' read' : '') + (isCore ? ' core' : ''), transform: `translate(${P[i].x},${P[i].y})`, tabindex: 0, role: 'button', 'aria-label': n.title});
-    g.appendChild(mk('circle', {r: 6 + n.lv * 2 + (taught[n.id] ? 2 : 0), fill: K.domains[n.dom].color, 'fill-opacity': taught[n.id] ? 1 : .72}));
-    const t = mk('text', {y: 22, 'text-anchor': 'middle'}); t.textContent = n.title; g.appendChild(t);
-    g.onclick = () => select(n.id); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n.id) } };
+    g.appendChild(mk('circle', {class: 'dot', r: visR[i], fill: K.domains[n.dom].color, 'fill-opacity': taught[n.id] ? 1 : .72}));
+    const t = mk('text', {y: 11, 'text-anchor': 'middle'}); t.textContent = n.title; g.appendChild(t); gnTxt.push(t);
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n.id) } };
     vp.appendChild(g); return g;
   });
-  /* 9 個領域群組名膠囊標籤（置於各領域質心，不擋滑鼠點擊） */
-  const domLabLayer = mk('g', {id: 'dom-labs'}), domLabs = {};
-  vp.appendChild(domLabLayer);
+  /* 9 個領域群組名膠囊標籤（置於 svg 螢幕座標層，隨縮放固定字級 ≥12px、互不重疊且不超出畫面） */
+  const domLabLayer = mk('g', {id: 'dom-labs'}), domLabs = {}, domInfo = {};
+  svg.appendChild(domLabLayer);
   doms.forEach(d => {
     const pts = []; N.forEach((n, i) => { if (n.dom === d) pts.push(P[i]) });
     const cx = pts.length ? pts.reduce((s, p) => s + p.x, 0) / pts.length : C[d][0];
     const cy = pts.length ? pts.reduce((s, p) => s + p.y, 0) / pts.length : C[d][1];
-    const g = mk('g', {class: 'dom-lab', 'data-d': d, transform: `translate(${cx},${cy})`});
-    const label = K.domains[d].name + '（' + pts.length + '）';
-    const rect = mk('rect', {height: 30, y: -15, rx: 15, stroke: K.domains[d].color});
-    const txt = mk('text', {x: 0, y: 0}); txt.textContent = label;
+    const g = mk('g', {class: 'dom-lab', 'data-d': d});
+    const rect = mk('rect', {height: 28, y: -14, rx: 14, stroke: K.domains[d].color});
+    const txt = mk('text', {x: 0, y: 0});
     g.appendChild(rect); g.appendChild(txt); domLabLayer.appendChild(g);
-    let tw = 0; try { tw = txt.getBBox().width } catch (e) {}
-    if (!tw) tw = [...label].reduce((s, ch) => s + (ch.charCodeAt(0) > 127 ? 15 : 8.5), 0);
-    const rw = Math.ceil(tw + 26); rect.setAttribute('width', rw); rect.setAttribute('x', -rw / 2);
     domLabs[d] = g;
+    domInfo[d] = {cx, cy, count: pts.length, rect, txt, w: 120, h: 31, label: '', fs: 0};
   });
+  let lastCompact = null, domMeasured = false, domLabsHidden = false;
+  const syncDomLabSizes = svgW => {
+    const compact = svgW > 0 && svgW < 600;
+    const fs = compact ? 12.5 : 13.5, rh = compact ? 24 : 28, pad = compact ? 16 : 24;
+    let allMeasured = true;
+    doms.forEach(d => {
+      const info = domInfo[d];
+      const label = compact ? (K.domains[d].name + ' ' + info.count) : (K.domains[d].name + '（' + info.count + '）');
+      if (info.label !== label || info.fs !== fs) {
+        info.label = label; info.fs = fs;
+        info.txt.textContent = label;
+        info.txt.style.fontSize = fs + 'px';
+        info.rect.setAttribute('height', rh);
+        info.rect.setAttribute('y', -rh / 2);
+        info.rect.setAttribute('rx', rh / 2);
+      }
+      const estW = estUnits(label) * fs * 1.04;
+      let bw = 0; try { bw = info.txt.getBBox().width } catch (e) {}
+      if (bw <= 0) allMeasured = false;
+      const rw = Math.ceil(Math.max(bw, estW) + pad);
+      info.rect.setAttribute('width', rw);
+      info.rect.setAttribute('x', -rw / 2);
+      info.w = rw + 3; info.h = rh + 3;
+    });
+    lastCompact = compact;
+    domMeasured = allMeasured;
+  };
+  const layoutDomLabs = () => {
+    if (domLabsHidden) return;
+    const r = svg.getBoundingClientRect();
+    const svgW = r.width, svgH = r.height;
+    if (svgW <= 0 || svgH <= 0) return;
+    const compact = svgW < 600;
+    if (lastCompact !== compact || !domMeasured) syncDomLabSizes(svgW);
+    const items = [];
+    doms.forEach(d => {
+      if (domLabs[d].style.display === 'none') return;
+      const info = domInfo[d];
+      const ax = tx + info.cx * sc, ay = ty + info.cy * sc;
+      items.push({d, ax, ay, x: ax, y: ay, w: info.w, h: info.h});
+    });
+    if (!items.length) return;
+    const mx = 6, my = 6, gx = 8, gy = 6;
+    const zoomEl = $('#zoom');
+    let obs = null;
+    if (zoomEl && !zoomEl.hidden) {
+      const zr = zoomEl.getBoundingClientRect();
+      if (zr.width > 0 && zr.height > 0) {
+        obs = {x0: zr.left - r.left - gx, y0: zr.top - r.top - gy, x1: zr.right - r.left + gx, y1: zr.bottom - r.top + gy};
+      }
+    }
+    const clampItem = it => {
+      const minX = mx + it.w / 2, maxX = svgW - mx - it.w / 2;
+      const minY = my + it.h / 2, maxY = svgH - my - it.h / 2;
+      it.x = minX <= maxX ? Math.max(minX, Math.min(maxX, it.x)) : svgW / 2;
+      it.y = minY <= maxY ? Math.max(minY, Math.min(maxY, it.y)) : svgH / 2;
+    };
+    const pushOutOfObs = it => {
+      if (!obs) return false;
+      const hw = it.w / 2, hh = it.h / 2;
+      if (it.x + hw <= obs.x0 || it.x - hw >= obs.x1 || it.y + hh <= obs.y0 || it.y - hh >= obs.y1) return false;
+      const minX = mx + hw, maxX = svgW - mx - hw;
+      const minY = my + hh, maxY = svgH - my - hh;
+      const cands = [];
+      const lx = obs.x0 - hw; if (lx >= minX) cands.push({x: lx, y: it.y, d: Math.abs(it.x - lx)});
+      const rx = obs.x1 + hw; if (rx <= maxX) cands.push({x: rx, y: it.y, d: Math.abs(rx - it.x)});
+      const ty0 = obs.y0 - hh; if (ty0 >= minY) cands.push({x: it.x, y: ty0, d: Math.abs(it.y - ty0)});
+      const by0 = obs.y1 + hh; if (by0 <= maxY) cands.push({x: it.x, y: by0, d: Math.abs(by0 - it.y)});
+      if (cands.length) {
+        cands.sort((a, b) => a.d - b.d);
+        it.x = cands[0].x;
+        it.y = cands[0].y;
+      }
+      return true;
+    };
+    items.forEach(it => { clampItem(it); pushOutOfObs(it) });
+    for (let iter = 0; iter < 60; iter++) {
+      let any = false;
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i], b = items[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const ox = (a.w + b.w) / 2 + gx - Math.abs(dx);
+          const oy = (a.h + b.h) / 2 + gy - Math.abs(dy);
+          if (ox > 0 && oy > 0) {
+            any = true;
+            const canX = (a.w + b.w + gx + mx * 2) <= svgW;
+            if (!canX || oy <= ox || iter >= 30) {
+              const dir = dy === 0 ? ((a.ay < b.ay || (a.ay === b.ay && i < j)) ? 1 : -1) : (dy > 0 ? 1 : -1);
+              const push = oy / 2 + 0.5;
+              a.y -= dir * push; b.y += dir * push;
+            } else {
+              const dir = dx === 0 ? ((a.ax < b.ax || (a.ax === b.ax && i < j)) ? 1 : -1) : (dx > 0 ? 1 : -1);
+              const push = ox / 2 + 0.5;
+              a.x -= dir * push; b.x += dir * push;
+            }
+          }
+        }
+      }
+      if (iter < 20) {
+        items.forEach(it => { it.x += (it.ax - it.x) * 0.05; it.y += (it.ay - it.y) * 0.05 });
+      }
+      items.forEach(it => { clampItem(it); if (pushOutOfObs(it)) any = true });
+      if (!any && iter >= 20) break;
+    }
+    items.forEach(it => { domLabs[it.d].setAttribute('transform', `translate(${it.x.toFixed(1)},${it.y.toFixed(1)})`) });
+  };
   /* 平移縮放 */
-  let sc = .8, tx = 0, ty = 0;
-  const fit = () => { const r = svg.getBoundingClientRect(); tx = r.width / 2; ty = r.height / 2; sc = Math.min(r.width / 1100, r.height / 820) };
+  let sc = .8, tx = 0, ty = 0, lastTextSc = -1;
+  const updateTextTransforms = () => {
+    if (lastTextSc === sc) return;
+    lastTextSc = sc;
+    const inv = 1 / sc, invS = inv.toFixed(4);
+    for (let i = 0; i < N.length; i++) {
+      gnTxt[i].setAttribute('transform', `translate(0,${(visR[i] + 3 * inv).toFixed(2)}) scale(${invS})`);
+    }
+  };
+  const fit = () => { const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return; tx = r.width / 2; ty = r.height / 2; sc = Math.max(.2, Math.min(r.width / 1100, r.height / 820)) };
   const fitVisible = () => {
     const pts = []; N.forEach((n, i) => { if (gn[i].style.display !== 'none') pts.push(P[i]) });
-    if (!pts.length || pts.length === N.length) { fit(); apply(); return }
+    if (!pts.length || pts.length === N.length) { fit(); applyView(); return }
     const r = svg.getBoundingClientRect();
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     pts.forEach(p => { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y });
     const w = Math.max(160, x1 - x0 + 160), h = Math.max(140, y1 - y0 + 160);
     sc = Math.max(.45, Math.min(2.2, Math.min(r.width / w, r.height / h)));
     tx = r.width / 2 - (x0 + x1) / 2 * sc; ty = r.height / 2 - (y0 + y1) / 2 * sc;
-    apply();
+    applyView();
   };
-  const apply = () => {
+  const applyTransform = () => {
     vp.setAttribute('transform', `translate(${tx},${ty}) scale(${sc})`);
-    svg.classList.toggle('lod-core', sc >= 1.15 && sc < 1.7);
-    svg.classList.toggle('lod-all', sc >= 1.7);
+    if (!domLabsHidden) layoutDomLabs();
   };
   const updateLabels = () => {
-    if (sel !== null && K.byId[sel]) {
-      svg.classList.add('has-sel');
-      const n = K.byId[sel], nb = new Set([sel, ...n.pre, ...n.next, ...n.see, ...n.back]);
-      gn.forEach((g, j) => g.classList.toggle('lab', nb.has(N[j].id)));
-      return;
-    }
-    svg.classList.remove('has-sel');
+    const hasSel = sel !== null && !!K.byId[sel];
+    svg.classList.toggle('has-sel', hasSel);
     let visCount = 0;
     const visByDom = {};
-    N.forEach((n, i) => { if (gn[i].style.display !== 'none') { visCount++; visByDom[n.dom] = (visByDom[n.dom] || 0) + 1 } });
-    gn.forEach((g, i) => {
-      const vis = g.style.display !== 'none';
-      const show = vis && (visCount <= 20 || (visCount <= 40 && g.classList.contains('core')));
-      g.classList.toggle('lab', show);
-    });
-    const q = $('#q').value.trim();
-    doms.forEach(d => { domLabs[d].style.display = (!visByDom[d] || (q && visCount <= 20)) ? 'none' : '' });
+    for (let i = 0; i < N.length; i++) {
+      if (gn[i].style.display !== 'none') {
+        visCount++;
+        visByDom[N[i].dom] = (visByDom[N[i].dom] || 0) + 1;
+      }
+    }
+    let nb = null;
+    const cands = [];
+    if (hasSel) {
+      const sn = K.byId[sel];
+      nb = new Set([sel, ...sn.pre, ...sn.next, ...sn.see, ...sn.back]);
+      for (let i = 0; i < N.length; i++) {
+        if (gn[i].style.display !== 'none' && nb.has(N[i].id)) cands.push(i);
+      }
+    } else if (sc >= 1.15 || visCount <= 40) {
+      for (let i = 0; i < N.length; i++) {
+        if (gn[i].style.display !== 'none') cands.push(i);
+      }
+    }
+    const prio = i => {
+      const n = N[i];
+      return n.id === sel ? 0 : (nb && nb.has(n.id)) ? 1 : taught[n.id] ? 2 : n.lv === 1 ? 3 : 4;
+    };
+    cands.sort((a, b) => (prio(a) - prio(b)) || (N[a].id < N[b].id ? -1 : N[a].id > N[b].id ? 1 : 0));
+    const placed = [], showSet = new Set();
+    for (let k = 0; k < cands.length; k++) {
+      const i = cands[k], isSel = N[i].id === sel;
+      const fs = isSel ? 13 : 12;
+      const halfW = (labelUnits[i] * fs * (isSel ? 1.08 : 1) + (isSel ? 14 : 12)) / 2;
+      const sx = P[i].x * sc, ty0 = (P[i].y + visR[i]) * sc + 3;
+      const x0 = sx - halfW, x1 = sx + halfW;
+      const y0 = ty0 - (isSel ? 5 : 4), y1 = ty0 + (isSel ? 21 : 20);
+      let hit = false;
+      for (let p = 0; p < placed.length; p++) {
+        const b = placed[p];
+        if (x0 < b[1] && x1 > b[0] && y0 < b[3] && y1 > b[2]) { hit = true; break }
+      }
+      if (!hit) { placed.push([x0, x1, y0, y1]); showSet.add(i) }
+    }
+    for (let i = 0; i < N.length; i++) gn[i].classList.toggle('lab', showSet.has(i));
+    domLabsHidden = hasSel || sc >= 1.15 || showSet.size > 0;
+    domLabLayer.style.display = domLabsHidden ? 'none' : '';
+    doms.forEach(d => { domLabs[d].style.display = (domLabsHidden || !visByDom[d]) ? 'none' : '' });
+    if (!domLabsHidden) layoutDomLabs();
   };
-  fit(); apply(); addEventListener('resize', () => { fit(); apply() });
+  const applyView = () => {
+    vp.setAttribute('transform', `translate(${tx},${ty}) scale(${sc})`);
+    updateTextTransforms();
+    updateLabels();
+  };
+  fit(); applyView(); addEventListener('resize', () => { fit(); applyView() });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { domMeasured = false; if (!domLabsHidden) layoutDomLabs() });
+  /* 畫布單擊（位移 < 6px）以畫面距離找最近可見節點（≤ 22px 選取，否則點空白取消） */
+  const pickNode = (clientX, clientY) => {
+    const r = svg.getBoundingClientRect();
+    const px = clientX - r.left, py = clientY - r.top;
+    let best = -1, bestD = Infinity;
+    for (let i = 0; i < N.length; i++) {
+      if (gn[i].style.display === 'none') continue;
+      const d = Math.hypot(tx + P[i].x * sc - px, ty + P[i].y * sc - py);
+      if (d <= 22 && d < bestD) { bestD = d; best = i }
+    }
+    return best >= 0 ? N[best].id : null;
+  };
   let drag = null;
-  svg.addEventListener('pointerdown', e => { if (e.target.closest('.nd')) return; drag = {x: e.clientX, y: e.clientY, tx, ty, moved: false}; svg.classList.add('drag'); svg.setPointerCapture(e.pointerId) });
-  svg.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) >= 6) drag.moved = true; tx = drag.tx + dx; ty = drag.ty + dy; apply() });
-  svg.addEventListener('pointerup', () => { if (drag && !drag.moved && sel !== null) deselect(); drag = null; svg.classList.remove('drag') });
-  svg.addEventListener('pointercancel', () => { drag = null; svg.classList.remove('drag') });
-  const zoom = (f, cx, cy) => { const r = svg.getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx - r.left; cy = cy == null ? r.height / 2 : cy - r.top; const ns = Math.max(.3, Math.min(5, sc * f)); tx = cx - (cx - tx) * ns / sc; ty = cy - (cy - ty) * ns / sc; sc = ns; apply() };
+  svg.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (drag && e.isPrimary === false) return;
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, tx, ty, moved: false};
+    try { svg.setPointerCapture(e.pointerId) } catch (err) {}
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) >= 6) {
+      drag.moved = true;
+      svg.classList.add('drag');
+    }
+    if (drag.moved) {
+      tx = drag.tx + dx;
+      ty = drag.ty + dy;
+      applyTransform();
+    }
+  });
+  svg.addEventListener('pointerup', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const moved = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= 6;
+    drag = null;
+    svg.classList.remove('drag');
+    try { if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId) } catch (err) {}
+    if (!moved) {
+      const hit = pickNode(e.clientX, e.clientY);
+      if (hit !== null) select(hit);
+      else if (sel !== null) deselect();
+    }
+  });
+  svg.addEventListener('pointercancel', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    svg.classList.remove('drag');
+  });
+  const zoom = (f, cx, cy) => { const r = svg.getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx - r.left; cy = cy == null ? r.height / 2 : cy - r.top; const ns = Math.max(.3, Math.min(5, sc * f)); tx = cx - (cx - tx) * ns / sc; ty = cy - (cy - ty) * ns / sc; sc = ns; applyView() };
   svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY) }, {passive: false});
-  $('#zi').onclick = () => zoom(1.3); $('#zo').onclick = () => zoom(1 / 1.3); $('#zr').onclick = () => { fit(); apply() };
+  $('#zi').onclick = () => zoom(1.3); $('#zo').onclick = () => zoom(1 / 1.3); $('#zr').onclick = () => { fit(); applyView() };
   /* 選取與資訊 */
   function deselect() {
     sel = null;
@@ -244,7 +446,7 @@ function start() {
     $('#info').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => select(b.dataset.id));
     const r = svg.getBoundingClientRect();
     const cyOff = matchMedia('(max-width:700px)').matches ? r.height * .32 : r.height / 2 - 40;
-    tx = r.width / 2 - P[i].x * sc; ty = cyOff - P[i].y * sc; apply();
+    tx = r.width / 2 - P[i].x * sc; ty = cyOff - P[i].y * sc; applyTransform();
   }
   /* 領域篩選與搜尋 */
   $('#filters').innerHTML = '<button class="chipf chip-t" type="button" aria-pressed="false" id="ft">只看遊戲用到</button>'
@@ -275,8 +477,8 @@ function start() {
     $('#list').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => { select(b.dataset.id) });
   }
   let listMode = false;
-  const setModeBtn = () => { const b = $('#mode'); b.innerHTML = (listMode ? '圖譜' : '清單') + '<span class="m-long">模式</span>'; b.setAttribute('aria-label', listMode ? '切換圖譜模式' : '切換清單模式') };
-  $('#mode').onclick = () => { listMode = !listMode; $('#list').hidden = !listMode; svg.style.visibility = listMode ? 'hidden' : ''; $('#zoom').hidden = listMode; setModeBtn(); drawList() };
+  const setModeBtn = () => { const b = $('#mode'); b.textContent = listMode ? '看圖' : '看清單'; b.setAttribute('aria-label', listMode ? '看圖，切換為圖譜檢視' : '看清單，切換為清單檢視') };
+  $('#mode').onclick = () => { listMode = !listMode; $('#list').hidden = !listMode; svg.style.visibility = listMode ? 'hidden' : ''; $('#zoom').hidden = listMode; setModeBtn(); drawList(); if (!listMode && !domLabsHidden) layoutDomLabs() };
   addEventListener('keydown', e => { if (e.key === 'Escape' && sel !== null) deselect() });
   const h = decodeURIComponent(location.hash.slice(1)); if (h && K.byId[h]) select(h); else { updateLabels(); drawList() }
   window.KGVIEW = {select, deselect, nodes: N.length, edges: E.length, isList: () => listMode};
