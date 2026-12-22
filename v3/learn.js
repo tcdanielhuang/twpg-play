@@ -34,7 +34,7 @@
       "Sprint Planning": {"concept":"sprint-planning","short":"Sprint 開始前，決定這一輪做哪些、不做哪些。","also":["Planning"]},
       "Daily": {"concept":"agile","short":"每天短短的站會，同步進度、講卡在哪。"},
       "Sprint Review": {"concept":"agile","short":"Sprint 結束時，拿做出來的東西給大家看、收意見。","also":["Review"]},
-      "Refinement": {"concept":"backlog","short":"開工前把需求講清楚、拆小，風險先攤開。","note":"台灣團隊多直接講英文，也有人叫 Grooming"},
+      "Refinement": {"concept":"story-slicing","short":"開工前把需求講清楚、拆小，風險先攤開。","note":"台灣團隊多直接講英文，也有人叫 Grooming"},
       "Backlog": {"concept":"backlog","short":"還沒做的需求排成一份清單，順序會一直調。","also":["待辦清單"]},
       "驗收條件": {"concept":"acceptance-criteria","short":"做到什麼程度才算完成，開工前先寫好。"},
       "停損": {"concept":"experiment-design","short":"事前講好看到什麼訊號就喊停。","also":["停損條件","停損點"],"note":"不要改成 kill criteria"},
@@ -43,17 +43,17 @@
       "Stakeholder": {"concept":"stakeholder","short":"會被這件事影響、或能擋下這件事的人。","also":["利害關係人"]},
       "發布檢查": {"concept":"launch-plan","short":"上線前對一次：該做的做了沒、出事退不退得回去。","note":"有些公司叫 Go/No-Go"},
       "分批上線": {"concept":"beta-rollout","short":"新版先開給少數人，沒事再放大。","note":"不要用「灰度」"},
-      "Rollback": {"concept":"feature-flag","short":"新版出事時，退回上一版。","also":["退版","退回上一版","rollback"]},
+      "Rollback": {"concept":"beta-rollout","short":"新版出事時，退回上一版。","also":["退版","退回上一版","退回舊版","rollback"]},
       "Demo": {"concept":null,"short":"把做出來的東西實際操作給人看。","also":["demo"]},
       "PM": {"concept":null,"short":"決定做什麼、不做什麼，並讓大家往同一邊走的人。"},
       "ERP": {"concept":null,"short":"公司管帳、訂單、庫存的系統；讓 AI 動它常常就是動到錢。"},
       "串接": {"concept":"api","short":"讓兩套系統自動互傳資料、互相叫用。"},
       "Webhook": {"concept":"api","short":"有事發生時，系統主動通知另一套系統的方式。"},
       "Prompt": {"concept":"prompt","short":"給 AI 的指示，寫法不同，答出來就不同。","note":"保留英文"},
-      "Eval": {"concept":"eval","short":"固定一批案例拿來考 AI，改版前後比分數。","also":["AI 考卷","考卷"]},
+      "Eval": {"concept":"eval","short":"固定一批案例拿來考 AI，改版前後比分數。","also":["AI 考卷","考卷","驗答案"]},
       "模型路由": {"concept":"model-selection","short":"簡單問題給便宜模型，難的給貴模型。","also":["分流"]},
       "Guardrail": {"concept":"guardrails","short":"不管 AI 想怎麼答，都不能越過的限制。","also":["防護規則","防護規則引擎"]},
-      "SLA": {"concept":"reliability-sla","short":"跟客戶白紙黑字保證的服務水準，沒做到要負責。"},
+      "SLA": {"concept":"reliability-sla","short":"跟客戶白紙黑字保證的服務水準，沒做到要負責。","also":["服務保證","服務水準"]},
       "法遵": {"concept":"privacy-compliance","short":"確認做法符合法律和主管機關規定的部門或工作。"},
       "稽核": {"concept":"privacy-compliance","short":"有人回頭查：誰在什麼時候做了什麼、誰核准的。","also":["稽核紀錄"]},
       "客製": {"concept":"tech-debt","short":"只為某家客戶改的版本，每多一份就多一份要顧。","also":["舊客製"]},
@@ -72,7 +72,9 @@
       "hotfix": {"concept":"incident-mgmt","short":"出事時先緊急修補上線止血，通常會留下技術債之後要整理。","also":["Hotfix"]},
       "Huddle": {"concept":null,"short":"臨時拉相關人開的短會，用來快速對齊或當場決定怎麼處理。","also":["huddle"]},
       "Retro": {"concept":"agile","short":"一輪或一季結束後的回顧會，檢討哪裡做得好、下次怎麼改。","also":["回顧","Retrospective"]},
-      "緩衝": {"concept":"sprint-planning","short":"排程刻意空下來的點數，用來接臨時插單或突發狀況多花的工。","also":["Buffer"]}
+      "緩衝": {"concept":"sprint-planning","short":"排程刻意空下來的點數，用來接臨時插單或突發狀況多花的工。","also":["Buffer"]},
+      "資料落地": {"concept":"privacy-compliance","short":"規定客戶資料必須存在指定國家或境內伺服器，不能送到海外。","also":["資料出境","資料不能出境","資料能不能出境"]},
+      "資料標註": {"concept":null,"short":"請人把資料加上正確答案或分類標籤，用來訓練或驗證 AI。","also":["標註"]}
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V3L; else root.V3L = V3L;

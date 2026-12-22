@@ -28,6 +28,8 @@ input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:
 .filters{flex:none;display:flex;gap:6px;flex-wrap:wrap;padding:8px max(3vw,12px) 0;max-width:100%}
 .chipf{font:inherit;font-size:13px;font-weight:700;border-radius:22px;padding:6px 12px;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer;min-height:44px;white-space:nowrap;flex:none}
 .chipf[aria-pressed=true]{background:var(--c);color:#14243A}
+.chipf.chip-t{--c:var(--gold)}
+.chipf.chip-t[aria-pressed=true]{background:var(--gold);color:#fff}
 main{flex:1;position:relative;min-height:0;overflow:hidden}
 #svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #svg.drag{cursor:grabbing}
@@ -39,22 +41,35 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
 .nd.read circle{stroke:var(--gold);stroke-width:3}
 .nd.sel circle{stroke:var(--ink);stroke-width:3}
 .nd text{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none;display:none}
-.zoomed .nd text,.nd.lab text{display:block}
+.nd:hover text,.nd:focus text,.nd.lab text{display:block}
+.nd.sel text{font-weight:900;font-size:12px}
+#svg.lod-core:not(.has-sel) .nd.core text{display:block}
+#svg.lod-all:not(.has-sel) .nd text{display:block}
+.dom-lab{pointer-events:none;transition:opacity .18s ease}
+.dom-lab rect{fill:rgba(255,255,255,.92);stroke-width:2.5}
+.dom-lab text{font-size:15px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#svg.has-sel .dom-lab{opacity:.14}
+#svg.lod-all .dom-lab{opacity:.25}
 .nd{cursor:pointer}
-#zoom{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
-#zoom button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
-#info{position:absolute;right:10px;bottom:10px;width:min(360px,calc(100% - 20px));max-height:48%;overflow:auto;background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:12px 14px}
-#info h2{margin:0 0 2px;font-size:20px}
+#zoom{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+#zoom button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel2);color:var(--ink);font-size:20px;cursor:pointer}
+#info{position:absolute;right:12px;bottom:12px;width:min(360px,calc(100% - 24px));max-height:62%;overflow:auto;background:rgba(255,255,255,.96);border:2px solid var(--gold);border-radius:16px;padding:12px 14px;z-index:5;box-shadow:0 6px 24px rgba(23,38,58,.14)}
+#info .info-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;position:sticky;top:-12px;background:rgba(255,255,255,.98);z-index:2;margin:-12px -14px 8px;padding:10px 10px 8px 14px;border-bottom:1px solid var(--rule)}
+#info h2{margin:6px 0 0;font-size:19px;line-height:1.25}
+#info .info-x{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--rule);background:var(--panel2);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;padding:0}
+#info .info-x:hover{border-color:var(--gold);color:var(--gold)}
+#info .info-x:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
 #info .meta{font-size:12px;color:var(--mute);margin-bottom:6px}
 #info p{margin:0 0 8px}
 #info h3{font-size:13px;color:var(--gold);margin:8px 0 4px}
 .links{display:flex;flex-wrap:wrap;gap:6px}
 .links button{font:inherit;font-size:13px;border-radius:22px;border:1px solid var(--rule);background:var(--panel2);color:var(--ink);padding:6px 12px;min-height:44px;max-width:100%;cursor:pointer}
-#list{position:absolute;inset:0;overflow:auto;padding:12px max(3vw,12px) 80px;background:rgba(255,255,255,.7);overflow-wrap:break-word}
-#list details{margin:6px 0;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:6px 12px}
+#list{position:absolute;inset:0;overflow:auto;padding:12px max(3vw,12px) 80px;background:rgba(255,255,255,.78);overflow-wrap:break-word;z-index:2}
+#list details{margin:6px 0;background:var(--panel2);border:1px solid var(--rule);border-radius:12px;padding:6px 12px}
 #list summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:center}
 #list ul{list-style:none;margin:6px 0;padding:0}
-#list li button{font:inherit;text-align:left;width:100%;min-height:44px;background:none;border:0;color:var(--ink);padding:8px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
+#list li button{font:inherit;text-align:left;width:100%;min-height:44px;background:none;border:0;color:var(--ink);padding:8px 0;cursor:pointer;border-bottom:1px solid var(--rule)}
+#list li:last-child button{border-bottom:0}
 #list li small{color:var(--mute);display:block;font-size:13px}
 /* UI（KB-UI-NOTES 1–8）：背景畫在 html，長頁不斷層；返回鈕只放圖示；等級點 */
 html{background:linear-gradient(180deg,#F6F9FD 0,#EAF1F8 100%);min-height:100%}
@@ -71,19 +86,21 @@ input[type=search]{min-height:44px}
 #mode{flex:none;white-space:nowrap}
 @media (max-width:700px){
   header{padding:5px 10px}
-  .em{display:none}
+  .em,.m-long{display:none}
   .bar{gap:6px}
   .bar h1{font-size:15px;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:0}
   #q{order:9;flex:1 1 100%;width:100%}
   .tabs .btn,#mode{padding:0 10px;font-size:13px}
   .filters{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}
   .filters .note{white-space:nowrap;flex:none}
+  #zoom{left:auto;bottom:auto;top:10px;right:10px}
+  #info{left:0;right:0;bottom:0;width:100%;max-height:46vh;border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -4px 20px rgba(23,38,58,.16)}
 }
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="btn ghost back" href="index.html" aria-label="回到模擬器" title="回到模擬器"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button">清單模式</button></div></header>
+<header><div class="bar"><a class="btn ghost back" href="v3.html" aria-label="回到遊戲" title="回到遊戲"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button" aria-label="切換清單模式">清單<span class="m-long">模式</span></button></div></header>
 <div class="filters" id="filters" role="group" aria-label="領域篩選"></div>
 <main>
   <svg id="svg" role="img" aria-label="知識圖譜，另有清單模式可用鍵盤瀏覽"><g id="vp"></g></svg>
@@ -105,10 +122,15 @@ const lvTag = l => '<span class="lv"><i aria-hidden="true">' + '●'.repeat(l) +
 function start() {
   const K = window.KG, N = K.nodes, idx = {}; N.forEach((n, i) => idx[n.id] = i);
   const deep = new Set((window.CONCEPT_DATA || []).map(c => c.id)), taught = {};
-  const L = window.V3L; [L.cards, L.events, L.general].forEach(s => Object.values(s).forEach(a => a.forEach(id => taught[id] = true)));
-  { let home = 'index.html'; try { if (sessionStorage.getItem('twpg-game') === 'v3.html') home = 'v3.html' } catch (e) {} const bk = document.querySelector('header .back'); bk.href = home; bk.title = '回到遊戲'; bk.setAttribute('aria-label', '回到遊戲') }
+  const L = window.V3L || {};
+  [L.cards, L.events, L.general].forEach(s => s && Object.values(s).forEach(a => a.forEach(id => taught[id] = true)));
+  Object.values(L.terms || {}).forEach(t => { if (t && t.concept) taught[t.concept] = true });
+  { let home = 'v3.html'; try { if (sessionStorage.getItem('twpg-game') === 'index.html') home = 'index.html' } catch (e) {} const bk = document.querySelector('header .back'); bk.href = home; bk.title = '回到遊戲'; bk.setAttribute('aria-label', '回到遊戲') }
   const read = new Set(meta().read);
-  const E = []; N.forEach(n => { n.pre.forEach(p => E.push([idx[p], idx[n.id], 'pre'])); n.see.forEach(s => E.push([idx[n.id], idx[s], 'see'])) });
+  /* 邊去重：同對節點先收 pre（先備實線），已存在就不疊畫 see（相關虛線）或雙向重複邊 */
+  const E = [], seenEdge = new Set(), eKey = (a, b) => a < b ? a + ':' + b : b + ':' + a;
+  N.forEach(n => { const b = idx[n.id]; n.pre.forEach(p => { const a = idx[p]; if (a == null || a === b) return; const k = eKey(a, b); if (!seenEdge.has(k)) { seenEdge.add(k); E.push([a, b, 'pre']) } }) });
+  N.forEach(n => { const a = idx[n.id]; n.see.forEach(s => { const b = idx[s]; if (b == null || a === b) return; const k = eKey(a, b); if (!seenEdge.has(k)) { seenEdge.add(k); E.push([a, b, 'see']) } }) });
   /* 力導向：領域各自一個吸引中心，邊像彈簧，節點彼此排斥 */
   const doms = Object.keys(K.domains), C = {}; doms.forEach((d, i) => { const a = i / doms.length * Math.PI * 2 - Math.PI / 2; C[d] = [Math.cos(a) * 430, Math.sin(a) * 330] });
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -119,61 +141,145 @@ function start() {
     E.forEach(([a, b, t]) => { const dx = P[b].x - P[a].x, dy = P[b].y - P[a].y, d = Math.sqrt(dx * dx + dy * dy) + .01, L = t === 'pre' ? 60 : 95, f = (d - L) * .02 * al; P[a].vx += dx / d * f; P[a].vy += dy / d * f; P[b].vx -= dx / d * f; P[b].vy -= dy / d * f });
     N.forEach((n, i) => { const c = C[n.dom]; P[i].vx += (c[0] - P[i].x) * .012; P[i].vy += (c[1] - P[i].y) * .012; P[i].x += P[i].vx * .6; P[i].y += P[i].vy * .6; P[i].vx *= .6; P[i].vy *= .6 });
   }
-  const svg = $('#svg'), vp = $('#vp'); let sel = null, hide = new Set();
+  const svg = $('#svg'), vp = $('#vp'); let sel = null, hide = new Set(), taughtOnly = false;
   const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e };
   const ge = E.map(([a, b, t]) => { const l = mk('line', {class: 'e ' + t, x1: P[a].x, y1: P[a].y, x2: P[b].x, y2: P[b].y}); vp.appendChild(l); return l });
-  const gn = N.map((n, i) => { const g = mk('g', {class: 'nd' + (read.has(n.id) ? ' read' : '') + (deep.has(n.id) || taught[n.id] ? ' lab' : ''), transform: `translate(${P[i].x},${P[i].y})`, tabindex: 0, role: 'button', 'aria-label': n.title});
-    g.appendChild(mk('circle', {r: 6 + n.lv * 2 + (deep.has(n.id) ? 3 : 0), fill: K.domains[n.dom].color, 'fill-opacity': taught[n.id] ? 1 : .72}));
+  const gn = N.map((n, i) => {
+    const isCore = n.lv === 1 || !!taught[n.id];
+    const g = mk('g', {class: 'nd' + (read.has(n.id) ? ' read' : '') + (isCore ? ' core' : ''), transform: `translate(${P[i].x},${P[i].y})`, tabindex: 0, role: 'button', 'aria-label': n.title});
+    g.appendChild(mk('circle', {r: 6 + n.lv * 2 + (taught[n.id] ? 2 : 0), fill: K.domains[n.dom].color, 'fill-opacity': taught[n.id] ? 1 : .72}));
     const t = mk('text', {y: 22, 'text-anchor': 'middle'}); t.textContent = n.title; g.appendChild(t);
     g.onclick = () => select(n.id); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n.id) } };
-    vp.appendChild(g); return g });
+    vp.appendChild(g); return g;
+  });
+  /* 9 個領域群組名膠囊標籤（置於各領域質心，不擋滑鼠點擊） */
+  const domLabLayer = mk('g', {id: 'dom-labs'}), domLabs = {};
+  vp.appendChild(domLabLayer);
+  doms.forEach(d => {
+    const pts = []; N.forEach((n, i) => { if (n.dom === d) pts.push(P[i]) });
+    const cx = pts.length ? pts.reduce((s, p) => s + p.x, 0) / pts.length : C[d][0];
+    const cy = pts.length ? pts.reduce((s, p) => s + p.y, 0) / pts.length : C[d][1];
+    const g = mk('g', {class: 'dom-lab', 'data-d': d, transform: `translate(${cx},${cy})`});
+    const label = K.domains[d].name + '（' + pts.length + '）';
+    const rect = mk('rect', {height: 30, y: -15, rx: 15, stroke: K.domains[d].color});
+    const txt = mk('text', {x: 0, y: 0}); txt.textContent = label;
+    g.appendChild(rect); g.appendChild(txt); domLabLayer.appendChild(g);
+    let tw = 0; try { tw = txt.getBBox().width } catch (e) {}
+    if (!tw) tw = [...label].reduce((s, ch) => s + (ch.charCodeAt(0) > 127 ? 15 : 8.5), 0);
+    const rw = Math.ceil(tw + 26); rect.setAttribute('width', rw); rect.setAttribute('x', -rw / 2);
+    domLabs[d] = g;
+  });
   /* 平移縮放 */
   let sc = .8, tx = 0, ty = 0;
   const fit = () => { const r = svg.getBoundingClientRect(); tx = r.width / 2; ty = r.height / 2; sc = Math.min(r.width / 1100, r.height / 820) };
-  const apply = () => { vp.setAttribute('transform', `translate(${tx},${ty}) scale(${sc})`); svg.classList.toggle('zoomed', sc > 1.5) };
+  const fitVisible = () => {
+    const pts = []; N.forEach((n, i) => { if (gn[i].style.display !== 'none') pts.push(P[i]) });
+    if (!pts.length || pts.length === N.length) { fit(); apply(); return }
+    const r = svg.getBoundingClientRect();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    pts.forEach(p => { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y });
+    const w = Math.max(160, x1 - x0 + 160), h = Math.max(140, y1 - y0 + 160);
+    sc = Math.max(.45, Math.min(2.2, Math.min(r.width / w, r.height / h)));
+    tx = r.width / 2 - (x0 + x1) / 2 * sc; ty = r.height / 2 - (y0 + y1) / 2 * sc;
+    apply();
+  };
+  const apply = () => {
+    vp.setAttribute('transform', `translate(${tx},${ty}) scale(${sc})`);
+    svg.classList.toggle('lod-core', sc >= 1.15 && sc < 1.7);
+    svg.classList.toggle('lod-all', sc >= 1.7);
+  };
+  const updateLabels = () => {
+    if (sel !== null && K.byId[sel]) {
+      svg.classList.add('has-sel');
+      const n = K.byId[sel], nb = new Set([sel, ...n.pre, ...n.next, ...n.see, ...n.back]);
+      gn.forEach((g, j) => g.classList.toggle('lab', nb.has(N[j].id)));
+      return;
+    }
+    svg.classList.remove('has-sel');
+    let visCount = 0;
+    const visByDom = {};
+    N.forEach((n, i) => { if (gn[i].style.display !== 'none') { visCount++; visByDom[n.dom] = (visByDom[n.dom] || 0) + 1 } });
+    gn.forEach((g, i) => {
+      const vis = g.style.display !== 'none';
+      const show = vis && (visCount <= 20 || (visCount <= 40 && g.classList.contains('core')));
+      g.classList.toggle('lab', show);
+    });
+    const q = $('#q').value.trim();
+    doms.forEach(d => { domLabs[d].style.display = (!visByDom[d] || (q && visCount <= 20)) ? 'none' : '' });
+  };
   fit(); apply(); addEventListener('resize', () => { fit(); apply() });
   let drag = null;
-  svg.addEventListener('pointerdown', e => { if (e.target.closest('.nd')) return; drag = {x: e.clientX, y: e.clientY, tx, ty}; svg.classList.add('drag'); svg.setPointerCapture(e.pointerId) });
-  svg.addEventListener('pointermove', e => { if (!drag) return; tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; apply() });
-  const up = () => { drag = null; svg.classList.remove('drag') }; svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.addEventListener('pointerdown', e => { if (e.target.closest('.nd')) return; drag = {x: e.clientX, y: e.clientY, tx, ty, moved: false}; svg.classList.add('drag'); svg.setPointerCapture(e.pointerId) });
+  svg.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) >= 6) drag.moved = true; tx = drag.tx + dx; ty = drag.ty + dy; apply() });
+  svg.addEventListener('pointerup', () => { if (drag && !drag.moved && sel !== null) deselect(); drag = null; svg.classList.remove('drag') });
+  svg.addEventListener('pointercancel', () => { drag = null; svg.classList.remove('drag') });
   const zoom = (f, cx, cy) => { const r = svg.getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx - r.left; cy = cy == null ? r.height / 2 : cy - r.top; const ns = Math.max(.3, Math.min(5, sc * f)); tx = cx - (cx - tx) * ns / sc; ty = cy - (cy - ty) * ns / sc; sc = ns; apply() };
   svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY) }, {passive: false});
   $('#zi').onclick = () => zoom(1.3); $('#zo').onclick = () => zoom(1 / 1.3); $('#zr').onclick = () => { fit(); apply() };
   /* 選取與資訊 */
+  function deselect() {
+    sel = null;
+    $('#info').hidden = true;
+    gn.forEach(g => g.classList.remove('sel', 'dim'));
+    ge.forEach(l => l.classList.remove('on', 'dim'));
+    updateLabels();
+  }
   function link(id) { const n = K.byId[id]; return '<button type="button" data-id="' + id + '" style="border-color:' + K.domains[n.dom].color + '">' + esc(n.title) + '</button>' }
   function select(id) {
     sel = id; mark(id); const n = K.byId[id], i = idx[id];
     const nb = new Set([id, ...n.pre, ...n.next, ...n.see, ...n.back]);
-    gn.forEach((g, j) => { g.classList.toggle('sel', j === i); g.classList.toggle('dim', !nb.has(N[j].id)); g.classList.toggle('lab', nb.has(N[j].id) || deep.has(N[j].id) || !!taught[N[j].id]) });
+    gn.forEach((g, j) => { g.classList.toggle('sel', j === i); g.classList.toggle('dim', !nb.has(N[j].id)) });
     ge.forEach((l, k) => { const [a, b] = E[k], on = a === i || b === i; l.classList.toggle('on', on); l.classList.toggle('dim', !on) });
+    updateLabels();
     const rel = [...new Set([...n.see, ...n.back])].filter(x => !n.pre.includes(x) && !n.next.includes(x));
-    
-    $('#info').innerHTML = '<h2>' + esc(n.title) + '</h2><div class="meta">' + esc(K.domains[n.dom].name) + '・' + lvTag(n.lv) + (read.has(id) ? '・已讀' : '') + '</div><p>' + esc(n.one) + '</p>'
+    $('#info').innerHTML = '<div class="info-hd"><h2>' + esc(n.title) + '</h2><button type="button" class="info-x" id="info-close" aria-label="關閉詳情" title="關閉詳情">✕</button></div>'
+      + '<div class="meta">' + esc(K.domains[n.dom].name) + '・' + lvTag(n.lv) + (read.has(id) ? '・已讀' : '') + '</div><p>' + esc(n.one) + '</p>'
       + '<p><a class="btn" href="learn.html#' + id + '">' + (deep.has(id) ? '讀完整教材' : '開啟頁面（架構中）') + '</a></p>'
       + (taught[id] ? '<p class="note">遊戲裡會用到這個概念。</p>' : '')
       + (n.pre.length ? '<h3>先備概念</h3><div class="links">' + n.pre.map(link).join('') + '</div>' : '')
       + (n.next.length ? '<h3>學完可以接</h3><div class="links">' + n.next.map(link).join('') + '</div>' : '')
       + (rel.length ? '<h3>相關</h3><div class="links">' + rel.map(link).join('') + '</div>' : '');
-    $('#info').hidden = false; $('#info').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => select(b.dataset.id));
-    const r = svg.getBoundingClientRect(); tx = r.width / 2 - P[i].x * sc; ty = r.height / 2 - P[i].y * sc - 40; apply();
+    $('#info').hidden = false;
+    $('#info-close').onclick = deselect;
+    $('#info').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => select(b.dataset.id));
+    const r = svg.getBoundingClientRect();
+    const cyOff = matchMedia('(max-width:700px)').matches ? r.height * .32 : r.height / 2 - 40;
+    tx = r.width / 2 - P[i].x * sc; ty = cyOff - P[i].y * sc; apply();
   }
   /* 領域篩選與搜尋 */
-  $('#filters').innerHTML = doms.map(d => '<button class="chipf" type="button" aria-pressed="true" data-d="' + d + '" style="--c:' + K.domains[d].color + '">' + K.domains[d].name + '</button>').join('');
-  const refresh = () => { const q = $('#q').value.trim().toLowerCase(); N.forEach((n, i) => { const off = hide.has(n.dom) || (q && !(n.title + n.one + n.id).toLowerCase().includes(q)); gn[i].style.display = off ? 'none' : ''; }); E.forEach(([a, b], k) => { ge[k].style.display = (gn[a].style.display === 'none' || gn[b].style.display === 'none') ? 'none' : '' }); drawList() };
-  $('#filters').insertAdjacentHTML('beforeend', '<span class="note" style="align-self:center;font-size:13px;color:var(--mute)">完整頁 ' + deep.size + ' / ' + N.length + '（大圓＝有完整頁）</span>');
-  $('#filters').onclick = e => { const b = e.target.closest('.chipf'); if (!b) return; const d = b.dataset.d; hide.has(d) ? hide.delete(d) : hide.add(d); b.setAttribute('aria-pressed', !hide.has(d)); refresh() };
-  $('#q').oninput = refresh;
+  $('#filters').innerHTML = '<button class="chipf chip-t" type="button" aria-pressed="false" id="ft">只看遊戲用到</button>'
+    + doms.map(d => '<button class="chipf" type="button" aria-pressed="true" data-d="' + d + '" style="--c:' + K.domains[d].color + '">' + esc(K.domains[d].name) + '</button>').join('');
+  const matchNode = (n, q) => (!q || (n.title + ' ' + n.one + ' ' + n.id).toLowerCase().includes(q)) && (!taughtOnly || !!taught[n.id]);
+  const refresh = (autoFit) => {
+    const q = $('#q').value.trim().toLowerCase();
+    N.forEach((n, i) => { const off = hide.has(n.dom) || !matchNode(n, q); gn[i].style.display = off ? 'none' : '' });
+    E.forEach(([a, b], k) => { ge[k].style.display = (gn[a].style.display === 'none' || gn[b].style.display === 'none') ? 'none' : '' });
+    if (sel !== null && gn[idx[sel]] && gn[idx[sel]].style.display === 'none') deselect();
+    else updateLabels();
+    if (autoFit && sel === null) fitVisible();
+    drawList();
+  };
+  $('#filters').onclick = e => {
+    const b = e.target.closest('.chipf'); if (!b) return;
+    if (b.id === 'ft') { taughtOnly = !taughtOnly; b.setAttribute('aria-pressed', String(taughtOnly)); refresh(true); return }
+    const d = b.dataset.d; hide.has(d) ? hide.delete(d) : hide.add(d); b.setAttribute('aria-pressed', String(!hide.has(d))); refresh(true);
+  };
+  $('#q').oninput = () => refresh(true);
   /* 清單模式 */
   function drawList() {
     const q = $('#q').value.trim().toLowerCase();
-    $('#list').innerHTML = doms.filter(d => !hide.has(d)).map(d => { const ns = N.filter(n => n.dom === d && (!q || (n.title + n.one).toLowerCase().includes(q))).sort((a, b) => a.lv - b.lv); return ns.length ? '<details open><summary style="color:' + K.domains[d].color + '">' + K.domains[d].name + '（' + ns.length + '）</summary><ul>' + ns.map(n => '<li><button type="button" data-id="' + n.id + '">' + esc(n.title) + lvTag(n.lv) + (read.has(n.id) ? '<span class="lv">已讀</span>' : '') + '<small>' + esc(n.one) + '</small></button></li>').join('') + '</ul></details>' : '' }).join('') || '<p>找不到，換個關鍵字試試。</p>';
+    $('#list').innerHTML = doms.filter(d => !hide.has(d)).map(d => {
+      const ns = N.filter(n => n.dom === d && matchNode(n, q)).sort((a, b) => a.lv - b.lv);
+      return ns.length ? '<details open style="border-left:4px solid ' + K.domains[d].color + '"><summary style="color:color-mix(in srgb,' + K.domains[d].color + ' 35%,#17263A)">' + esc(K.domains[d].name) + '（' + ns.length + '）</summary><ul>' + ns.map(n => '<li><button type="button" data-id="' + n.id + '">' + esc(n.title) + lvTag(n.lv) + (read.has(n.id) ? '<span class="lv">已讀</span>' : '') + '<small>' + esc(n.one) + '</small></button></li>').join('') + '</ul></details>' : '';
+    }).join('') || '<p>找不到，換個關鍵字試試。</p>';
     $('#list').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => { select(b.dataset.id) });
   }
   let listMode = false;
-  $('#mode').onclick = () => { listMode = !listMode; $('#list').hidden = !listMode; svg.style.visibility = listMode ? 'hidden' : ''; $('#zoom').hidden = listMode; $('#mode').textContent = listMode ? '圖譜模式' : '清單模式'; drawList() };
-  addEventListener('keydown', e => { if (e.key === 'Escape') { $('#info').hidden = true; sel = null; gn.forEach(g => g.classList.remove('sel', 'dim')); ge.forEach(l => l.classList.remove('on', 'dim')) } });
-  const h = decodeURIComponent(location.hash.slice(1)); if (h && K.byId[h]) select(h); else drawList();
-  window.KGVIEW = {select, nodes: N.length, edges: E.length, isList: () => listMode};
+  const setModeBtn = () => { const b = $('#mode'); b.innerHTML = (listMode ? '圖譜' : '清單') + '<span class="m-long">模式</span>'; b.setAttribute('aria-label', listMode ? '切換圖譜模式' : '切換清單模式') };
+  $('#mode').onclick = () => { listMode = !listMode; $('#list').hidden = !listMode; svg.style.visibility = listMode ? 'hidden' : ''; $('#zoom').hidden = listMode; setModeBtn(); drawList() };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && sel !== null) deselect() });
+  const h = decodeURIComponent(location.hash.slice(1)); if (h && K.byId[h]) select(h); else { updateLabels(); drawList() }
+  window.KGVIEW = {select, deselect, nodes: N.length, edges: E.length, isList: () => listMode};
   if (matchMedia('(max-width:700px)').matches) $('#mode').onclick();
 }
 start();

@@ -434,7 +434,7 @@
     rel(S, o.rel); if (o.free) keep(S, e.key, o.free); if (o.stuck) S.stuck = Math.min(S.custom, S.stuck + o.stuck); if (o.vol) S.vol += o.vol; if (o.flag) S.flags[o.flag] = S.sprint; if (e.key === 'flood') S.vol = Math.max(0, S.vol - H.volOut);
     if (o.enter && S.cards[o.enter].st === 'later') { S.cards[o.enter].st = 'open'; S.cards[o.enter].sp = S.sprint } if (o.vow) { const c = S.cards[o.vow]; if (c.st === 'later') { c.st = 'open'; c.sp = S.sprint } const sh = (e.shown || []).find(x => x.id === id && (x.card || null) === (card || null)); swear(S, o.vow, sh && sh.ask ? sh.ask.fits : null) }
     if (H.rush.cards.includes(o.vow || o.add)) Object.assign(S.cards[o.vow || o.add], {talk: ['sales'], yes: ['sales']});   /* 陳主管自己來要的，不用再談一次 */
-    if (o.buf) { S.buf = 0; saved(S, ev, 'rush', {kind: 'buffer', id: null}) } if (o.card) off(o.card); if (o.add) { S.plan.push({id: o.add, knew: 0, sp: shown(S, o.add).sp}); Object.assign(S.cards[o.add], {st: 'in', sp: S.sprint, rush: 1}) } if (o.broke) { S.flags.broke = S.sprint; vow(S, o.card, false) } if (o.extra) S.extra = 1; if (o.reveal) reveal1(S, ev);
+    if (o.buf) { const n = S.buf; S.buf = 0; saved(S, ev, 'rush', {kind: 'buffer', n, id: null}) }   /* 通知寫得出抵掉幾點 */ if (o.card) off(o.card); if (o.add) { S.plan.push({id: o.add, knew: 0, sp: shown(S, o.add).sp}); Object.assign(S.cards[o.add], {st: 'in', sp: S.sprint, rush: 1}) } if (o.broke) { S.flags.broke = S.sprint; vow(S, o.card, false) } if (o.extra) S.extra = 1; if (o.reveal) reveal1(S, ev);
     for (const [k, n, c] of o.go || []) if (when(S, c)) plan(S, k, n, by);
   }
   function swear(S, id, fit) { Object.assign(S.cards[id], {vow: 1, due: S.sprint + 1, prom: Object.assign({at: S.sprint, due: S.sprint + 1, st: 'open'}, fit === false ? {over: 1} : {})}) }   /* over：答應時就提示放不下 */
@@ -629,6 +629,15 @@
   function keyLog(S) { const L = S.log.slice().sort((a, b) => b.w - a.w), one = L.filter((x, i) => L.findIndex(y => y.card === x.card) === i); return one.concat(L.filter(x => !one.includes(x))).slice(0, 3) }
 
   /* 決策紀錄給畫面：還沒結算的那一輪用現況，只給已揭曉的 */
+  /* 季末 Retro：只用整季紀錄（S.hist）和卡片上的承諾算，不另外存。回傳 [{id, n, concept}]，id 對 V3T.retro */
+  function retroOf(S) {
+    const R = D.chain.retro, H = S.hist || [], plan = H.flatMap(h => h.plan || []), rel = H.flatMap(h => h.release || []), meets = H.flatMap(h => h.meets || []), prom = Object.values(S.cards).map(c => c.prom).filter(Boolean);
+    const n = {broke: prom.filter(p => p.st === 'broken').length, over: prom.filter(p => p.why === 'over').length, boom: rel.filter(q => q.boom).length, unaligned: rel.filter(q => q.why === 'against' || (q.who || []).length).length,
+      guess: plan.filter(p => !p.knew).length, rush: plan.filter(p => p.over > 0).length, nopay: H.some(h => (h.pay || []).length) ? 0 : 1, tired: meets.filter(m => m.tired).length, nosync: meets.some(m => m.id === 'sync') ? 0 : 1,
+      checked: plan.filter(p => p.knew).length, paid: H.reduce((a, h) => a + (h.pay || []).length, 0)};
+    const ok = id => n[id] >= R.min[id], one = id => ({id, n: n[id], concept: R.concept[id]}), bad = R.bad.filter(ok).slice(0, R.maxBad);
+    return bad.concat(R.good.filter(ok).slice(0, 1)).slice(0, R.max).map(one);
+  }
   function histOf(S) {
     const L = cp(S.hist || []); if (S.phase !== 'intro' && !L.some(h => h.sprint === S.sprint)) L.push({sprint: S.sprint, meets: [], plan: null, pay: [], push: null, bet: null, event: null, calm: null, debt: null});
     for (const h of L) {
@@ -694,6 +703,7 @@
     V.cap.freed = Math.max(0, (S.cap0 == null ? S.capDebt : S.cap0) - S.capDebt); V.cap.nextFreed = S.sprint < V3.last ? Math.max(0, S.capDebt - debtUse(S)) : 0;   /* 比開局多空出幾點；下一輪會比這一輪多空出幾點 */
     V.cap.why = [['debt', debtNow(S)], ['custom', S.capDebt - debtNow(S)]].filter(x => x[1]).map(([why, n]) => ({why, n: -n, who: null})).concat(V.cap.lost.map(x => ({why: x.why, n: -x.n, who: x.who})), V.cap.gain.map(cp));   /* 這一輪容量的全部加減，由上到下，加起來就是 room */
     V.news = S.rl ? cp(S.news) : []; V.trace = S.rl && S.phase === 'end' ? traceOf(S) : [];
+    V.retro = S.phase === 'end' ? retroOf(S) : null;
     if (S.rl && S.phase === 'end') for (const h of V.hist) for (const p of h.plan || []) { const q = (h.release || []).find(q => q.card === p.card && q.boom); if (q) p.blown = q.boom }   /* 只標炸掉的那一次上線 */
     if (S.phase === 'end') V.keys = keyLog(S).sort((a, b) => a.sprint - b.sprint).map(({sprint, card, knew, bet, then, truth, boom}) => ({sprint, card, knew, bet, then, truth: boom && !knew ? null : truth, ...(S.rl ? {state: stateOf(S, card)} : {}), boom: boom || null, tell: bet == null ? null : tell(card, bet)}));
     return V;

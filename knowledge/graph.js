@@ -56,7 +56,7 @@ window.KG = {
     /* ───── 策略與願景 ───── */
     ['product-vision', '產品願景', 'strategy', 1, '你想讓世界變成什麼樣子。', [], ['product-strategy']],
     ['product-strategy', '產品策略', 'strategy', 2, '決定要贏什麼、不做什麼的高階計畫。', ['product-vision'], ['strategy-vs-roadmap', 'positioning']],
-    ['strategy-vs-roadmap', '策略 vs 路線圖', 'strategy', 2, '策略說為什麼，路線圖說先做什麼。', ['product-strategy'], ['roadmap']],
+    ['strategy-vs-roadmap', '策略 vs Roadmap', 'strategy', 2, '策略說為什麼，Roadmap 說先做什麼。', ['product-strategy'], ['roadmap']],
     ['positioning', '定位', 'strategy', 2, '在目標客群心中，你是什麼、跟誰不一樣。', ['competitive-analysis'], ['jtbd']],
     ['competitive-analysis', '競品分析', 'strategy', 1, '看競爭對手贏在哪、輸在哪。', ['product-teardown'], ['moat']],
     ['moat', '護城河', 'strategy', 3, '別人很難複製的優勢。', ['competitive-analysis'], ['network-effects', 'data-flywheel', 'seven-powers']],
@@ -77,7 +77,7 @@ window.KG = {
     ['agile', '敏捷與 Scrum', 'exec', 1, '短週期交付、頻繁回饋、持續調整。', [], ['sprint-planning', 'backlog']],
     ['sprint-planning', 'Sprint Planning', 'exec', 1, '決定這個 Sprint 要完成哪些事，以及怎麼做。', ['agile', 'backlog'], ['estimation']],
     ['backlog', 'Backlog 管理', 'exec', 1, '保持清單有序、可執行、不堆積。', ['agile'], ['prioritization']],
-    ['roadmap', '路線圖', 'exec', 2, '用主題與時間範圍溝通方向，而不是承諾功能。', ['strategy-vs-roadmap', 'prioritization'], ['scope-cutting']],
+    ['roadmap', 'Roadmap', 'exec', 2, '用主題與時間範圍溝通方向，而不是承諾功能。', ['strategy-vs-roadmap', 'prioritization'], ['scope-cutting']],
     ['prioritization', '優先順序', 'exec', 1, '資源有限時，決定先做什麼。', [], ['rice', 'kano', 'moscow']],
     ['rice', 'RICE 評分', 'exec', 2, '用觸及、影響、信心、成本算出排序。', ['prioritization'], []],
     ['kano', 'Kano 模型', 'exec', 2, '把需求分成基本、期望、驚喜三種。', ['prioritization'], []],
