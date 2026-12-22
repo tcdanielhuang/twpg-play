@@ -15,10 +15,10 @@
     },
 
     intro: [
-      {title: '接手第一天', goal: ['季末上線 3 項：上線先算，證實沒人用才扣掉', '出事能監控、能 Rollback', '四項指標都不掉到紅線'], lines: [
+      {title: '接手第一天', goal: ['季末上線 3 項：上線先算，證實沒人用才扣掉', '續約率 70、毛利率 52 以上，整季失信最多 1 次', '四項指標都不掉到紅線'], lines: [
         'ceo|你是新來的 PM，我們做 AI 客服平台。',
         'ceo|季末要上線三項，上線先算，證實沒人用才扣掉。',
-        'eng|內部工作不算，但要能驗答案（Eval）或 Rollback（退回上一版）。'],
+        'eng|內部工作不算上線，做 Eval 少出包，Rollback（退回上一版）出事好退回。'],
         say: ['現在最急的是什麼？', '做不完怎麼辦？'],
         re: ['sales|立暉家電要 AI 自動退款，不做就砍約。', 'ceo|那就早點跟我講哪些不做。']}
     ],
@@ -37,7 +37,7 @@
       'eng|Sprint Planning 前，先私訊需求方和可能反對的人。一輪 3 次。',
       'sales|沒排的需求會有人追問，拿查到的回。',
       'ceo|季末：上線 3 個 Story、失信最多 1 次。',
-      'ceo|續約率 70、毛利率 52 以上（紫線）。任何指標掉到紅線就收案。']},
+      'ceo|續約率 70、毛利率 52 以上（目標線，圖上紫線）。任一指標掉紅線就收案。']},
 
     /* 4：怎樣算上線、算贏。數字由畫面帶入 */
     win: {title: '怎樣算贏', goal: n => `季末上線 ${n} 個 Story；上線先算，證實沒人用才扣掉。`,
@@ -88,7 +88,8 @@
     okr: {channel: 'OKR', fx: (src, changes) => `指標更新｜${src}：${changes}`,
       used: card => `上線結果｜「${card}」有人在用。`, flop: card => `上線結果｜「${card}」沒什麼人用，不算上線。`, unused: card => `上線結果｜「${card}」沒人在用，不算上線。`,
       boom: card => `出包｜「${card}」上線後炸了。`,
-      rollback: card => `已下線｜「${card}」回到 Backlog。`, fix: card => `已修好｜「${card}」保住了。`, fixed: card => `已修好｜「${card}」炸過後修好了，還在線上。`, ride: card => `未解決｜「${card}」帶著問題撐著。`,
+      rollback: card => `已下線｜「${card}」回到 Backlog。`, fix: card => `已修好｜「${card}」保住了。`, fixed: card => `修好後上線｜「${card}」修好後還在線上。`, ride: card => `未解決｜「${card}」帶著問題撐著。`,
+      resFix: card => `修好後上線｜「${card}」修好後還在線上。`, resRide: card => `硬上後｜「${card}」帶著問題撐在線上。`,
       spared: n => `延誤｜人手不夠，${n} 點的承諾晚到。`},
     calm: {E01: '風險解除｜立暉家電穩住了，沒有開口砍價。', E03: '風險解除｜怪答案處理得早，沒有鬧大。',
       E04: '風險解除｜稽核有先準備，沒有鬧大。', E06: '風險解除｜有先盯著，沒為了數字擋掉難題。',
@@ -324,6 +325,7 @@
           broken: 'boss|答應出去的事跳票太多次，沒守住承諾。',
           ren: 'boss|老客戶留住的不夠多，續約率沒達標。',
           gm: 'boss|這季帳算起來賺得不夠，毛利率沒達標。'},
+        missWhyFlow: have => have <= 0 ? 'boss|整季跑完，客戶手上什麼都沒拿到。' : have === 1 ? 'boss|一整季只交出一項，客戶看得到什麼改變？' : 'boss|做了不少，可是上線項目還差一點，沒人用的不算。',
         blow: 'boss|先停。把這次怎麼走到這裡講清楚。'}},
 
     chain: {
@@ -414,6 +416,7 @@
     /* Release 會議。鍵對 scene(release) 的 qa／why／how；同一鍵有多句的，畫面照卡片順序輪流用 */
     release: {
       open: 'eng|我一張張講，上不上你決定。', first: 'eng|上線好不好，下一輪才知道。', last: 'sales|最後一輪，全部都得上。',
+      noShip: '這一輪排的都不用上線。',
       eng: {
         ok: ['eng|這張測過了。', 'eng|這張沒抓到問題。'],
         bug: ['eng|這張有 bug，上了一定炸。', 'eng|測出問題了，還沒修。'],
@@ -531,7 +534,7 @@
       promptShort: '舊客製 Prompt', prompt: '清掉剩下的舊客製 Prompt', card: name => `${name}：趕工欠的債`,
       event: {E01: '收拾趕著答應的自動退款', E03: '重整沒驗過就上線的 Prompt', E05: '重整趕出來的產業模板', E07: '補回硬撐時抄的捷徑', E09: '整理 ERP 串接的 hotfix', E12: '整理替新客戶開的特例'}},
     /* 點數範圍、答應過的卡 */
-    card: {est: (a, b) => `可能 ${a}～${b} SP`, was: (a, b, sp) => `原本估 ${a}～${b}，拆完確定 ${sp} SP`, under: n => `比預估少花 ${n} 點`,
+    card: {est: (a, b) => `可能 ${a}～${b} SP`, was: (a, b, sp, orig) => orig != null ? `原本寫 ${orig} SP（可能 ${a}～${b}），拆完確定 ${sp} SP` : `原本可能 ${a}～${b} SP，拆完確定 ${sp} SP`, under: n => `比預估少花 ${n} 點`,
       due: '上一輪答應要做', skips: n => `放了 ${n} 輪`},
 
     end: {
@@ -545,6 +548,7 @@
         broken: '指標沒掉到紅線，但答應出去的承諾沒守住太多次。',
         ren: '指標沒掉到紅線，但老客戶留住的不夠多，續約率沒過目標線。',
         gm: '指標沒掉到紅線，但成本壓不住，毛利率沒過目標線。'},
+      missNoteFlow: have => have <= 0 ? '指標沒掉到紅線，但這一季沒有任何 Story 成功上線。' : have === 1 ? '指標沒掉到紅線，但這一季只上線 1 項，還差門檻一段距離。' : '指標沒掉到紅線，但上線項目還差一點，證實沒人用的會扣掉。',
       note: {tut: '正式開局有六輪、沒提示，前面的決定會影響後面。', 'demo-miss': '指標還沒掉到紅線，但該上線、該守住的沒做到。', pass: '指標沒掉到紅線，上線的東西客戶也真的在用。', miss: '指標沒掉到紅線，但該上線的沒到齊，或答應的沒守住。'},
       fail: {ren: '續約率掉到紅線，客戶走光了。', gm: '毛利率掉到紅線，做越多賠越多。', arch: '架構撐不住了，什麼都改不動。', trust: '沒有人相信這個專案了。'},
       noisy: '做得好也會看到它，分不出該不該停。下次挑做壞才會出現的。',
@@ -576,7 +580,7 @@
       report: {hint: '寫下你遇到什麼，複製後貼給我們。', copy: '複製回報內容', copied: '複製好了', note: '遊戲不會自動送出任何資料。'},
       home: {line: '人力不夠全做，你決定做什麼、不做什麼。', tut: '兩分鐘教學', go: '直接開始', custom: '自訂開局', first: '開始第一季', exit: '離開教學'}, lockPlan: '定案',
       empty: '這一輪沒有排任何東西。', redo: '上次停掉的，做過的部分還能用。', flop: '做完了，可是沒人在用，不算上線。',
-      who: '誰會用', counts: '上線先算，沒人用會扣掉', internal: '不算上線', safeNote: '不算上線，但檢查要有一張做完',
+      who: '誰會用', counts: '上線先算，沒人用會扣掉', internal: '不算上線', safeNote: '不算上線，但能少出包、出事好退回',
       free: {card: n => `做完後，每輪大約多 ${n} SP`, review: n => `技術債少占 ${n} 點，下一輪起多 ${n} SP`, bar: n => `還債讓你這輪多 ${n} SP（綠格）`},
       tiredRisk: '很累，多半問不出結果', dull: '太累了，同事的提醒沒聽進去。', carry: '上一輪的累還沒退，這輪會累得比較快。', burnCan: '這一輪還能開同步會、Spike、Refinement，也能排卡和還債。',
       /* V4 第二批（UI 加的，編劇可改） */
@@ -604,7 +608,7 @@
       reqGoal: (m, have, need) => `${m} ${have}，至少 ${need}`,
       trace: '一路怎麼走到這裡',
       because: (n, t) => `第 ${n} 輪${t}`,
-      via: {mood: (who, how) => how === 'hi' ? `和${who}默契好` : `和${who}默契差`, full: '連著排滿', custom: '舊客製太多', vol: '客服量太大', daily: (e, t) => `「${e}」${t ? `選了「${t}」` : ''}`, ship: c => `讓「${c}」上線`, shipBug: c => `讓有 bug 的「${c}」上線`, shipRaw: c => `讓沒測完的「${c}」上線`, hold: c => `把「${c}」延後`, did: c => `做了「${c}」`, skip: c => `起，「${c}」一直沒做`},
+      via: {mood: (who, how, rel, line, start) => how === 'hi' ? `和${who}默契好` : rel != null && start != null && rel >= start ? `${who}要的卡還沒排到，默契沒拉起來` : rel != null && start != null && ((line != null && line <= 35) || start - rel >= 15) ? `${who}要的卡一直沒排，關係已經緊繃` : `${who}要的卡一直沒排，默契慢慢往下掉`, full: '連著排滿', custom: '舊客製太多', vol: '客服量太大', daily: (e, t) => `「${e}」${t ? `選了「${t}」` : ''}`, ship: c => `讓「${c}」上線`, shipBug: c => `讓有 bug 的「${c}」上線`, shipRaw: c => `讓沒測完的「${c}」上線`, hold: c => `把「${c}」延後`, did: c => `做了「${c}」`, skip: c => `起，「${c}」一直沒做`},
       news: {done: c => `完成｜「${c}」做完了。`, calm: s => `風險解除｜${s}`, solved: s => `解決了｜「${s}」的後患沒有回來。`, bite: s => `回來了｜「${s}」的後患`, waited: c => `回來了｜「${c}」一拖再拖，客戶等不下去`,
         event: s => `插播｜${s}`, upkeep: c => `維護｜「${c}」`, spared: '延誤｜人手不夠，承諾晚到。', bugTitle: '出包'},
       relTip: '默契 65 以上，那位主管會幫你一次；低於 35，他會出狀況給你。',
@@ -616,13 +620,22 @@
       vowTight: names => `會讓承諾排不下：${Array.isArray(names) ? names.join('、') : names}`,
       roundSettle: '這輪結算',
       slaExtra: x => x == null ? '含 SLA 多扣' : typeof x === 'number' ? `含 SLA 多扣 ${Math.abs(x)} 點` : `含 SLA 罰則（${x}）`,
-      /* B5 新增：UI 照 key 接。ask＝提案欄位 {sp, left}，left 可能是負的 */
+      /* B5 新增、B8 擴充：UI 照 key 接。ask＝提案欄位 {sp, left, low, high, more}，值可能是負的 */
       unready: n => `還有 ${n} 張沒談好`,
-      ask: (sp, left) => left >= 0 ? `這張要 ${sp} SP，下一輪估計剩 ${left} SP` : `這張要 ${sp} SP，下一輪估計不夠，差 ${-left} SP`,
+      ask: (sp, left, low, high, more) => {
+        const lo = low == null ? left : low, hi = high == null ? left : high;
+        if (lo === hi) return lo >= 0 ? `這張要 ${sp} SP，下一輪${more ? '大約' : '估計'}剩 ${lo} SP` : `這張要 ${sp} SP，下一輪估計不夠，差 ${-lo} SP`;
+        if (hi < 0) return `這張要 ${sp} SP，下一輪估計不夠，差 ${-hi}～${-lo} SP`;
+        if (lo < 0) return hi === 0 ? `這張要 ${sp} SP，下一輪估計不夠，最多差 ${-lo} SP` : `這張要 ${sp} SP，下一輪大約剩 0～${hi} SP（可能不夠）`;
+        return `這張要 ${sp} SP，下一輪大約剩 ${lo}～${hi} SP`;
+      },
       askOver: '放不下，放掉會扣默契',
       promise: {open: '答應了，下一輪要做', held: '延後了，之後上線就算守住', kept: '守住了', broken: '沒做到，失信', freed: '後來發現不該做，不算失信', freedFit: '點數放不下，不算失信', freedGone: '這張卡不在待排裡，不算失信'},
       promiseWhy: {bad: '後來發現不該做，不算失信', cap: '這輪點數真的放不下，不算失信', gone: '這張卡不在待排裡了，不算失信', over: '答應時就放不下，會扣需求方默契，不算失信'},
       addCard: (name, sp) => `多一張卡：「${name}」${sp} SP`,
+      enterCard: (name, sp) => `待排會多一張卡：「${name}」${sp} SP`,
+      stuckCustom: n => n > 1 ? `這 ${n} 份客製會一直鎖著，清不掉` : '這份客製會一直鎖著，清不掉',
+      winDrop: {blown: name => `「${name}」上線後炸了，從上線數扣掉。`, flop: name => `「${name}」證實沒人用，從上線數扣掉。`},
       moodChange: (name, dir) => dir > 0 ? `${name}對你的好感會變好` : `${name}對你的好感會變差`,
       soft: '沒談不會擋', disagree: '沒同意', wrongOne: '找錯人', helpOk: '拿到案例', helpNo: '還沒給案例', dmHist: '私訊',
       customName: '舊客製', made: '這一輪做完的', released: 'Release 結果',
@@ -632,13 +645,15 @@
       steps: {prep: '對齊', plan: 'Planning', daily: 'Daily', release: 'Release', review: 'Review'},
       tipbar: {prep: '挑一場會開，或直接排 Sprint。', put: '把想做的卡排進 Sprint。', bet: '挑一個停損條件。', lock: '按「定案」開始這一輪。', clue: '有新線索：看「已儲存的項目」。', news: '#OKR 有新通知。'},
       toast: {clue: '線索已儲存', noti: '#OKR 有新通知', dm: name => `${name} 傳了訊息`},
-      dash: {fail: '紅線', goal: '紫線', story: '上線 Story', broken: '失信', left: n => `還可以失信 ${n} 次`, wait: '等結果', empty: '還沒有', table: '看數字表'},
+      toastMore: n => `還有 ${n} 則，看 #OKR`,
+      dash: {fail: '紅線', goal: '目標線', story: '上線 Story', broken: '失信', left: n => `還可以失信 ${n} 次`, wait: '等結果', empty: '還沒有', table: '看數字表'},
       chan: {main: '主要', okr: 'OKR', backlog: 'Prod Backlog', saved: '已儲存的項目', new: 'New Comers'}, dm: '私訊', noChat: '還沒有對話。', leave: '離開會議', noti: '通知', noNoti: '還沒有通知。',
       /* 主管對齊（UI 加的，編劇可改） */
-      goal: {launch: '上線先算，沒人用會扣', safe: '保險，至少做一張', title: '季末目標', flowRow: (h, n) => `上線 ${h}／${n} 項`, safeRow: (h, n) => `Eval 或 Rollback 做完 ${h}／${n} 張`, brokenRow: (h, n) => `失信 ${h} 次，最多 ${n} 次`, metricsRow: '四項指標都沒掉到紅線'},
+      goal: {launch: '上線先算，沒人用會扣', safe: '少出包、出事好退回', title: '季末目標', flowRow: (h, n) => `上線 ${h}／${n} 項`, safeRow: (h, n) => `Eval／Rollback 已做 ${h} 張（少出包、出事好退回）`, brokenRow: (h, n) => `失信 ${h} 次，最多 ${n} 次`, metricsRow: '四項指標都沒掉到紅線'},
       align: {warn: n => `還有 ${n} 張卡沒談好，上線時會被打回。`, need: '要點頭', talk: '先跟誰談', left: n => n ? `先跟誰談（還能談 ${n} 次）` : '這一輪能談的次數用完了', missed: '沒先談',
         rejected: '打回票：下一輪要重送。', failed: '上線失敗：東西有問題，要重做。', short: {rejected: '打回票', failed: '上線失敗'}},
-      gateItem: {flow: '上線項目', safe: '能跑 Eval 或能 Rollback'}, kept: '守住', broken: '沒守住',
+      gateItem: {flow: '上線項目', safe: 'Eval／Rollback（少出包、出事好退回）'}, kept: '守住', broken: '沒守住',
+      gateHeld: '排了，但延後或被打回（不算失信）', gateRange: (from, to) => from === to ? `第 ${from} 輪` : `第 ${from}～${to} 輪`,
       /* 知識庫入口小標籤 */
       learnMore: '想學更多：', seeKb: '看知識庫'
     },
@@ -769,7 +784,7 @@
           home: '開始新的一季',
           setup: '開始這一季 →',
           introNext: '下一句 →',
-          introPick: '請選擇回應',
+          introPick: '',
           introDone: '去開會準備 →',
           prep: '進入 Planning →',
           plan: '定案出發 →',
@@ -801,6 +816,7 @@
         empty: '還沒有對話，選下方卡片預覽並確認送出。',
         leftTag: (n, max = 3) => `剩 ${n}／${max}`,
         openFromPrep: (n, max = 3) => `先私訊主管對齊（剩 ${n}／${max}）`,
+        src: {daily: 'Daily', huddle: 'Huddle', dm: '私訊', omen: '口風'},
         mood: {
           hi: {icon: '✦', label: '✦ 站在你這邊', tip: '會主動透露風險，關鍵時刻還會幫你一次。'},
           mid: {icon: '●', label: '● 公事公辦', tip: '看證據與優先順序決定立場，談之前先帶線索。'},
@@ -813,8 +829,8 @@
         tier1: {
           title: '全局結論',
           desc: '一眼看主目標進度、上線 Story 格數與失信額度。',
-          headLead: need => need > 0 ? `雙目標領先紫線・再上 ${need} 個 Story 過關` : '雙目標領先紫線・上線 Story 已達標',
-          headBehind: '有主目標還在紫線下方，優先補回進度',
+          headLead: need => need > 0 ? `雙指標過目標線・再上 ${need} 個 Story 過關` : '雙指標過目標線・上線 Story 已達標',
+          headBehind: '有主指標還在目標線下方，優先補回進度',
           headDanger: name => `留意：${name}接近紅線，先穩住風險`,
           storyTitle: '上線 Story',
           storyOk: name => `✓ ${name}`,
@@ -826,7 +842,7 @@
         },
         tier2: {
           title: '雙主目標',
-          desc: '續約率與毛利率都要站上紫線，季末才算達標。',
+          desc: '續約率與毛利率都要站上目標線（圖上紫線），季末才算達標。',
           above: (diff, goal) => `+${diff} 高於目標 ${goal}`,
           below: (diff, goal) => `差 ${diff} 到目標 ${goal}`,
           atGoal: goal => `剛好在目標 ${goal}`
@@ -882,7 +898,7 @@
         goalBar: (flow, ren, gm, broken) => `目標：上線 ${flow} Story・續約 ≥ ${ren}・毛利 ≥ ${gm}・失信 ≤ ${broken}`,
         skip: '跳過',
         choicePrompt: '你要怎麼回應？',
-        choiceHint: '請在畫面中央選擇回應',
+        choiceHint: '選一句回應',
         tapNext: '點擊繼續 ▾',
         tapReplay: '點擊重播，或按右下角開工 →'
       },
@@ -892,7 +908,7 @@
         title: '開工前，要開哪些探索或準備會議？',
         onceHint: '每種會議一輪一次',
         deepTag: '絕佳多拆點',
-        costEnergy: '耗體力',
+        costEnergy: '耗體力', /* 適用所有 meets[].cost > 0 的會議，含 Refinement */
         noEnergy: '不吃體力',
         costSp: n => `本輪 −${n} SP`,
         pbrTag: '解鎖高風險卡・防超支',
@@ -912,6 +928,7 @@
       plan: {
         views: {list: '清單 List', board: '看板 Board', matrix: '矩陣 Matrix'},
         barHint: '點需求標題可展開單卡詳情',
+        roHint: '現在只能先看，要按「進入 Planning」才能排卡。',
         cols: {idea: '需求（點標題看詳情）', impact: '預估影響', gap: '風險／缺口', align: '對齊對象', effort: '投入', action: '動作'},
         boardCols: {backlog: '待排 Backlog', sprint: '本輪 Sprint（已排入）', debt: '技術債／維護', empty: '目前沒有'},
         quads: {tl: '★ 高影響・小點數（優先）', tr: '⚡ 高影響・大工程', bl: '● 中影響・快做', br: '✕ 低影響・大點數'},
@@ -920,6 +937,7 @@
         unalignedTip: name => `${name}：尚未談好`,
         put: sp => `排入 ${sp}`,
         out: sp => `移出 ${sp}`,
+        cantFit: '這輪放不下',
         drawer: {
           aria: '需求詳情',
           close: '關閉',
@@ -937,7 +955,8 @@
       meet: {
         dailyTag: 'Daily 插播・突發',
         okrNoti: '#OKR 有新通知',
-        pickedTag: '✓ 已決定，可結束會議'
+        pickedTag: '✓ 已決定，可結束會議',
+        pickedOnly: '✓ 已決定'
       },
       finale: {
         prog: (cur, total) => `季末發表・${cur} / ${total}`,

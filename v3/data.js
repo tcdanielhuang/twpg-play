@@ -44,7 +44,7 @@
     release: {on: true, goal: {ren: 70, gm: 52, broken: 1}, test: 2, bug: {base: 45, refine: 10, eval: 10, min: 5, by: 'B08'}, wrap: 1, redo: 2, slots: 2,
       miss: {fx: {trust: -4}, rel: -6}, ship: {eng: -4}, hold: {sales: -3, eng: 2},
       finale: {base: 10, debt: 3, noEval: 20, boom: 10, miss: 25, min: 5, max: 90, lv: [25, 50], hit: {ren: {ren: -10, trust: -6}, gm: {gm: -8, trust: -6}}, worse: 1.5, soft: 'B09', count: 1},
-      boom: {trust: -12, ren: -10}, spared: -2,
+      boom: {trust: -6, ren: -5}, spared: -2,   /* boom：季中炸開當下只扣一半（TC 12/22 方案 A），其餘代價看處理選項 opts；最後一輪必上線炸的照 finale.hit */
       /* Daily：每輪一張一般事件，第 from 輪起有 extra% 的機會多一張（連出包的最多 max 張）。line：屬於哪條故事線，同一輪最多一張故事線 */
       daily: {extra: 35, from: 2, max: 3}, line: {E01: 'client', E07: 'prompt', E11: 'prompt'},
       /* 延遲後果：事件選項，依選項順序對應 now（當下改成這樣）和 fx（隔 in 輪回來的）。undo：其中一張做完就取消；那一筆技術債還掉也會取消。bites：一輪最多回來幾件，最後一輪不限
