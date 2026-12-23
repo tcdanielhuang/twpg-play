@@ -56,7 +56,8 @@ header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border);ba
 .btn.ghost:hover{background:var(--surface-hi);border-color:rgba(255,255,255,.38);color:var(--ink)}
 .btn.ghost:active{transform:translateY(2px);box-shadow:0 1px 0 #090E18}
 .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.back{width:44px;min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1;border-radius:11px;flex:none}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-right:8px;color:var(--gold);font-size:15px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none}
+.back:hover{color:#FFE192}
 .tabs{display:flex;gap:0;background:var(--surface);border:1.5px solid var(--border-hi);border-radius:11px;overflow:hidden;flex:none}
 .tabs .btn{border:0;border-radius:0;padding:0 14px;min-height:44px;background:transparent;color:var(--mute);font-weight:800;box-shadow:none;white-space:nowrap}
 .tabs .btn:hover{background:var(--surface2);color:var(--ink)}
@@ -239,7 +240,9 @@ dd{margin:4px 0 0;color:var(--mute);font-size:15px;line-height:1.7}
 .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
 
 @media (max-width:700px){
-  header{padding:8px 10px}
+  /* 往下讀就收起，往上滑一點就出來；不擋文章 */
+  header{padding:4px 12px;transition:transform .2s}header.up:not(:focus-within){transform:translateY(-101%)}
+  .bar a.brand{display:none}.bar{justify-content:space-between}
   .bar{flex-wrap:nowrap;gap:6px}
   .bar a.brand span{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .em{display:none}
@@ -257,7 +260,7 @@ dd{margin:4px 0 0;color:var(--mute);font-size:15px;line-height:1.7}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="btn ghost back" id="bk" href="v3.html" aria-label="回到遊戲" title="回到遊戲"><span aria-hidden="true">←</span></a><a class="brand" href="learn.html"><span><span class="em" aria-hidden="true">🦎 </span>PM 知識庫</span></a><nav class="tabs" aria-label="瀏覽模式"><a class="btn" href="learn.html" aria-current="page"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn ghost" href="graph.html"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav></div></header>
+<header><div class="bar"><a class="back" id="bk" href="v3.html" aria-label="回到遊戲"><span aria-hidden="true">‹ </span>回到遊戲</a><a class="brand" href="learn.html"><span><span class="em" aria-hidden="true">🦎 </span>PM 知識庫</span></a><nav class="tabs" aria-label="瀏覽模式"><a class="btn" href="learn.html" aria-current="page"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn ghost" href="graph.html"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav></div></header>
 <main id="app"></main>
 <script src="knowledge/graph.js"></script>
 <script src="learn/concepts.js"></script>
@@ -308,7 +311,7 @@ Object.entries(L.cards || {}).forEach(([k, a]) => a.forEach(id => {
 Object.values(L.events || {}).concat(Object.values(L.general || {})).forEach(a => a.forEach(id => taught[id] = taught[id] || []));
 Object.values(L.terms || {}).forEach(t => { if (t && t.concept) taught[t.concept] = taught[t.concept] || [] });
 const domTextColor = c => 'color-mix(in srgb,' + c + ' 72%,#F2F6FC)';
-const welcome = () => '<div class="box from"><p>這裡是<b>PM 知識庫</b>：把遊戲裡的取捨講清楚的短文，一頁大約三分鐘。</p><a class="btn" href="' + HOME + '">← 回到遊戲</a></div>';
+const welcome = () => '<div class="box from"><p>這裡是<b>PM 知識庫</b>：把遊戲裡的取捨講清楚的短文，一頁大約三分鐘。</p></div>';
 const chip = id => K.byId[id] ? '<a href="#' + id + '" style="border-left-color:' + K.domains[K.byId[id].dom].color + '">' + esc(K.byId[id].title) + '</a>' : '';
 const chips = (h, a) => a.length ? '<h2>' + h + '</h2><div class="rel">' + a.map(chip).join('') + '</div>' : '';
 const LV = ['', '入門', '進階', '資深'];
@@ -338,7 +341,7 @@ function index() {
   const read = meta().read.filter(id => K.byId[id]);
   const targetY = uiState.scrollY;
   app.innerHTML = welcome() + '<h1>PM 知識庫</h1><p class="lead">每個概念一頁，頁與頁之間互相連結。用「列表」或「圖譜」瀏覽，內容是同一份。</p>'
-    + '<div class="prog"><b>已讀 ' + read.length + (allFull ? ' / ' + K.nodes.length : '　・　完整頁 ' + D.length + ' / ' + K.nodes.length) + '</b><div class="cap"><i style="width:' + read.length / K.nodes.length * 100 + '%"></i></div><p class="note" style="margin:0">進度只存在這台裝置的瀏覽器裡。' + (allFull ? '' : '標「架構中」的頁，有定義與連結，內容之後補上。') + '</p></div>'
+    + '<div class="prog"><b>已讀 ' + read.length + (allFull ? '／' + K.nodes.length : '　・　完整頁 ' + D.length + '／' + K.nodes.length) + '</b><div class="cap"><i style="width:' + read.length / K.nodes.length * 100 + '%"></i></div><p class="note" style="margin:0">進度只存在這台裝置的瀏覽器裡。' + (allFull ? '' : '標「架構中」的頁，有定義與連結，內容之後補上。') + '</p></div>'
     + '<h2>先讀這 5 頁</h2><div class="rel">' + ['user-research', 'prioritization', 'agile', 'tradeoffs', 'mvp'].map((id, i) => K.byId[id] ? '<a href="#' + id + '" style="border-left-color:' + K.domains[K.byId[id].dom].color + '">' + (i + 1) + '. ' + esc(K.byId[id].title) + '</a>' : '').join('') + '</div>'
     + '<div class="toolbar"><input type="search" id="nq" placeholder="搜尋概念或行話，例如 Retention、ERP" aria-label="搜尋概念或行話"><button type="button" class="toggle" id="nt" aria-pressed="false">只看遊戲用到的</button><label class="lvl-f"><span>等級</span><select id="nl" aria-label="等級篩選"><option value="0">全部</option><option value="1">入門</option><option value="2">進階</option><option value="3">資深</option></select></label></div><div id="doms"></div>'
     + '<details class="dom gloss" id="glbox"><summary>行話速查<span class="cnt" id="glcnt"></span></summary><p class="note">PM 常用的詞，一句話解釋。</p><dl id="gl"></dl></details>';
@@ -362,7 +365,7 @@ function index() {
     $('#doms').innerHTML = Object.entries(K.domains).map(([k, d]) => {
       const all = domSeq[k], ns = all.filter(n => (!q || (n.title + n.one + n.id).toLowerCase().includes(q)) && (!onlyTaught || taught[n.id]) && (!lvf || n.lv === lvf));
       const rd = all.filter(n => read.includes(n.id)).length;
-      return ns.length ? '<details class="dom" data-k="' + k + '"' + (forced || openDoms.has(k) ? ' open' : '') + ' style="border-left:4px solid ' + d.color + '"><summary style="color:' + domTextColor(d.color) + '">' + esc(d.name) + '<span class="cnt">已讀 ' + rd + ' / ' + all.length + '</span></summary><div class="grid">' + ns.map(n => '<a class="card" href="#' + n.id + '" style="border-left:4px solid ' + d.color + '">' + (read.includes(n.id) ? '<span class="done rd">已讀</span>' : DEEP.has(n.id) ? (allFull ? '' : '<span class="done">完整</span>') : '<span class="wip">架構中</span>') + '<span class="tag">' + lvTag(n.lv) + '</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.one) + '</p></a>').join('') + '</div></details>' : '';
+      return ns.length ? '<details class="dom" data-k="' + k + '"' + (forced || openDoms.has(k) ? ' open' : '') + ' style="border-left:4px solid ' + d.color + '"><summary style="color:' + domTextColor(d.color) + '">' + esc(d.name) + '<span class="cnt">已讀 ' + rd + '／' + all.length + '</span></summary><div class="grid">' + ns.map(n => '<a class="card" href="#' + n.id + '" style="border-left:4px solid ' + d.color + '">' + (read.includes(n.id) ? '<span class="done rd">已讀</span>' : DEEP.has(n.id) ? (allFull ? '' : '<span class="done">完整</span>') : '<span class="wip">架構中</span>') + '<span class="tag">' + lvTag(n.lv) + '</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.one) + '</p></a>').join('') + '</div></details>' : '';
     }).join('') || '<p class="note">找不到。</p>';
   };
   const drawG = () => {
@@ -424,7 +427,7 @@ function sideDomainNav(n) {
   const read = new Set(meta().read);
   const rd = seq.filter(x => read.has(x.id)).length;
   return '<aside class="side-nav" aria-label="' + esc(d.name) + '概念清單">'
-    + '<div class="side-hd"><span class="side-dot" style="background:' + d.color + '"></span><b style="color:' + domTextColor(d.color) + '">' + esc(d.name) + '</b><small>已讀 ' + rd + ' / ' + seq.length + '</small></div>'
+    + '<div class="side-hd"><span class="side-dot" style="background:' + d.color + '"></span><b style="color:' + domTextColor(d.color) + '">' + esc(d.name) + '</b><small>這類已讀 ' + rd + '／' + seq.length + '</small></div>'
     + '<nav class="side-list" id="side-list">'
     + seq.map(x => {
       const cur = x.id === n.id;
@@ -485,7 +488,8 @@ function route() { const id = decodeURIComponent(location.hash.slice(1)); DEEP.h
     document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button) return; const h = a.getAttribute('href') || '';
       if (h === HOME) { e.preventDefault(); if (FROM && history.length <= 1) { try { window.close() } catch (x) {} } setTimeout(() => { location.href = HOME + '?resume=1' }, 150); return }
       if (FROM && /^(?:#|(?:learn|graph)\.html(?:$|#))/.test(h)) { const to = h.replace(/^(learn|graph)\.html/, '$1.html?from=game'); if (a.target || e.ctrlKey || e.metaKey || e.shiftKey) a.setAttribute('href', to); else { e.preventDefault(); location.replace(to) } } }, true) }   /* 不留上一頁：瀏覽器只讓沒有上一頁的分頁自己關掉 */
-{ const bk = $('#bk'); bk.href = HOME; bk.setAttribute('aria-label', '回到遊戲'); bk.title = '回到遊戲' }
+{ const bk = $('#bk'); bk.href = HOME; bk.setAttribute('aria-label', '回到遊戲') }
+{ const hd = $('header'); let was = 0; addEventListener('scroll', () => { const y = Math.max(0, window.scrollY); if (y < 60 || y < was - 6) hd.classList.remove('up'); else if (y > was + 6) hd.classList.add('up'); else return; was = y }, {passive: true}) }
 addEventListener('hashchange', route); route();
 setInterval(() => { if (document.visibilityState === 'visible') { try { const m = meta(); m.readMs = (m.readMs || 0) + 5000; localStorage.setItem(META, JSON.stringify(m)) } catch (e) {} } }, 5000);
 </script>

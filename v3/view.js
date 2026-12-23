@@ -56,7 +56,7 @@
     return [...new Set((ids || []).filter(id => id && hasKey(C, id) && C[id]))].slice(0, max);
   };
   function kbTip(ids, hint, opts = {}) {
-    const C = window.CONCEPTS || {}, pre = pickKey(U(), 'learnMore') || '';
+    const C = window.CONCEPTS || {};
     const head = hint ? `<div class="kb-tip-head">${ico('nav-learn')}<span class="kb-tip-hint">${esc(hint)}</span></div>` : ico('nav-learn');
     if (opts.homeLink) {
       const lbl = opts.linkLabel || '';
@@ -65,10 +65,7 @@
     }
     const list = kbConcepts(ids, opts.max || 1);
     if (!list.length || (!hint && !opts.allowNoHint)) return '';
-    const preBase = pre.replace(/[：:]\s*$/, '');
-    const preEl = pre && (!hint || !preBase || !hint.includes(preBase)) ? `<span class="kb-tip-pre">${esc(pre)}</span>` : '';
-    const links = list.map(id => `<a class="kb-tip-link" href="${kbHref(id)}" target="_blank" rel="noopener">${esc(C[id])} <span aria-hidden="true">↗</span></a>`).join('');
-    return `<div class="kb-tip${opts.cls ? ' ' + opts.cls : ''}" data-testid="kb-tip">${head}<div class="kb-tip-links">${preEl}${links}</div></div>`;
+    return `<p class="kq" data-testid="kb-tip">${hint ? btn(esc(hint), {ui: 'term', kb: list.join(',')}, 'tm') : list.map(id => `<a class="kql kb-tip-link" href="${kbHref(id)}" target="_blank" rel="noopener">${esc(C[id])} <span aria-hidden="true">↗</span></a>`).join('')}</p>`;
   }
   function dailyKbTip(it) {
     const L = window.V3L || {}, LH = pickKey(X(), 'learnHint');
@@ -127,7 +124,7 @@
     const sprintTxt = IH.sprintOf ? IH.sprintOf(v.sprint, V3.last) : U().sprint(v.sprint);
     const aria = IH.meAria ? IH.meAria(lvFull, v.sprint, V3.last) : lvFull;
     const popTitle = IH.energyTitle ? IH.energyTitle(lvWord) : lvFull;
-    const popDesc = (IH.energyPop || {})[v.energy.lv] || tx('tips').energy;
+    const popDesc = [(IH.energyPop || {})[v.energy.lv] || tx('tips').energy, v.energy.carry && !v.met.length && tx('carry'), v.energy.dull && U().dull].filter(Boolean).join(' ');
     return `<span class="me ${esc(v.energy.lv)}${meTip ? ' show' : ''}"><button type="button" data-ui="me" data-testid="avatar" aria-expanded="${meTip}" aria-describedby="metip" aria-label="${esc(aria)}"><span class="av-wrap">${face('pm', 46, MOOD[v.energy.lv])}<span class="lv-dot" aria-hidden="true">${dot}</span></span><span class="me-txt"><b>${esc(lvFull)}</b><small>${esc(sprintTxt)}</small></span></button><span class="metip" id="metip" role="tooltip"><b>${esc(popTitle)}</b>${great ? `<span>${esc(line(great).text)}</span>` : ''}${esc(popDesc)}</span></span>` };
   const chanName = id => { const NC = (IMM().nav || {}).chans || {}; if (id === 'plan' || id === 'backlog') return NC.backlog || tx('chan').backlog || ''; if (id === 'main') return NC.main || tx('chan').main || ''; return tx('chan')[id] };
   const CHIC = {main: 'milestone', plan: 'ch-backlog', okr: 'nav-stats', saved: 'sl-saved', new: 'ch-newcomers'};
@@ -138,7 +135,7 @@
     return !!(K.fail === m.id || (K.why || []).some(x => x.id === m.id) || (g && !g.ok) || (K.kind !== 'blow' && !g && !(K.why || []).length && need != null && m.v < need)) };
   const metDanger = (v, x) => v && v.phase === 'end' ? endBad(v, x) : danger(x);
   const shareStoryTxt = v => { if (!v || !v.win) return ''; const IF = IMM().finale || {}, have = v.win.have.length, need = v.win.need.flow;
-    return 'shareStory' in IF && typeof IF.shareStory === 'function' ? IF.shareStory(have, need) : `${(IMM().okr && IMM().okr.tier1 ? IMM().okr.tier1.storyTitle : tx('dash').story)} ${have}/${need}` };
+    return 'shareStory' in IF && typeof IF.shareStory === 'function' ? IF.shareStory(have, need) : `${(IMM().okr && IMM().okr.tier1 ? IMM().okr.tier1.storyTitle : tx('dash').story)} ${have}／${need}` };
   const gateWhen = v => v.gateAt === v.sprint ? `這一輪結束就${X().gate.title}` : v.gateAt ? `下次${X().gate.title}：${U().sprint(v.gateAt)}` : '';
   /* 這一輪走到哪一步。Release 只有新規則才有 */
   const stepNow = v => v.phase === 'push' ? 'plan' : v.phase === 'gate' ? ((v.steps || [])[v.steps ? v.steps.length - 1 : 0] || 'review') : v.phase;
@@ -152,12 +149,13 @@
   const mshort = id => ((IMM().hud || {}).okrShort || {})[id] || met(id);
   const chip = (h, cls) => `<span class="chip${cls ? ' ' + cls : ''}">${h}</span>`;
   const num = n => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
-  const fxChips = f => Object.entries(f || {}).filter(([, n]) => n).map(([k, n]) => chip(mic(k, 18) + num(n), n > 0 ? 'g' : 'r')).join('');
-  const moodChips = L => (L || []).map(m => chip(face(m.who, 18, m.dir > 0 ? 'hi' : 'lo') + (m.dir > 0 ? '▲' : '▼'), m.dir > 0 ? 'g' : 'r')).join('');
-  const dmChip = n => n ? chip(ico('mail') + num(n), n > 0 ? 'g' : 'r') : '';
+  const fxChips = f => Object.entries(f || {}).filter(([, n]) => n).map(([k, n]) => chip(`${mic(k, 18)}<span class="cn">${esc(mshort(k))}</span>${num(n)}`, n > 0 ? 'g' : 'r')).join('');
+  const moodChips = L => (L || []).map(m => chip(face(m.who, 18, m.dir > 0 ? 'hi' : 'lo') + `<span class="cn">${esc(cast(m.who).name)}</span>` + (m.dir > 0 ? '▲' : '▼'), m.dir > 0 ? 'g' : 'r')).join('');
+  const debtChip = n => chip(`${ico('m-debt')}${esc(DEBT().name)} ${num(n)}`, n > 0 ? 'r' : 'g');
+  const dmChip = n => n ? chip(`${ico('mail')}<span class="cn">${esc(tx('dm'))}</span>${num(n)}`, n > 0 ? 'g' : 'r') : '';
   const txtChips = (L, cls) => L.filter(Boolean).map(t => chip(esc(t), cls)).join('');
   /* 選項下固定一行代價：看得到的是圖示加數字，完整句子給螢幕報讀 */
-  const costRow = (full, chips) => { const no = pickKey(IMM().meet || {}, 'noCost') || ''; return `<span class="fx" data-testid="opt-cost">${full ? `<span class="sr">${esc((pickKey(IMM().meet || {}, 'costLabel') || '') + full)}</span>` : ''}${chips ? `<span class="fxs" aria-hidden="true">${chips}</span>` : full ? txtChips([full]) : `<span class="mu">${esc(no)}</span>`}</span>` };
+  const costRow = (full, chips) => { const no = pickKey(IMM().meet || {}, 'noCost') || ''; return `<span class="fx" data-testid="opt-cost">${full ? `<span class="sr">${esc((pickKey(IMM().meet || {}, !/class="chip g/.test(chips || '') ? 'costLabel' : /class="chip [rw]/.test(chips) ? 'mixLabel' : 'gainLabel') || '') + full)}</span>` : ''}${chips ? `<span class="fxs" aria-hidden="true">${chips}</span>` : full ? txtChips([full]) : `<span class="mu">${esc(no)}</span>`}</span>` };
   /* 綠燈＝現在可以私訊談卡，紅燈＝忙碌或次數用完；只看規則給的階段和次數 */
   const dmFree = v => v.phase === 'prep' && (!v.ch || (v.dm && v.dm.left > 0));
   const light = on => `<i class="lt ${on ? 'go' : 'no'}" aria-hidden="true"></i>`;
@@ -165,7 +163,7 @@
   /* 立繪：--t 頭頂、--f 頭高（占圖高的比例），手機只露頭時用 */
   const HEADS = {ceo: [.12, .29], sales: [.04, .35], eng: [.1, .3], design: [.14, .26], cs: [.04, .38], pm: [.07, .31], boss: [.06, .3], 'eng-lo': [.2, .32], 'design-lo': [.24, .26], 'sales-lo': [.2, .3], 'cs-lo': [.19, .35]};
   const bodyPic = (v, id) => { const w = has('v3-body-' + id) ? id : 'pm', lo = v && moodOf(v, id) === 'lo' && has(`v3-body-${w}-lo`), h = HEADS[w + (lo ? '-lo' : '')] || HEADS[w] || HEADS.pm; return `<div class="hd5" style="--t:${h[0]};--f:${h[1]}"><img class="bd4" src="${ART}v3-body-${w}${lo ? '-lo' : ''}.webp" alt=""></div>` };
-  const sayLines = L => { let was = ''; return L.filter(Boolean).map(l => { const x = line(l), n = x.who === was ? '' : `<small>${esc(cast(x.who).name)}</small>`; was = x.who; return `${n}<p>${esc(x.text)}</p>` }).join('') };
+  const sayLines = L => { let was = ''; return L.filter(Boolean).map(l => { const x = line(l), n = x.who === was ? '' : `<small>${esc(cast(x.who).name)}</small>`; was = x.who; return `${n}<p>${tt(x.text)}</p>` }).join('') };
   const scn4 = (v, who, inner) => `<section class="scn4">${bodyPic(v, who)}<div class="dlg4 say" aria-live="polite">${inner}</div></section>`;
   const leadOf = (L, fb) => { const l = (L || []).find(x => String(x).includes('|')); return l ? line(l).who : fb };
   /* 全站一致：右上固定 ⚙️ 設定鈕，沿用 [data-ui=panel][data-id=menu] */
@@ -190,19 +188,23 @@
   /* 底列：左邊點數（算式收進 ⓘ），右邊唯一的主按鈕 */
   function meter(v) {
     const K = v.cap || {all: 0, room: 0, used: 0, left: 0}, SP = IMM().sp || {}, PS = (IMM().plan || {}).short || {}, lock = v.custom ? v.custom.lock : 0, buf = v.buf != null ? v.buf : 0, isPlan = chan === 'main' && v.phase === 'plan';
-    const slots = Array.from({length: K.all}, (_, i) => `<i class="${i < K.used ? 'u' : i >= K.room ? 'l' : buf > 0 && i >= K.room - buf ? 'b' : ''}"></i>`).join('');
+    const up = tut ? 0 : K.freed || 0, hurt = (K.hurt || []).length && typeof U().vowTight === 'function' ? U().vowTight(K.hurt.map(id => C(id).name)) : '', op = v.cards.filter(c => c.promise && c.promise.st === 'open').map(c => C(c.id).name);
+    const slots = Array.from({length: K.all}, (_, i) => `<i class="${i < K.used ? 'u' : up && i < K.room && i >= K.room - up ? 'g' : i >= K.room ? 'l' : buf > 0 && i >= K.room - buf ? 'b' : ''}"></i>`).join('');
     const sum = `${K.all}${(K.why || []).map(x => ` ${x.n > 0 ? '＋' : '−'} ${(x.who && (x.why === 'cut' || x.why === 'help') ? cast(x.who).name : '') + (X().capWhy[x.why] || LOST(x.why))} ${Math.abs(x.n)}`).join('')} ＝ ${SP.avail || ''} ${K.room} SP`;
-    const more = [lock > 0 && SP.lockTag && `${SP.lockTag(lock)}。${(tx('strip') || {}).customTip || ''}`, v.ch && (buf > 0 ? SP.bufOk && SP.bufOk(buf) : SP.bufNone), v.ch && (tx('strip') || {}).bufTip].filter(Boolean);
+    const more = [hurt, up > 0 && freeText('bar', up), K.ate && K.ate.saved > 0 && typeof U().bufSaved === 'function' && `${U().bufSaved(K.ate.saved)}・${X().capWhy.event} ${K.ate.n}${K.ate.lost ? `（${U().cap} −${K.ate.lost}）` : ''}`, op.length && `${U().promise.open}：${op.join('、')}`, lock > 0 && SP.lockTag && `${SP.lockTag(lock)}。${(tx('strip') || {}).customTip || ''}`, v.ch && (buf > 0 ? SP.bufOk && SP.bufOk(buf) : SP.bufNone), v.ch && (tx('strip') || {}).bufTip].filter(Boolean);
     const isOpen = open.has('sp-why'), ins = isPlan ? v.cards.filter(c => c.st === 'in') : [], n1 = isPlan && v.ready === false && v.unready ? v.unready.n : 0;
-    const todo = !isPlan ? '' : `<p class="todo${n1 ? ' wn' : ''}" data-testid="plan-todo">${n1 ? esc(U().unready(n1)) : !ins.length && v.canLock ? esc(U().empty) : v.canLock && v.ready !== false ? '✓ 可以定案' : esc(v.why ? WHY(v.why) : '')}</p>`;   // hardcode-ok：原本就有的字，只是搬位置
-    return `<div class="mt" data-testid="sp-meter" data-used="${K.used}" data-room="${K.room}" aria-label="${esc(SP.barAria ? SP.barAria(K.room, K.used, lock, buf) : `${K.used}/${K.room}`)}"><p class="mt-h"><b>${esc(PS.used ? PS.used(K.used, K.room) : `${K.used}/${K.room} SP`)}</b>${btn('<span aria-hidden="true">i</span><span class="sr">SP</span>', {ui: 'sp-why'}, 'mt-i').replace('<button', `<button aria-expanded="${isOpen}"`)}</p><div class="slt" aria-hidden="true">${slots}</div>${todo}<div class="mt-pop${isOpen ? ' on' : ''}"><p data-testid="cap-line">${esc(sum)}</p>${more.map(t => `<p class="mu">${esc(t)}</p>`).join('')}</div></div>`;
+    const todo = hurt && !n1 ? `<p class="todo rd" title="${esc(hurt)}">${esc(hurt)}</p>` : !isPlan ? '' : `<p class="todo${n1 ? ' wn' : ''}" data-testid="plan-todo">${n1 ? esc(U().unready(n1)) : !ins.length && v.canLock ? esc(U().empty) : v.canLock && v.ready !== false ? '✓ 可以定案' : esc(v.why ? WHY(v.why) : '')}</p>`;   // hardcode-ok：原本就有的字，只是搬位置
+    return `<div class="mt" data-testid="sp-meter" data-used="${K.used}" data-room="${K.room}" aria-label="${esc(SP.barAria ? SP.barAria(K.room, K.used, lock, buf) : `${K.used}／${K.room}`)}"><p class="mt-h"><b>${esc(PS.used ? PS.used(K.used, K.room) : `${K.used}／${K.room} SP`)}</b>${up > 0 ? `<em class="up" title="${esc(freeText('bar', up))}">+${up}</em>` : ''}${btn('<span aria-hidden="true">i</span><span class="sr">SP</span>', {ui: 'sp-why'}, 'mt-i').replace('<button', `<button aria-expanded="${isOpen}"`)}</p><div class="slt" aria-hidden="true">${slots}</div>${todo}<div class="mt-pop${isOpen ? ' on' : ''}"><p data-testid="cap-line">${esc(sum)}</p>${more.map(t => `<p class="mu">${esc(t)}</p>`).join('')}</div></div>`;
   }
+  /* B13 A3：散會後預告下一輪剩幾點；答應的卡放不下就用紅字 */
+  const nextSp = v => { const n = v.nextSp; if (!n || tut || !['review', 'release', 'gate'].includes(v.phase)) return ''; const lo = n.low === n.high ? n.low : `${n.low}～${n.high}`;
+    return `<p class="nx" data-testid="next-sp"><b>${esc(U().sprint(v.sprint + 1))} ${esc((IMM().sp || {}).avail || '')} ${lo} SP</b>${(n.hurt || []).length && typeof U().vowTight === 'function' ? `<span class="rd">${esc(U().vowTight(n.hurt.map(id => C(id).name)))}</span>` : ''}</p>` };
   function foot(v, sc) {
     const FC = (IMM().flow || {}).cta || {}; let cta = sc.cta || '';
     if (chan !== 'main') cta = btn(esc(FC.backMain || FC.backNow || U().next), {ui: 'back-main', testid: 'back-main'}, 'cta1');
     else if (v.phase === 'prep' && !cta) cta = (prepAsk ? prepWarnBox(v) : '') + btn(esc(FC.prep || U().prepDone), {a: 'prep-done'}, 'cta1');
     else if (v.phase === 'plan') cta = btn(esc(FC.plan || U().lockPlan), {a: 'lock', off: !!v.canLock}, 'cta1 lock');
-    return `<footer class="ft foot" data-testid="bottombar" data-phase="${esc(v.phase)}">${['prep', 'plan'].includes(v.phase) && !sc.meet ? meter(v) : `<div class="ft-l">${sc.left || ''}</div>`}<div class="foot-cta">${cta}</div></footer>`;
+    return `<footer class="ft foot" data-testid="bottombar" data-phase="${esc(v.phase)}">${['prep', 'plan'].includes(v.phase) && !sc.meet ? meter(v) : `<div class="ft-l">${sc.left || (chan === 'main' ? nextSp(v) : '')}</div>`}<div class="foot-cta">${cta}</div></footer>`;
   }
   /* 全部步驟和頻道共用同一個骨架；會議時加 .huddle（主管追問、Huddle 事件再加 .mini） */
   function shell(v, sc, msg) {
@@ -213,7 +215,7 @@
   const toaster = document.body.appendChild(Object.assign(document.createElement('div'), {id: 'toast'})); toaster.setAttribute('role', 'status');
   let toastTimer = 0;
   const inMeet = v => !!v && chan === 'main' && (['daily', 'push', 'release', 'review', 'gate'].includes(v.phase) || (v.phase === 'prep' && (huddle || !!meet)));
-  const toast = L => { clearTimeout(toastTimer); const v = S ? V3.view(S) : null, ph = v ? v.phase : ''; if (!v || (ph === 'end' && !tut && finStep < 2) || inMeet(v)) L = []; else L = L.slice(0, 1); toaster.dataset.phase = ph; toaster.innerHTML = L.map(t => `<p>${t}</p>`).join(''); toaster.classList.toggle('on', !!L.length); toaster.classList.toggle('low', ['release', 'end', 'push', 'gate'].includes(ph)); if (L.length) toastTimer = setTimeout(() => toast([]), ['prep', 'plan'].includes(ph) ? 1800 : 2600) };
+  const toast = L => { clearTimeout(toastTimer); const v = S ? V3.view(S) : null, ph = v ? v.phase : ''; if (!v || (ph === 'end' && !tut && finStep < 2) || inMeet(v)) L = []; else L = L.slice(0, 1); toaster.dataset.phase = ph; toaster.innerHTML = L.map(t => `<p>${t}</p>`).join(''); toaster.classList.toggle('on', !!L.length); toaster.classList.toggle('low', ['release', 'end', 'push', 'gate'].includes(ph)); if (L.length) toastTimer = setTimeout(() => toast([]), L.length && L[0].includes('data-late') ? 5000 : ['prep', 'plan'].includes(ph) ? 1800 : 2600) };
   const dmUnread = (v, id) => !(chan === 'dm' && dmWho === id) && talkLog(v, id).length > (dmSeen[id] || 0);
   const team = v => v.people.map(p => p.id);
   /* 默契三級視覺：直接讀規則 v.people[].mood（hi≥65／neutral 35-64／lo<35），零數字、不自算 */
@@ -222,7 +224,7 @@
   const people = v => team(v).map(id => { const p = v.people.find(x => x.id === id) || {}, rp = rapportOf(p), isOn = chan === 'dm' && dmWho === id, unDm = dmUnread(v, id);
     return btn(`<span class="av3">${face(id, 28, rp.mood)}${light(dmFree(v))}</span><span>${esc(cast(id).name)}</span>${unDm ? '<i class="dot" aria-hidden="true"></i>' : ''}`, {ui: 'dm', id}, `srow${isOn ? ' on' : ''}`).replace('<button', `<button aria-current="${isOn ? 'page' : 'false'}"`) }).join('');
   const nav = v => { const IN = IMM().nav || {}, IDM = IMM().dm || {}, free = dmFree(v);
-    return `${chansFor(v).map(id => chanBtn(v, id)).join('')}<h2 class="dmh3">${ico('mail')}<span>${esc(IN.dmHead || tx('dm'))}</span></h2><p class="dms">${light(free)}<span>${esc(dmState(v))}</span>${v.ch && v.dm.max ? `<b data-testid="dm-left">${esc(IDM.leftTag ? IDM.leftTag(v.dm.left, v.dm.max) : `${v.dm.left}/${v.dm.max}`)}</b>` : ''}</p><div class="dm-switcher" data-testid="dm-switcher">${people(v)}</div>` };
+    return `${chansFor(v).map(id => chanBtn(v, id)).join('')}<h2 class="dmh3">${ico('mail')}<span>${esc(IN.dmHead || tx('dm'))}</span></h2><p class="dms">${light(free)}<span>${esc(dmState(v))}</span>${v.ch && v.dm.max ? `<b data-testid="dm-left">${esc(IDM.leftTag ? IDM.leftTag(v.dm.left, v.dm.max) : `${v.dm.left}／${v.dm.max}`)}</b>` : ''}</p><div class="dm-switcher" data-testid="dm-switcher">${people(v)}</div>` };
 
   /* 上線門檻與勝利判定：數字直接讀 data，規則由 Gameplay 定 */
   function winBox() {
@@ -232,22 +234,9 @@
   }
 
   /* 口風、原因、卡片互相影響：欄位還沒有就什麼都不畫 */
-  /* 開會和排卡最上面一行：只有出狀況才出現，點開看全文 */
-  function alerts(v) {
-    const L = [], add = (cls, ic, short, full) => { if (short) L.push({cls, ic, short, full: full || ''}) }, ISV = IMM().saved || {}, h = v.health, HT = tx('health'), T = tx('strip');
-    if (v.omen) { const t = (X().omens || {})[v.omen.id]; if (t) { const x = line(t); add('w', face(x.who, 18), ISV.omenFrom ? ISV.omenFrom(cast(x.who).name) : tx('clues').omen, x.text) } }
-    const due = st => v.cards.filter(c => c.promise && st(c.promise)), nm = P => P.map(c => C(c.id).name).join('、');
-    const op = due(p => p.st === 'open'); if (op.length) add('w', ico('st-time'), U().promise.open, nm(op));
-    const D = v.dues || [], br = D.filter(d => d.st === 'broken'), over = D.filter(d => d.st === 'freed' && d.why === 'over'), ov = D.filter(d => d.st === 'freed' && d.why !== 'over'), dueNm = L => L.map(d => `${C(d.id).name}（${promiseText(d)}）`).join('、');   /* 失信、答應時就放不下：要扣分，卡名直接寫出來 */
-    if (br.length) add('r', ico('st-warn'), `${br.map(d => C(d.id).name).join('、')}：${U().promise.broken}`); if (over.length) add('r', ico('st-warn'), dueNm(over));
-    if (ov.length) add('', ico('st-info'), U().cardsT, dueNm(ov));
-    const e = v.energy; if (['tired', 'burn'].includes(e.lv) || (e.carry && !v.met.length) || e.dull) add(e.lv === 'burn' ? 'r' : 'w', ico('m-energy'), ['tired', 'burn'].includes(e.lv) ? (U().energy || {})[e.lv] || '' : e.dull ? U().dull : tx('carry'), !['tired', 'burn'].includes(e.lv) ? '' : [e.carry && !v.met.length && tx('carry'), e.dull && U().dull, (e.lv === 'tired' || e.lv === 'burn') && tx('tips').energy, e.lv === 'burn' && U().burnCan].filter(Boolean).join(' '));
-    if (v.ch && v.vol && v.vol.n >= v.vol.max) add('r', ico('d-cs'), T.vol(v.vol.n, v.vol.max), T.volTip);
-    if (h && h.lv === 'bad') add('r', ico('st-warn'), `${HT.title}：${HT.lv[h.lv]}`, `${h.parts.filter(p => p.bad || (p.id === 'debt' && p.n)).map(p => HT[p.id](p.n)).join('・')}。${HT.tip(met(h.hit))}`);
-    const K = v.cap; if (v.phase === 'plan') { if (K.ate && K.ate.saved > 0 && typeof U().bufSaved === 'function') add('g', ico('st-info'), U().bufSaved(K.ate.saved), `${X().capWhy.event} ${K.ate.n}${K.ate.lost ? `（${U().cap} −${K.ate.lost}）` : ''}`); if (K.freed) add('g', ico('st-done'), freeText('bar', K.freed)) }
-    if (!L.length) return '';
-    return `<details class="alr" data-id="alr"${open.has('alr') ? ' open' : ''}><summary>${L.map(x => chip(x.ic + esc(x.short), x.cls)).join('')}</summary><ul>${L.filter(x => x.full).map(x => `<li><b>${esc(x.short)}</b>${esc(x.full)}</li>`).join('')}</ul></details>`;
-  }
+  /* 提醒各回各的位置：疲勞在頭像、SP 和承諾在下方點數、健康度和失信在 OKR、口風在私訊紅點。最上面只留最後一輪這一句 */
+  const lastLine = v => v.isLast && !tut ? pickKey(IMM().flow || {}, 'lastRound') || '' : '';
+  const dueNames = L => L.map(d => `${C(d.id).name}（${promiseText(d)}）`).join('、');
   const causeText = c => { if (!c) return '';
     if (c.step || (CH && !c.kind)) { const f = fromText(c); return f ? U().because(c.sprint, f) : '' }
     if (!c.kind && !c.id) return '';
@@ -330,13 +319,15 @@
   const STORY = {E01: 'sc-story-bigclient', E02: 'sc-story-prompt', E10: 'sc-story-bigclient', E11: 'sc-story-fork'};
   /* Daily：事件卡並列（最多 3 張），每張都選完才能結束。舊規則只有一張（scene 本身） */
   const dailyItems = v => (v.scene || {}).items || [Object.assign({key: v.scene.id, kind: 'event', pic: STORY[v.scene.id], icon: EVPIC[v.scene.id]}, v.scene)];
-  const optCost = o => o ? [effects(o.fx), o.add && [U().addCard(C(o.add.id).name, o.add.sp), o.add.est && KT().est(o.add.est[0], o.add.est[1]), o.add.debt && `${DEBT().name} +${o.add.debt}`, o.add.mayOwe && typeof pickKey(U(), 'mayOwe') === 'function' && U().mayOwe(o.add.mayOwe)].filter(Boolean).join('・'), (o.mood || []).map(m => U().moodChange(cast(m.who).name, m.dir)).join('、'), dmTxt(o.dm), askNote(o.ask), (o.hurts || []).length && typeof U().vowTight === 'function' && U().vowTight(o.hurts.map(id => C(id).name)), o.late > 0 ? pickKey(U(), 'lateLast') || '' : o.sp && typeof pickKey(U(), 'eatNext') === 'function' ? U().eatNext(o.sp) : '', o.debt ? `${DEBT().name} +${o.debt}` : '', o.vol ? U().volUp(o.vol) : '', o.free ? U().freeCustom(o.free) : '', o.vow ? U().vow(C(o.vow).name) : '', o.broke ? U().broke : '', o.later ? U().later : ''].filter(Boolean).join('・') : '';
+  /* B13：「拿數據回」多累一點（B10）；插單答應下一輪做，到期沒上線會扣續約率（A2） */
+  const fatTxt = o => { const t = o.fat && pickKey(IMM().prep || {}, 'costEnergy'); return t ? `${t} ${o.fat}` : '' }, rushTxt = o => o.vow && ((window.V3D.chain || {}).rush || {cards: []}).cards.includes(o.vow) ? pickKey(IMM().meet || {}, 'rushLater') || '' : '';
+  const optCost = o => o ? [effects(o.fx), o.add && [U().addCard(C(o.add.id).name, o.add.sp), o.add.est && KT().est(o.add.est[0], o.add.est[1]), o.add.debt && `${DEBT().name} +${o.add.debt}`, o.add.mayOwe && typeof pickKey(U(), 'mayOwe') === 'function' && U().mayOwe(o.add.mayOwe)].filter(Boolean).join('・'), (o.mood || []).map(m => U().moodChange(cast(m.who).name, m.dir)).join('、'), dmTxt(o.dm), fatTxt(o), rushTxt(o), askNote(o.ask), (o.hurts || []).length && typeof U().vowTight === 'function' && U().vowTight(o.hurts.map(id => C(id).name)), o.late > 0 ? pickKey(U(), 'lateLast') || '' : o.sp && typeof pickKey(U(), 'eatNext') === 'function' ? U().eatNext(o.sp) : '', o.debt ? `${DEBT().name} +${o.debt}` : '', o.vol ? U().volUp(o.vol) : '', o.free ? U().freeCustom(o.free) : '', o.vow ? U().vow(C(o.vow).name) : '', o.broke ? U().broke : '', o.later ? U().later : ''].filter(Boolean).join('・') : '';
   const optExtra = o => o ? [o.enter && hasKey(U(), 'enterCard') && [U().enterCard(C(o.enter.id).name, o.enter.sp), o.enter.est && KT().est(o.enter.est[0], o.enter.est[1])].filter(Boolean).join('・'), o.stuck && hasKey(U(), 'stuckCustom') && U().stuckCustom(o.stuck)].filter(Boolean).join('・') : '';
   /* 同一份代價的圖示版：指標、主管、私訊用圖示，其他用短句 */
   const optChips = (o, extra) => fxChips(o.fx) + moodChips(o.mood) + dmChip(o.dm)
-    + txtChips([o.late > 0 ? pickKey(U(), 'lateLast') : o.sp && typeof pickKey(U(), 'eatNext') === 'function' && U().eatNext(o.sp), (o.hurts || []).length && typeof U().vowTight === 'function' && U().vowTight(o.hurts.map(id => C(id).name)), o.broke && U().broke, o.stuck && hasKey(U(), 'stuckCustom') && U().stuckCustom(o.stuck)], 'r')
-    + (o.debt ? chip(`${ico('m-debt')}+${o.debt}`, 'r') : '') + txtChips([o.vol && U().volUp(o.vol)], 'r')
-    + txtChips([o.vow && U().vow(C(o.vow).name), askNote(o.ask), o.add && U().addCard(C(o.add.id).name, o.add.sp), o.add && o.add.mayOwe && typeof pickKey(U(), 'mayOwe') === 'function' && U().mayOwe(o.add.mayOwe), o.enter && hasKey(U(), 'enterCard') && U().enterCard(C(o.enter.id).name, o.enter.sp), o.later && U().later], 'w')
+    + txtChips([o.late > 0 ? pickKey(U(), 'lateLast') : o.sp && typeof pickKey(U(), 'eatNext') === 'function' && U().eatNext(o.sp), (o.hurts || []).length && typeof U().vowTight === 'function' && U().vowTight(o.hurts.map(id => C(id).name)), o.broke && U().broke, o.stuck && hasKey(U(), 'stuckCustom') && U().stuckCustom(o.stuck), fatTxt(o)], 'r')
+    + (o.debt ? debtChip(o.debt) : '') + txtChips([o.vol && U().volUp(o.vol)], 'r')
+    + txtChips([o.vow && U().vow(C(o.vow).name), rushTxt(o), askNote(o.ask), o.add && U().addCard(C(o.add.id).name, o.add.sp), o.add && o.add.mayOwe && typeof pickKey(U(), 'mayOwe') === 'function' && U().mayOwe(o.add.mayOwe), o.enter && hasKey(U(), 'enterCard') && U().enterCard(C(o.enter.id).name, o.enter.sp), o.later && U().later], 'w')
     + txtChips([o.free && U().freeCustom(o.free)].concat(extra || []), 'g');
   /* 擋下事件的原因：卡、會議、默契、緩衝 */
   const savedBy = (why, part, hasEv) => { const T = (X().chain || {}).saved; if (!T || !why) return '';
@@ -358,33 +349,33 @@
     return {list: hu.length ? hu : huddled === v.sprint ? all.filter(x => !x.it.huddle) : all, mini: hu.length > 0, rest: hu.length ? all.length - hu.length : 0} };
   const fitNow = v => { if (!v.ch || !v.scene || !v.scene.items || typeof V3.fit !== 'function') return null; const m = {}; dailyItems(v).forEach((it, k) => { if (it.pick == null && picks[k] != null) m[it.key] = picks[k] }); return Object.keys(m).length ? V3.fit(S, m) : null };
   const moodEv = it => { const e = ((window.V3 && V3.chain && V3.chain.events) || {})[it.id]; return it.kind !== 'bug' && e && e.mood ? {who: e.mood[0], lv: e.mood[1]} : null };
-  const moodSteps = rp => { const M = (IMM().dm || {}).mood || {}, on = M[rp.key] || {}; return `<div class="md4"><ol aria-hidden="true">${['lo', 'mid', 'hi'].map(k => `<li class="${k}${k === rp.key ? ' on' : ''}">${esc((M[k] || {}).icon || '')}</li>`).join('')}</ol><b>${esc(String(on.label || '').replace(on.icon || '', '').trim())}</b>${on.tip ? `<p>${esc(on.tip)}</p>` : ''}</div>` };
+  const moodSteps = (rp, who) => { const M = (IMM().dm || {}).mood || {}, on = M[rp.key] || {}; return `<div class="md4"><ol aria-hidden="true">${['lo', 'mid', 'hi'].map(k => `<li class="${k}${k === rp.key ? ' on' : ''}">${esc((M[k] || {}).icon || '')}</li>`).join('')}</ol><b>${esc(String(on.label || '').replace(on.icon || '', '').trim())}</b>${(t => t ? `<p>${esc(t)}</p>` : '')(((pickKey(IMM().dm || {}, 'moodBy') || {})[who] || {})[rp.key] || on.tip)}</div>` };
   function daily(v) {
     const H = tx('huddle'), IM = IMM().meet || {}, FC = (IMM().flow || {}).cta || {}, now = dailyNow(v), cards = now.list.map(x => dailyCard(v, x.it)), left = now.list.filter(x => x.it.pick == null && picks[x.k] == null).length, fit = fitNow(v), n = cards.length;
     const at = `${v.sprint}-${n}`; if (evOf !== at || evAt >= n) { evOf = at; evAt = 0 }   /* 換一輪就從第一件看起 */
     let tipShown = false;
     const pickOf = x => x.it.pick != null ? x.it.pick : hasKey(picks, x.k) ? picks[x.k] : null;
-    const one = (c, i) => { const {it, k} = now.list[i], sent = it.pick != null, at = pickOf(now.list[i]), o = at != null ? c.opts[at] : null, re = sent && o && o.re, who = leadOf(c.lines, (c.who || [])[0] || 'eng'), B = moodEv(it);   /* sent＝已結束會議：這時才給主管回應 */
+    const one = (c, i) => { ttSeen = new Set(); const {it, k} = now.list[i], sent = it.pick != null, at = pickOf(now.list[i]), o = at != null ? c.opts[at] : null, re = sent && o && o.re, who = leadOf(c.lines, (c.who || [])[0] || 'eng'), B = moodEv(it);   /* sent＝已結束會議：這時才給主管回應 */
       const tip = !tut && sent && o && !tipShown ? dailyKbTip(it) : ''; if (tip) tipShown = true;
-      const te = terms('d-' + (it.key || k), c.name, ...(c.lines || []).map(l => line(l).text), c.cause, ...(re ? [line(o.re).text] : []), ...(c.opts || []).flatMap(x => [x.t, x.cost]));
-      const talk = `${sayLines(c.lines || [])}${re ? `<div data-testid="meet-response">${sayLines([o.re])}</div>` : ''}${tip}${te}`;
+      const talk = `${sayLines(c.lines || [])}${re ? `<div data-testid="meet-response">${sayLines([o.re])}</div>` : ''}${tip}`;
       const ans = `<div class="meeting-cols" data-testid="meeting-cols"><div class="ans row3" data-testid="ans" data-n="${sent ? 1 : c.opts.length}">${sent ? `<p class="picked">✓ ${esc(o.t)}</p>` : c.opts.map((x, j) => btn(`<b>${esc(x.t)}</b>${costRow(x.cost, x.chips)}`, {ui: 'say', i: j, k, testid: 'meeting-col', col: j + 1}, 'op' + (at === j ? ' sel' : '')).replace('<button', `<button aria-pressed="${at === j}"`)).join('')}</div></div>`;
       const cls = `ev${sent ? ' done' : o ? ' chosen' : ''}`, keep = `data-testid="ev" data-keep="ev${k}"`;
       if (B) { const rp = rapportOf({mood: B.lv}), D = IMM().dm || {}, art = (B.lv === 'hi' ? 'sc-bond-' : 'sc-tense-') + B.who, ic = ((D.mood || {})[rp.key] || {}).icon || '';
-        return `<article class="${cls} bn4" ${keep}>${has(art) ? `<img class="bimg" src="${ART}${art}.webp" alt="">` : ''}<div class="bd5">${chip(`${esc(ic)} ${esc(D.moodEv || '')}`, B.lv === 'hi' ? 'g' : 'r')}<h2>${esc(c.name)}</h2><div class="say">${talk}</div><div class="b54"><span class="who4">${face(B.who, 40, rp.mood)}${esc(cast(B.who).name)}</span>${moodSteps(rp)}</div>${ans}</div></article>` }
+        return `<article class="${cls} bn4" ${keep}>${has(art) ? `<img class="bimg" src="${ART}${art}.webp" alt="">` : ''}<div class="bd5">${chip(`${esc(ic)} ${esc(D.moodEv || '')}`, B.lv === 'hi' ? 'g' : 'r')}<h2>${esc(c.name)}</h2><div class="say">${talk}</div><div class="b54"><span class="who4">${face(B.who, 40, rp.mood)}${esc(cast(B.who).name)}</span>${moodSteps(rp, B.who)}</div>${ans}</div></article>` }
       const pic = has(c.big) ? c.big : c.pic;
-      return `<article class="${cls} mg" ${keep}><header class="hb4 ev4">${has(pic) ? `<img src="${ART}${pic}.webp" alt="">` : ''}<div>${now.mini || !IM.dailyTag ? '' : chip(esc(IM.dailyTag), 'r')}<h2>${esc(c.name)}</h2>${c.cause ? `<p>${esc(c.cause)}</p>` : ''}</div></header>${scn4(v, who, talk)}${ans}</article>` };
+      return `<article class="${cls} mg" ${keep}><header class="hb4 ev4">${has(pic) ? `<img src="${ART}${pic}.webp" alt="">` : ''}<div>${now.mini || !IM.dailyTag ? '' : chip(esc(IM.dailyTag), 'r')}<h2>${esc(c.name)}</h2>${c.cause ? `<p>${tt(c.cause)}</p>` : ''}</div></header>${scn4(v, who, talk)}${ans}</article>` };
     const fitMsg = fit ? txtChips([(fit.hurts || []).length && typeof U().vowTight === 'function' && U().vowTight(fit.hurts.map(id => C(id).name))], 'r') + txtChips([fit.buf > 0 && typeof U().bufSaved === 'function' && U().bufSaved(fit.buf)], 'g') : '';
     const go2 = now.mini && now.rest, cta = btn(esc(left ? H.left(left) : go2 ? H.endH : (FC.daily || H.end)), {ui: go2 ? 'huddled' : 'go', off: !left}, 'cta1');
     const h1 = `<h1 class="${n > 1 ? 'evh' : 'sr'}" tabindex="-1">${esc(now.mini ? cards[0].name : H.today(n))}</h1>`;
     const tabs = n > 1 ? `<div class="evnav">${h1}<div class="st5" role="group" aria-label="${esc(H.today(n))}">${now.list.map((x, i) => btn(`<i>${pickOf(x) != null ? '✓' : i + 1}</i><span class="sr">${esc(cards[i].name)}</span>`, {ui: 'evtab', k: i}, `${i === evAt ? 'c' : ''}${pickOf(x) != null ? ' p' : ''}`).replace('<button', `<button aria-current="${i === evAt}"`)).join('')}</div></div>` : h1;
-    return {html: `${lastRelCard(v)}<section class="daily${n > 1 ? ' multi' : ''}">${tabs}<div class="evs" data-count="${n}">${cards.map(one).join('')}</div></section>`, cta, left: fitMsg};
+    return {html: `<section class="daily${n > 1 ? ' multi' : ''}">${tabs}<div class="evs" data-count="${n}">${cards.map(one).join('')}</div></section>`, cta, left: fitMsg};
   }
   const dailyActs = v => dailyItems(v).map((it, k) => ({it, k})).filter(({it}) => it.pick == null).map(({it, k}) => Object.assign({a: 'opt', i: it.opts[picks[k]].i}, v.scene.items ? {ev: it.key} : {}));
   /* 私訊：誰要點頭、談了沒、同不同意 */
   const needText = (c, only) => c.need.filter(n => !only || n.who === only).map(n => { const desc = [tx('role')[n.role], n.soft && U().soft].filter(Boolean).join('，'); return `<span class="nb">${only ? '' : n.who ? esc(cast(n.who).name) : '<span aria-label="還不知道是誰">？</span>'}${desc ? `<small>（${esc(desc)}）</small>` : ''}${n.aligned ? ' ' + (n.role === 'help' ? (n.ok ? (U().helpOk ? '✓ ' + esc(U().helpOk) : '✓') : esc(U().helpNo || U().disagree)) : n.ok ? '✓' : esc(U().disagree)) : ''}</span>` }).join('、');
   /* 私訊視窗裡的「談卡片」和這一輪的回覆 */
-  const dmReply = (x, id) => { const T = X().chain.dm, bag = x.role === 'ask' ? (x.ok ? T.askOk : T.askNo) : x.role === 'help' ? (x.ok ? T.helpOk || T.agree : T.helpNo || T.refuse) : x.role ? (x.ok ? T.agree : T.refuse) : T.wrong; return [(bag || {})[id], x.hint && T.hint[x.hint]].filter(Boolean).map(l => line(l).text) };
+  /* k＝同一位主管第幾次這樣回；第二次起輪流用別的句子 */
+  const dmReply = (x, id, k) => { const T = X().chain.dm, bag = x.role === 'ask' ? (x.ok ? T.askOk : T.askNo) : x.role === 'help' ? (x.ok ? T.helpOk || T.agree : T.helpNo || T.refuse) : x.role ? (x.ok ? T.agree : T.refuse) : T.wrong; const alt = x.ok && x.role && x.role !== 'help' && k > 0 && ((pickKey(T, 'alt') || {})[x.role === 'ask' ? 'askOk' : 'agree'] || {})[id]; return [alt ? alt[(k - 1) % alt.length] : (bag || {})[id], x.hint && T.hint[x.hint]].filter(Boolean).map(l => line(l).text) };
 
   const relOptNote = o => {
     if (!o) return '';
@@ -408,7 +399,8 @@
   /* Release 會議：逐張決定；沒談的人會擋下來，第 6 輪全部上線；無卡可上線時送出 next 進結算 */
   function release(v) {
     const s = v.scene || {items: []}, items = s.items || [], R = X().release, H = tx('huddle'), IM = IMM().meet || {}, FC = (IMM().flow || {}).cta || {}, last = s.last;
-    const openLines = [last ? R.last : v.sprint === 1 ? R.first : R.open].concat(last ? R.final.health : []).filter(Boolean), who = leadOf(openLines, 'eng');
+    const say = v.say || {n: 0, turn: 0}, opens = [R.open].concat(pickKey(R, 'openAlt') || []);
+    const openLines = [last ? R.last : v.sprint === 1 ? R.first : say.n === 1 && pickKey(R, 'openOne') ? R.openOne : opens[say.turn % opens.length]].concat(last ? R.final.health : []).filter(Boolean), who = leadOf(openLines, 'eng');
     const at = it => it.pick || ships[it.card], n0 = items.filter(at).length, left = items.length - n0;
     const head = `<header class="hb4 rs4"><h1 tabindex="-1">${esc(H.release)}</h1>${items.length && IM.shipDone ? `<b class="cnt5">${esc(IM.shipDone(n0, items.length))}</b>` : ''}</header>`;
     const wrap = b => `<section class="mg rel4">${head}${scn4(v, who, sayLines(openLines))}${b}</section>`;
@@ -455,19 +447,20 @@
     }
     const ord = {user: 0, data: 1, legal: 2, spike: 3, pbr: 4, sync: 5};
     const mCard = m => {
-      const M2 = meeting(m.id), why = m.can ? (m.risk ? U().riskShort : '') : m.id === 'spike' && m.why === 'cap' ? U().spikeCap(m.eats, window.V3D.cap.min) : WHY(m.why);
+      const M2 = meeting(m.id), why = m.can ? '' : m.id === 'spike' && m.why === 'cap' ? U().spikeCap(m.eats, window.V3D.cap.min) : WHY(m.why);
       const tired1 = m.cost != null ? m.cost > 0 : m.id !== 'spike', n = pickKey(m, 'waiting');
-      const tags = txtChips([m.can && m.eats && IP.costSp && IP.costSp(m.eats)], 'r') + txtChips([tired1 ? IP.costEnergy : IP.noEnergy], tired1 ? '' : 'g');   /* 必修 4：數值型標籤留在卡上 */
+      const tags = txtChips([m.can && m.eats && IP.costSp && IP.costSp(m.eats)], 'r') + (m.can && m.risk ? chip(ico('m-energy') + esc(U().riskShort), 'w') : txtChips([tired1 ? IP.costEnergy : IP.noEnergy], tired1 ? '' : 'g'));   /* 累了就把「耗體力」換成後果，同一件事只寫一次 */   /* 必修 4：數值型標籤留在卡上 */
       return btn(`<span class="pic"><img src="${ART}${MPIC[m.id]}.webp" alt=""></span><span class="tx3"><b>${esc(M2.name)}</b><span class="mu">${esc(m.can ? pickKey(M2, 'short') || '' : '')}${why ? `<em class="${m.can ? 'rd' : ''}">${esc(why)}</em>` : ''}</span></span>${m.can && n && typeof IP.waiting === 'function' ? `<span class="cnt">${esc(IP.waiting(n))}</span>` : ''}<span class="cst">${tags}</span>`, !m.can ? {off: false} : m.id === 'sync' ? {a: 'meet', id: m.id} : {ui: 'meet', id: m.id}, 'm3').replace('<button', `<button title="${esc(M2.hint)}"`) };
     const L6 = v.meets.slice().sort((a, b) => (ord[a.id] ?? 9) - (ord[b.id] ?? 9));
-    return {cls: 'wk-prep', html: `<div class="pt"><h1 tabindex="-1">${esc(IP.short || IP.title || '')}</h1><span class="mu">${esc(IP.onceHint || '')}</span></div>${lastRelCard(v)}${alerts(v)}<div class="ans m3s" data-testid="ans">${L6.map(mCard).join('')}</div>`};
+    return {cls: 'wk-prep', html: `<div class="pt"><h1 tabindex="-1">${esc(IP.short || IP.title || '')}</h1><span class="${lastLine(v) ? 'wn' : 'mu'}">${esc(lastLine(v) || IP.onceHint || '')}</span></div><div class="ans m3s" data-testid="ans">${L6.map(mCard).join('')}</div>`};
   }
 
   /* Planning：收合時只有來源頭像、名稱、SP、狀態；其餘點開看 */
   /* 回準備階段開 Refinement：先講清楚代價，再按一次 */
   /* 必修 3：進排卡後這輪就不能私訊。還有私訊次數、又有卡要人點頭還沒談好，進去前先提醒（文字沒有就不提醒） */
-  const prepWarn = v => { if (tut || !v || !v.ch || v.phase !== 'prep' || !v.dm || !(v.dm.left > 0) || typeof pickKey(IMM().flow || {}, 'prepWarn') !== 'function') return 0; return v.cards.filter(c => c.st === 'open' && (c.need || []).some(n => !n.soft && !n.aligned)).length };
-  const prepWarnBox = v => { const n = prepWarn(v); return n ? `<div class="prep-warn" role="alert" data-testid="prep-warn"><p>${ico('st-warn')}${esc(pickKey(IMM().flow || {}, 'prepWarn')(n, v.dm.left))}</p>${btn(esc((IMM().dm || {}).cancel || ''), {ui: 'prep-cancel', testid: 'prep-cancel'}, 'ghost sm')}</div>` : '' };
+  const prepWarn = v => { if (tut || !v || !v.ch || v.phase !== 'prep' || !v.dm || !(v.dm.left > 0) || typeof pickKey(IMM().flow || {}, 'prepWarn') !== 'function') return []; return v.cards.filter(c => c.st === 'open' && (c.need || []).some(n => !n.soft && !n.aligned)).sort((a, b) => prepNow(v, b) - prepNow(v, a)) };
+  const prepNow = (v, c) => !c.lock && c.sp <= v.cap.room;
+  const prepWarnBox = v => { const all = prepWarn(v), can = all.filter(c => prepNow(v, c)), L = can.length ? can : all, names = L.slice(0, 3).map(c => C(c.id).name); if (L.length > 3) names[2] += '…'; return L.length ? `<div class="prep-warn" role="status" data-testid="prep-warn"><p>${ico('st-info')}${esc(pickKey(IMM().flow || {}, 'prepWarn')(L.length, v.dm.left, names))}</p>${btn(esc((IMM().dm || {}).cancel || ''), {ui: 'prep-cancel', testid: 'prep-cancel'}, 'ghost sm')}</div>` : '' };
   const BK = () => IMM().flow || {};
   const backLbl = v => typeof pickKey(BK(), 'back') === 'function' ? pickKey(BK(), 'back')(meeting('pbr').name) : ((pickKey(BK(), 'steps') || {}).prep || '');
   const back = v => !v.ch && v.met.includes('pbr') ? `<p class="hint">${esc(typeof U().metDone === 'function' ? U().metDone(meeting('pbr').name) : WHY('met'))}</p>` : backAsk ? `<div class="back" role="group" data-testid="back-warn" aria-label="${esc(backLbl(v))}">${(w => w ? `<p>${esc(w)}</p>` : '')(pickKey(BK(), 'backWarn'))}${btn(esc(pickKey(BK(), 'backGo') || ''), {a: 'back', testid: 'back-go'})}${btn(esc((IMM().dm || {}).cancel || ''), {ui: 'noback'}, 'ghost')}</div>` : btn(esc(backLbl(v)), {ui: 'back', testid: 'back-prep'}, v.ch ? 'ghost sm' : '');   /* 必修 3：文字鍵 imm.flow.back／backWarn／backGo，沒有就用原本的字 */
@@ -512,8 +505,9 @@
     return '' };
   const topGain = c => { const g = o => Object.entries(o || {}).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0], a = g(c.fx), b = g(c.tax), x = a || b; return x ? `<span class="gn" title="${esc(gainOf(c))}">${mic(x[0], 20)}+${x[1]}</span>` : c.free ? `<span class="gn" title="${esc(gainOf(c))}">+${c.free} SP</span>` : '' };
   const gapIc = c => c.gap && GAPI[c.gapt] ? `<span class="gp" title="${esc(gapt(c).name)}"><img src="${ART}${GAPI[c.gapt]}.webp" alt="${esc(gapt(c).name)}"></span>` : '';
+  const gapTx = c => c.gap && GAPI[c.gapt] ? `<span class="gx">${ico(GAPI[c.gapt])}${esc(gapt(c).name)}</span>` : '';
   const needOpen = (v, c) => v.aligns.on ? (c.need || []).filter(n => !(v.ch ? n.ok : n.aligned)) : [];
-  const mgrIc = (v, c) => { const IP = IMM().plan || {}; return needOpen(v, c).filter(n => !n.soft).map(n => { const t = n.who ? (IP.unalignedTip ? IP.unalignedTip(cast(n.who).name) : cast(n.who).name) : '?'; return `<span class="mg1" title="${esc(t)}">${n.who ? face(n.who, 24) : '<b>?</b>'}</span>` }).join('') };
+  const mgrIc = (v, c, nm) => { const IP = IMM().plan || {}; return needOpen(v, c).filter(n => !n.soft).map(n => { const t = n.who ? (IP.unalignedTip ? IP.unalignedTip(cast(n.who).name) : cast(n.who).name) : '?'; const ic = `<span class="mg1" title="${esc(t)}">${n.who ? face(n.who, 24) : '<b>?</b>'}</span>`; return nm ? `<span class="mgn">${ic}<span class="gx">${esc(n.who ? cast(n.who).name : tx('role')[n.role] || '')}</span></span>` : ic }).join('') };
   /* 只講例外：承諾、收尾、新進、快到期 */
   const exChips = c => { const p = c.promise && promiseText(c.promise), bad = p && (c.promise.st === 'broken' || (c.promise.st === 'freed' && c.promise.why === 'over'));
     return (p ? chip(esc(p), bad ? 'r' : c.promise.st === 'kept' ? 'g' : 'w') : '') + (c.due && !(c.promise && c.promise.st === 'open') ? chip(ico('st-time') + esc(KT().due), 'w') : '') + (c.wrap && typeof U().wrap === 'function' ? chip(esc(U().wrap(c.wrap))).replace('<span', '<span data-testid="wrap-tag"') : '') + (c.isNew ? chip(esc(U().isNew), 'a') : '') };
@@ -521,7 +515,7 @@
   /* 需求卡：全遊戲只有這一種。right＝右格，只放一樣東西 */
   function reqCard(v, c, right, cls) {
     const isOpen = open.has('tk-' + c.id), ex = exChips(c);
-    return `<article class="card rq ${c.st}${c.lock ? ' locked' : ''}${c.kind === 'debt' ? ' debt' : ''}${cls ? ' ' + cls : ''}${isOpen ? ' expanded' : ''}"><button type="button" class="tk" data-ui="ticket" data-id="${c.id}" data-testid="plan-item" aria-expanded="${isOpen}">${rqFace(c)}<span class="rq-b"><b>${esc(C(c.id).name)}</b><span class="mm"><span>${c.sp} SP</span><span>${topGain(c)}</span><span>${gapIc(c)}</span><span>${mgrIc(v, c)}</span></span>${ex ? `<span class="ex">${ex}</span>` : ''}</span></button><div class="rq-r">${right}</div>${v.phase === 'plan' && chan === 'main' && !v.ch ? alignRow(v, c) : ''}${isOpen ? ticketDetail(v, c) : ''}</article>`;
+    return `<article class="card rq ${c.st}${c.lock ? ' locked' : ''}${c.kind === 'debt' ? ' debt' : ''}${cls ? ' ' + cls : ''}${isOpen ? ' expanded' : ''}"><button type="button" class="tk" data-ui="ticket" data-id="${c.id}" data-testid="plan-item" aria-expanded="${isOpen}">${rqFace(c)}<span class="rq-b"><b>${esc(C(c.id).name)}</b><span class="mm"><span>${c.sp} SP</span><span>${topGain(c)}</span>${gapTx(c)}${mgrIc(v, c, true)}</span>${ex ? `<span class="ex">${ex}</span>` : ''}</span></button><div class="rq-r">${right}</div>${v.phase === 'plan' && chan === 'main' && !v.ch ? alignRow(v, c) : ''}${isOpen ? ticketDetail(v, c) : ''}</article>`;
   }
   const st1 = (t, tip, off) => `<span class="st1 wn"${off ? '' : ' data-testid="put-why"'} title="${esc(tip || t)}">${esc(t)}</span>`;
   const needSp = (c, room) => { const f = ((IMM().plan || {}).short || {}).need; return f ? f(c.sp - room) : (IMM().plan || {}).cantFit || '' };
@@ -543,7 +537,7 @@
     const alignHtml = !v.aligns.on || !c.need || !c.need.length ? '' : c.need.map(n => { const ok = v.ch ? !!n.ok : !!n.aligned, nm = n.who ? cast(n.who).name : '?', role = n.role && tx('role')[n.role];
       return `<span class="dr-al">${n.who ? face(n.who, 24, ok ? 'hi' : 'neutral') : ''}<b>${esc(nm)}</b>${role ? `<small>${esc(role)}</small>` : ''}${chip(esc(ok ? DR.okTag || '✓' : DR.waitTag || ''), ok ? 'g' : n.soft ? '' : 'w')}</span>` }).join('');
     const t0 = v.ch && v.phase === 'prep' && c.st === 'open' && (c.need || []).find(n => n.who && !n.ok), notes = txtChips([c.skips > 1 && KT().skips(c.skips), c.redo && U().redo, c.oneway && U().oneway, c.wrap && U().wrap(c.wrap)]);
-    return `<div class="tk-detail" data-testid="ticket-detail"><dl class="dt">${row(esc(DF.what || ''), esc(K.one))}${row(esc(DF.from || U().from), `${esc(cast(c.from).name)}${K.who ? `｜${esc(DF.who || U().who)}：${esc(K.who)}` : ''}`)}${row(esc((IP.cols || {}).impact || ''), fxLines)}${row(esc(c.truth ? DF.found || tx('clues').found : tx('clues').missing || U().gap), c.truth ? esc(truth(c.truth).find) : [gapTag(c), esc(K.gap), c.gap && GAPI[c.gapt] ? esc(U().unlockBy(meeting(DIM[c.gapt]).name)) : ''].filter(Boolean).join(' '))}${row(esc(DF.tech || U().field.tech), size)}${row(esc(DF.legal || U().field.legal), esc(riskT))}${row(esc(DF.need || tx('align').need), alignHtml)}${row(esc(DF.debt || DEBT().name), c.debt || c.mayOwe ? esc([c.debt && `+${c.debt}`, c.mayOwe && typeof pickKey(U(), 'mayOwe') === 'function' && U().mayOwe(c.mayOwe), c.debtCut && DEBT().cut].filter(Boolean).join('・')) : '')}</dl>${notes ? `<div class="tk-notes">${notes}</div>` : ''}${terms(c.id, K.name, K.one, K.who, c.truth ? truth(c.truth).find : K.gap, c.lock && meeting('pbr').name)}${(c.links || []).length ? `<ul class="links">${linkText(c)}</ul>` : ''}${t0 ? btn(`${ico('mail')}<span>${esc(DR.goDm || '')}</span>`, {ui: 'dm', id: t0.who}, 'act dr-go') : ''}</div>`;
+    return `<div class="tk-detail" data-testid="ticket-detail"><dl class="dt">${row(esc(DF.what || ''), tt(K.one))}${row(esc(DF.from || U().from), `${esc(cast(c.from).name)}${K.who ? `｜${esc(DF.who || U().who)}：${tt(K.who)}` : ''}`)}${row(esc((IP.cols || {}).impact || ''), fxLines)}${row(esc(c.truth ? DF.found || tx('clues').found : tx('clues').missing || U().gap), c.truth ? tt(truth(c.truth).find) : [gapTag(c), tt(K.gap), c.gap && GAPI[c.gapt] ? esc(U().unlockBy(meeting(DIM[c.gapt]).name)) : ''].filter(Boolean).join(' '))}${row(esc(DF.tech || U().field.tech), size)}${row(esc(DF.legal || U().field.legal), esc(riskT))}${row(esc(DF.need || tx('align').need), alignHtml)}${row(esc(DF.debt || DEBT().name), c.debt || c.mayOwe ? esc([c.debt && `+${c.debt}`, c.mayOwe && typeof pickKey(U(), 'mayOwe') === 'function' && U().mayOwe(c.mayOwe), c.debtCut && DEBT().cut].filter(Boolean).join('・')) : '')}</dl>${notes ? `<div class="tk-notes">${notes}</div>` : ''}${(c.links || []).length ? `<ul class="links">${linkText(c)}</ul>` : ''}${t0 ? btn(`${ico('mail')}<span>${esc(DR.goDm || '')}</span>`, {ui: 'dm', id: t0.who}, 'act dr-go') : ''}</div>`;
   }
   /* 還不能還的債：只在清單裡列出來 */
   const lockedDebts = v => v.debt.list.filter(x => !v.cards.some(k => k.id === 'D-' + x.src));
@@ -567,7 +561,7 @@
     const right = c => c.lock ? planActionBtn(v, c) : st1(needSp(c, v.cap.room), whyNot(v, c));
     const blk = nB ? `<details class="plan-blocked" data-id="plan-blocked" data-testid="plan-blocked"${bOpen ? ' open' : ''}><summary class="fold"><span>${lockIc}${esc(BC.blocked || U().lock)}<b>${nB}</b></span><span><span class="t-open">${esc(BC.blockedOpen || '')} ▾</span><span class="t-close">${esc(BC.blockedClose || '')} ▴</span></span></summary><div class="blk">${blocked.map(c => reqCard(v, c, right(c), 'no')).join('')}${lockedDebtHtml(v)}</div></details>` : '';
     const legend = pickKey(IP, 'alignLegend');
-    return `<section class="col sprint" data-testid="bcol-sprint"><header><h2>${esc(BC.sprint || '')}</h2><b>${ins.length}</b></header>${ins.map(c => reqCard(v, c, planActionBtn(v, c))).join('')}<div class="ph">${left > 0 && PS.free ? esc(PS.free(left)) : `${v.cap.used}/${v.cap.room} SP`}</div></section><section class="col pool" data-testid="bcol-todo"><header><h2>${esc(BC.backlog || U().backlog)}</h2><b>${todo.length}</b>${info(legend, tx('tips').cap, tx('tips').oneway)}</header>${todo.map(c => reqCard(v, c, planActionBtn(v, c))).join('') || `<p class="hint">${esc(BC.empty || '')}</p>`}${blk}<div class="plan-back">${back(v)}</div></section>`;
+    return `<section class="col sprint" data-testid="bcol-sprint"><header><h2>${esc(BC.sprint || '')}</h2><b>${ins.length}</b></header>${ins.map(c => reqCard(v, c, planActionBtn(v, c))).join('')}<div class="ph">${left > 0 && PS.free ? esc(PS.free(left)) : `${v.cap.used}／${v.cap.room} SP`}</div></section><section class="col pool" data-testid="bcol-todo"><header><h2>${esc(BC.backlog || U().backlog)}</h2><b>${todo.length}</b>${info(legend, tx('tips').cap, tx('tips').oneway)}</header>${todo.map(c => reqCard(v, c, planActionBtn(v, c))).join('') || `<p class="hint">${esc(BC.empty || '')}</p>`}${blk}<div class="plan-back">${back(v)}</div></section>`;
   }
   function planMatrixView(v, cards, debtItems, ro) {
     const IP = IMM().plan || {}, Q = IP.quads || {}, DR = IP.drawer || {}, all = shownBy(flt, v, cards).concat(flt === 'all' ? debtItems : []);
@@ -623,7 +617,7 @@
     if (!ro) {
       const ins = v.cards.filter(c => c.st === 'in'), can = ins.filter(c => c.canBet !== false), bc = can.some(c => c.id === betCard) ? betCard : v.bet ? v.bet.card : can[0] && can[0].id;
       const bet = v.rl || !can.length ? '' : `<div class="p-bet pn" data-testid="plan-bet"><h2>${esc(tx('hist').bet)}${info(U().betHint)}</h2><div class="chips" role="group">${can.map(c => btn(esc(C(c.id).name), {ui: 'betcard', id: c.id}, 'act' + (c.id === bc ? '' : ' out'))).join('')}</div><p class="hint">${esc(U().stopCost(((X().stopAsk || {}).costs || [])[0]))}</p><div class="row3" data-n="3">${[0, 1, 2].map(i => btn(`<b>${esc(stopText(bc, i))}</b>`, {a: 'bet', card: bc, stop: i}, 'op' + (v.bet && v.bet.card === bc && v.bet.stop === i ? ' sel' : ''))).join('')}</div></div>`;
-      return `<section class="plan board" data-testid="plan" data-step="${step}"><h1 class="sr" tabindex="-1">${esc(U().sprint(v.sprint))}・${esc(((IMM().flow || {}).steps || {}).plan || chanName('main', v))}</h1>${lastRelCard(v)}${alerts(v)}<div class="p-list bd2" id="backlog" data-testid="backlog"><div class="cols2" data-testid="plan-board">${planBoardView(v, cards, debtItems)}</div></div>${bet}</section>`;
+      return `<section class="plan board" data-testid="plan" data-step="${step}"><h1 class="sr" tabindex="-1">${esc(U().sprint(v.sprint))}・${esc(((IMM().flow || {}).steps || {}).plan || chanName('main', v))}</h1>${lastLine(v) ? `<p class="ln1">${esc(lastLine(v))}</p>` : ''}<div class="p-list bd2" id="backlog" data-testid="backlog"><div class="cols2" data-testid="plan-board">${planBoardView(v, cards, debtItems)}</div></div>${bet}</section>`;
     }
     const pv = planView === 'matrix' ? 'matrix' : 'list', viewBtns = [['list', VW.list], ['matrix', VW.matrix]].map(([k, lbl]) => btn(esc(lbl || k), {ui: 'plan-view', v: k}, pv === k ? 'on' : '').replace('<button', `<button aria-pressed="${pv === k}"`)).join('');
     const arch = archived.length && flt === 'all' ? `<details class="plan-arch" data-id="plan-arch"${open.has('plan-arch') ? ' open' : ''}><summary class="fold"><span>${esc(tx('outcome').done)}<b>${archived.length}</b></span><span aria-hidden="true">▾</span></summary><div class="blk">${archived.map(c => reqCard(v, c, planActionBtn(v, c, true))).join('')}</div></details>` : '';
@@ -636,45 +630,55 @@
   const why = (skip = []) => { const by = new Map(), E = X().events || {}, F = (X().okr || {}).fx; log.forEach(e => { if (e.t !== 'fx' || skip.includes(e.src)) return; const key = (e.by === 'opt' ? '>' : '') + e.src, f = by.get(key) || {}; for (const [k, n] of Object.entries(e.fx)) f[k] = (f[k] || 0) + n; by.set(key, f) });
     const name = key => { if (key[0] !== '>') return srcName(key); const v = V3.view(S), h = (v.hist.find(h => h.sprint === v.sprint) || {}).event; return U().choice((((E[key.slice(1)] || {}).opts || [])[h && h.opt] || {}).t || '') };
     return by.size ? `<h2>指標怎麼變的</h2><ul class="why">${[...by].map(([key, fx]) => { const b = `<b>${esc(name(key))}</b>`; return `<li>${F ? F(b, esc(effects(fx))) : b + esc(effects(fx))}</li>` }).join('')}</ul>` : '' };
-  const scoreOf = v => { const q = v.gateReq; if (!q) return ''; return bigTwo([[tx('huddle').ship, `${q.flow.have}／${q.flow.need}`, q.flow.have >= q.flow.need ? 'ok' : 'wn'], [tx('dash').broken, `${q.broken.have}／${q.broken.max}`, q.broken.have > 0 ? 'rd' : 'mu']]) };
+  /* B13 A1：上線幾張、目標幾張寫成一句，不用「3／1」 */
+  const flowTxt = (have, need, final) => { const f = pickKey(IMM().meet || {}, 'flowNow'); return typeof f === 'function' ? f(have, need, final) : `${tx('huddle').ship} ${have}／${need}` };
+  const scoreOf = v => { const q = v.gateReq; if (!q) return ''; return `<div class="sc2"><b class="${q.flow.have >= q.flow.need ? 'ok' : 'wn'}">${esc(flowTxt(q.flow.have, q.flow.need, v.gateAt >= V3.last))}</b>${q.broken.have > 0 ? `<b class="rd">${esc(tx('dash').broken)} ${q.broken.have}／${q.broken.max}</b>` : ''}</div>` };
   function review(v, title) {
     const r = v.result || {cards: []}, ask = X().stopAsk, q = r.askStop, FC = (IMM().flow || {}).cta || {}, IM = IMM().meet || {}, steps = v.steps || [], toRel = v.phase === 'review' && steps.indexOf('release') > steps.indexOf('review');
-    const lines = (meeting('review').lines || []).filter(Boolean), who = leadOf(lines, 'ceo');
+    const RV = meeting('review'), turns = [RV.lines || []].concat(tut ? [] : pickKey(RV, 'alt') || []), lines = turns[(((v.say || {}).turn || 0) * 2 + (toRel || v.phase === 'review' ? 0 : 1)) % turns.length].filter(Boolean), who = leadOf(lines, 'ceo');
     const head = `<header class="hb4 rs4"><h1 tabindex="-1">${esc(title || (IM.reviewTitle ? IM.reviewTitle(v.sprint) : meeting('review').name))}</h1>${scoreOf(v)}</header>`;
     const nextCta = btn(esc((toRel && FC.toRelease) || FC.review || U().next), {a: 'next'}, 'cta1');
     const fromOf = id => (v.cards.find(c => c.id === id) || {}).from, li = (id, st, body, cls) => `<li class="pn rr${cls ? ' ' + cls : ''}" data-testid="result-row">${String(id).startsWith('D-') ? `<img class="face dbt" src="${ART}m-debt.webp" alt="">` : face(fromOf(id) || 'eng', 40)}<div class="rr-b">${cardName(id)}${body}</div>${st}</li>`;
-    const pays = (r.pays || []).map(p => li(p.id, chip(`${ico('m-debt')}−${p.n}`, 'g'), '')).join(''), empty = `<li class="pn rr" data-testid="result-row"><div class="rr-b">${esc(U().empty)}</div></li>`;
+    const pays = (r.pays || []).map(p => li(p.id, debtChip(-p.n), '')).join(''), empty = `<li class="pn rr" data-testid="result-row"><div class="rr-b">${esc(U().empty)}</div></li>`;
     const wrap = (rows, extra) => `<section class="mg rv4">${head}${scn4(v, who, sayLines(lines))}<div>${extra || ''}<ul class="list row3" data-n="3">${rows}</ul></div></section>`;
     if (r.made) {
       const pend = r.pending || [], T = tx('steps').release, row = c => { const t = [(c.over || c.eased) && (typeof pickKey(U(), 'overEased') === 'function' ? U().overEased(c.over || 0, c.eased || 0) : `+${c.over} SP`), c.willOwe && `${T}：${DEBT().name} +${c.willOwe}`], good = [c.under && KT().under(c.under)];
-        const tags = txtChips(t, 'w') + txtChips(good, 'g') + (c.debt ? chip(`${ico('m-debt')}+${c.debt}`, 'r') : ''); return li(c.id, pend.includes(c.id) ? chip('→ ' + esc(T), 'w') : chip(esc(tx('outcome').done), 'g'), tags ? `<p class="tags">${tags}</p>` : '') };
+        const tags = txtChips(t, 'w') + txtChips(good, 'g') + (c.debt ? debtChip(c.debt) : ''); return li(c.id, pend.includes(c.id) ? chip('→ ' + esc(T), 'w') : chip(esc(tx('outcome').done), 'g'), tags ? `<p class="tags">${tags}</p>` : '') };
       return {html: wrap(pays + (r.made.map(row).join('') || (pays ? '' : empty))), cta: nextCta};
     }
     const L = window.V3L || {}, LH = pickKey(X(), 'learnHint'), cardHints = pickKey(LH, 'cards'), tipForCard = id => kbTip(pickKey(L.cards, id), pickKey(cardHints, id), {max: 1});
     const isBad = c => c.verdict === 'blown' || c.state === 'blown' || c.verdict === 'flop' || c.flop === true || ['rejected', 'blocked', 'failed', 'boomed'].includes(c.outcome);
     const tipCard = !tut && !(q && v.bet) && r.cards.length ? r.cards.filter(isBad).concat(r.cards.filter(c => !isBad(c))).find(c => tipForCard(c.id)) : null;
     const item = c => { const miss = c.unaligned || [], vt = verdictText(v, c), fixed = c.verdict === 'fixed', up1 = c.outcome === 'launched' || fixed, tag = fixed ? tx('outcome').fixed : c.outcome === 'launched' && c.verdict === 'internal' ? tx('outcome').done : tx('outcome')[c.outcome] || (c.st === 'done' ? tx('outcome').done : c.st === 'stopped' ? U().stopped : '');
-      const said = c.verdict === 'wait' || c.wait ? `<p>${esc(vt || U().waitNext)}</p>` : c.verdict === 'blown' || c.state === 'blown' || fixed ? `<p>${esc(vt)}</p>` : `${c.truth ? `<p>${esc(truth(c.truth).signal)}</p>` : ''}${vt ? `<p class="mu">${esc(vt)}</p>` : ''}`;
-      const tags = (c.hit ? chip(esc(U().hit(met(c.hit))), 'r') : '') + txtChips([c.over && typeof pickKey(U(), 'overEased') === 'function' && U().overEased(c.over, c.eased || 0)], 'w') + txtChips([c.under && KT().under(c.under)], 'g') + (c.debt ? chip(`${ico('m-debt')}+${c.debt}`, 'r') : '');
-      return li(c.id, chip(esc(tag), up1 ? 'g' : c.outcome === 'held' ? 'w' : isBad(c) ? 'r' : ''), `${miss.length ? `<p class="rd">${esc(tx('align').missed)}：${names(miss)}</p>` : ''}${said}${tags ? `<p class="tags">${tags}</p>` : ''}${noTell(c)}${terms('r' + c.id, C(c.id).name, c.truth && truth(c.truth).signal)}${tipCard && tipCard.id === c.id ? tipForCard(c.id) : ''}`, isBad(c) ? 'bad' : '') };
+      const said = c.verdict === 'wait' || c.wait ? `<p>${esc(vt || U().waitNext)}</p>` : c.verdict === 'blown' || c.state === 'blown' || fixed ? `<p>${esc(vt)}</p>` : `${c.truth ? `<p>${tt(truth(c.truth).signal)}</p>` : ''}${vt ? `<p class="mu">${esc(vt)}</p>` : ''}`;
+      const own = {}; for (const x of v.rl ? v.news : []) if (x.sprint === v.sprint && x.card === c.id && !isSettle(x) && !lateNews(v, x)) for (const [k, n] of Object.entries(x.fx || {})) own[k] = (own[k] || 0) + n;
+      const tags = (Object.values(own).some(Boolean) ? `<span class="sr">${esc(effects(own))}</span>${fxChips(own)}` : '') + (c.hit ? chip(esc(U().hit(met(c.hit))), 'r') : '') + txtChips([c.over && typeof pickKey(U(), 'overEased') === 'function' && U().overEased(c.over, c.eased || 0)], 'w') + txtChips([c.under && KT().under(c.under)], 'g') + (c.debt ? debtChip(c.debt) : '');
+      return li(c.id, chip(esc(tag), up1 ? 'g' : c.outcome === 'held' ? 'w' : isBad(c) ? 'r' : ''), `${miss.length ? `<p class="rd">${esc(tx('align').missed)}：${names(miss)}</p>` : ''}${said}${tags ? `<p class="tags">${tags}</p>` : ''}${noTell(c)}${tipCard && tipCard.id === c.id ? tipForCard(c.id) : ''}`, isBad(c) ? 'bad' : '') };
     const stop = q && v.bet ? `<div class="pn stop" role="group" aria-label="${esc(tx('hist').bet)}"><h2>${esc(ask.title)}</h2><p>${cardName(q)}：${esc(stopText(q, v.bet.stop))}</p><div class="row2" data-n="2">${['stop', 'go'].map((a, i) => btn(`<b>${esc(ask.opts[i])}</b><small>${esc((ask.costs || [])[i])}</small>`, {a}, 'op')).join('')}</div></div>` : '';
     return {html: wrap(pays + (r.cards.map(item).join('') || (pays ? '' : empty)), stop), cta: q && v.bet ? '' : nextCta};
   }
   function gate(v) {
     const g = (v.result || {}).gate || {pass: false, kept: [], broken: []}, FC = (IMM().flow || {}).cta || {}, RS = (IMM().saved || {}).roundStatus || {};
     const range = g.cards && g.cards.from != null && hasKey(U(), 'gateRange') ? U().gateRange(g.cards.from, v.sprint) : '';
-    const cells = (g.goals || []).map(x => [x.ok, x.id === 'flow' ? (U().gateItem || {}).flow : met(x.id), `${x.have}／${x.need}`, x.id === 'flow' ? flowReq(x.have, x.need, x.wait) : U().reqGoal(met(x.id), x.have, x.need)]), q = v.gateReq;
+    const cells = (g.goals || []).map(x => [x.ok, x.id === 'flow' ? flowTxt(x.have, x.need, v.isLast) : met(x.id), x.id === 'flow' ? '' : `${x.have}／${x.need}`, x.id === 'flow' ? flowReq(x.have, x.need, x.wait) : U().reqGoal(met(x.id), x.have, x.need)]), q = v.gateReq;
     if (q && q.broken) cells.push([q.broken.have <= q.broken.max, tx('dash').broken, `${q.broken.have}／${q.broken.max}`, U().reqMax(q.broken.have, q.broken.max)]);
     const list = (t, L, ok) => `<div class="pn kb4"><h2 data-testid="section-head">${esc(t)}</h2><ul>${L.length ? L.map(id => `<li class="${ok === 1 ? 'ok' : ok === 0 ? 'rd' : ''}"><i aria-hidden="true">${ok === 1 ? '✓' : ok === 0 ? '✕' : '・'}</i>${gname(id)}</li>`).join('') : `<li class="mu">${esc(tx('dash').empty)}</li>`}</ul></div>`;
     const cs = g.cards || {kept: g.kept, broken: g.broken, held: []}, held = cs.held || [];
     const lists = list(`${U().kept}・${U().cardsT}`, cs.kept.filter(id => (v.cards.find(c => c.id === id) || {}).state !== 'blown'), 1) + list(`${U().broken}・${U().cardsT}`, cs.broken, 0) + (held.length && hasKey(U(), 'gateHeld') ? list(U().gateHeld, held, 2) : '');
-    const lines = X().gate[g.pass ? 'pass' : 'fail'] || [];
-    return {html: `<section class="mg gt4"><header class="hb4 rs4"><div><h1 tabindex="-1">${esc(X().gate.title)}</h1><p>${esc(range)}</p></div><span class="gt5 ${g.pass ? 'ok' : 'rd'}">${esc(g.pass ? RS.pass || '' : RS.fail || '')}</span></header>${scn4(v, leadOf(lines, 'ceo'), sayLines(lines))}<div><ul class="row3 gr5" data-n="3">${cells.map(([ok, n, x, full]) => `<li class="pn" title="${esc(full)}"><i class="${ok ? 'y' : 'n'}" aria-hidden="true">${ok ? '✓' : '✕'}</i><b>${esc(n)}</b><strong>${esc(x)}</strong></li>`).join('')}</ul><div class="row3 kbs" data-n="${held.length ? 3 : 2}">${lists}</div></div></section>`, cta: btn(esc(v.sprint >= V3.last ? (FC.gateEnd || U().next) : (FC.gateNext || U().next)), {a: 'next'}, 'cta1')};
+    const lines = (g.pass && v.isLast && pickKey(X().gate, 'passLast')) || X().gate[g.pass ? 'pass' : 'fail'] || [];
+    return {html: `<section class="mg gt4"><header class="hb4 rs4"><div><h1 tabindex="-1">${esc(X().gate.title)}</h1><p>${esc(range)}</p></div><span class="gt5 ${g.pass ? 'ok' : 'rd'}">${esc(g.pass ? RS.pass || '' : RS.fail || '')}</span></header>${scn4(v, leadOf(lines, 'ceo'), sayLines(lines))}<div><ul class="row3 gr5" data-n="3">${cells.map(([ok, n, x, full]) => `<li class="pn" title="${esc(full)}"><i class="${ok ? 'y' : 'n'}" aria-hidden="true">${ok ? '✓' : '✕'}</i><b>${esc(n)}</b>${x ? `<strong>${esc(x)}</strong>` : ''}</li>`).join('')}</ul><div class="row3 kbs" data-n="${held.length ? 3 : 2}">${lists}</div></div></section>`, cta: btn(esc(v.sprint >= V3.last ? (FC.gateEnd || U().next) : (FC.gateNext || U().next)), {a: 'next'}, 'cta1')};
   }
   const nextSeason = v => { const ids = (v.next || []).map(x => x.event), L = ((X().chain || {}).nextSeason || []).filter(n => n.events.some(e => ids.includes(e)));
     return L.length ? `<ul class="list">${L.map(n => { const x = v.next.find(x => n.events.includes(x.event)), from = x && fromText(x.from); return `<li>${esc(n.line)}${from ? `<small>${esc(U().because(x.from.sprint, from))}</small>` : ''}</li>` }).join('')}</ul>` : '' };
   const extraText = x => (x.extra || []).map(e => { const fx = effects(e.fx); return typeof U().slaExtra === 'function' ? U().slaExtra(fx) : `${e.event && events()[e.event] ? events()[e.event].name : srcName(e.event)}：${fx}` }).join('；');
   const traceList = v => (v.trace || []).length ? `<h2>${esc(U().trace)}</h2><ol class="trace">${v.trace.map(t => `<li><p><b>${esc(U().sprint(t.from.sprint))}</b> ${esc(fromText(t.from))}</p><ul>${t.steps.map(s => `<li><small>${esc(U().sprint(s.sprint))}</small>${esc(newsTitle(s))}${Object.keys(s.fx).length ? `<small>${esc(effects(s.fx))}</small>` : ''}${extraText(s) ? `<small>${esc(extraText(s))}</small>` : ''}</li>`).join('')}</ul></li>`).join('')}</ol>` : '';
+  /* B13 A4：季末時間線，每一輪都列，點開看那一輪每一件事 */
+  const gateTag = (v, n) => { const g = v.gates[n], RS = (IMM().saved || {}).roundStatus || {}; return g == null ? '' : `<em class="${g ? 'ok' : 'rd'}" title="${esc(X().gate.title)}"><span class="sr">${esc(X().gate.title)}</span>${esc(g ? RS.pass || '✓' : RS.fail || '✕')}</em>` };
+  const seasonList = v => { const S1 = v.season || []; if (!S1.length) return traceList(v); const by = new Map(v.news.map(x => [x.n, x]));
+    return `<h2>${esc(U().trace)}</h2><ol class="sea" data-testid="season">${S1.map(r => { const L = r.news.map(n => by.get(n)).filter(Boolean), up = r.release.filter(q => q.how === 'ship').map(q => C(q.card).name), head = [...new Set(r.events.map(e => (events()[e.id] || {}).name).filter(Boolean))].concat(up.length ? `${tx('huddle').ship}「${up.join('、')}」` : []).join('・');
+      return `<li><details data-id="sea${r.sprint}"${open.has('sea' + r.sprint) ? ' open' : ''}><summary><b>${esc(U().sprint(r.sprint))}</b><span>${esc(head || tx('dash').empty)}</span>${gateTag(v, r.sprint)}</summary><ul>${L.map(x => `<li>${esc(newsTitle(x))}${Object.values(x.fx || {}).some(Boolean) ? `<small>${esc(effects(x.fx))}</small>` : ''}</li>`).join('')}</ul></details></li>` }).join('')}</ol>` };
+  /* 評語：規則說重工過，分成「沒上線」和「上線但出過狀況」 */
+  const thenOf = (v, k) => k.then !== 'rework' ? k.then : (v.cards.find(c => c.id === k.card) || {}).st === 'done' ? 'rough' : 'bounced';
   /* 停掉的卡沒上線，不能寫上線後的訊號；查過的卡，「當時知道」已經寫過了 */
   const bounced = (v, k) => ((v.hist.find(h => h.sprint === k.sprint) || {}).unaligned || []).find(u => u.card === k.card);
   const seen = (k, no) => { const t = no ? (k.knew ? '' : '查出來：' + truth(k.truth).find) : k.then === 'saved' || k.then === 'missed' ? (k.knew ? '' : '停下來才看清楚：' + truth(k.truth).find) : truth(k.truth).signal; return t ? `<p>${esc(t)}</p>` : '' };
@@ -718,29 +722,29 @@
     }
     const renM = v.metrics.find(x => x.id === 'ren'), gmM = v.metrics.find(x => x.id === 'gm');
     const shareStats = [renM && `${met('ren')} ${renM.v}`, gmM && `${met('gm')} ${gmM.v}`, shareStoryTxt(v)].filter(Boolean).join('・');
-    const traceCard = (v.trace || []).length || (v.next || []).length ? `<div class="fin-card">${traceList(v)}${nextSeason(v)}</div>` : '';
+    const traceCard = (v.season || v.trace || []).length || (v.next || []).length ? `<div class="fin-card">${seasonList(v)}${nextSeason(v)}</div>` : '';
     const L = window.V3L || {}, LH = pickKey(X(), 'learnHint'), cardHints = pickKey(LH, 'cards');
-    const keysCard = `<div class="fin-card"><h2>${esc(IF.keysTitle || E.keys)}</h2><ol class="keys">${v.keys.map(k => { const no = bounced(v, k); return `<li class="${!no && (k.then === 'good' || k.then === 'saved') ? 'ok' : 'no'}"><h3>${esc(U().sprint(k.sprint))}・${cardName(k.card)}</h3><p>${esc(E.knew(k.knew ? truth(k.truth).find || '' : '', v.keys.indexOf(k)))}</p>${v.rl ? (k.boom ? `<p>${esc(U().boomAt(k.boom))}</p>` : '') : `<p>${esc(E.bet(k.bet == null ? '' : stopText(k.card, k.bet)))}</p>`}${k.state === 'blown' || k.boom ? '' : seen(k, no)}${noTell(k)}<p class="verdict">${esc(no ? tx('align')[no.how] : E.then(k.then))}</p>${kbTip(pickKey(L.cards, k.card), pickKey(cardHints, k.card), {max: 2, cls: 'kb-tip-end'})}</li>` }).join('') || `<li>${esc(U().empty)}</li>`}</ol></div>`;
+    const keysCard = `<div class="fin-card"><h2>${esc(IF.keysTitle || E.keys)}</h2><ol class="keys">${v.keys.map(k => { const no = bounced(v, k); return `<li class="${!no && (k.then === 'good' || k.then === 'saved') ? 'ok' : 'no'}"><h3>${esc(U().sprint(k.sprint))}・${cardName(k.card)}</h3><p>${esc(E.knew(k.knew ? truth(k.truth).find || '' : '', v.keys.indexOf(k)))}</p>${v.rl ? (k.boom ? `<p>${esc(U().boomAt(k.boom))}</p>` : '') : `<p>${esc(E.bet(k.bet == null ? '' : stopText(k.card, k.bet)))}</p>`}${k.state === 'blown' || k.boom ? '' : seen(k, no)}${noTell(k)}<p class="verdict">${esc(no ? tx('align')[no.how] : E.then(thenOf(v, k)))}</p>${kbTip(pickKey(L.cards, k.card), pickKey(cardHints, k.card), {max: 2, cls: 'kb-tip-end'})}</li>` }).join('') || `<li>${esc(U().empty)}</li>`}</ol></div>`;
     const R = 'retro' in X() ? X().retro : null, retroOk = {checked: 1, paid: 1};
     const retroItems = R && Array.isArray(v.retro) ? v.retro.map(r => { if (!r || !r.id || !(r.id in R) || !R[r.id]) return ''; const t = R[r.id], did = typeof t.did === 'function' ? t.did(r.n) : (t.did || ''), tip = t.tip || ''; if (!did && !tip) return ''; return `<li class="${retroOk[r.id] ? 'retro-ok' : 'retro-warn'}">${did ? `<p class="retro-did">${esc(did)}</p>` : ''}${tip ? `<p class="retro-tip">${esc(tip)}</p>` : ''}${kbTip([r.concept, t.concept], '', {max: 2, allowNoHint: true, cls: 'kb-tip-compact'})}</li>` }).filter(Boolean) : [];
     const retroCard = retroItems.length ? `<div class="fin-card retro-card" data-testid="retro">${'title' in R && R.title ? `<h2>${esc(R.title)}</h2>` : ''}<ul class="retro-list">${retroItems.join('')}</ul></div>` : '';
     const shareBox = `<aside class="share-box"><h2>${esc(IF.shareTitle || '')}</h2><div class="share-card-preview">${has(shareArt) ? `<img class="art" src="${ART}${shareArt}.webp" alt="">` : ''}<div class="share-tags"><span class="tag ${badgeCls}">${esc(IF.shareBadge ? IF.shareBadge(tone === 'win') : '')}</span>${endTitle ? `<span class="tag purple fin-title">${esc(endTitle)}</span>` : ''}</div><h3>${esc(title)}</h3><p>${esc(shareStats)}</p></div><div class="share-btns">${btn(`${ico('btn-copy')}${esc(shareCopied ? (IF.btnCopied || '') : (IF.btnCopy || ''))}`, {ui: 'share-copy'}, 'gbtn cta sm')}<button type="button" class="gbtn sm" disabled>${ico('btn-download')}${esc(IF.btnDownload || '')}</button><button type="button" class="gbtn sm comm-btn" disabled>${ico('btn-community')}${esc(IF.btnCommunity || '')}</button><button type="button" class="gbtn sm kofi-btn" disabled>${ico('btn-kofi')}${esc(IF.btnKofi || '')}</button></div>${pickKey(IF, 'btnOff') ? `<p class="hint share-off" data-testid="share-off">${esc(IF.btnOff)}</p>` : ''}</aside>`;
     const replayBtn = IF.replayVn ? btn(esc(IF.replayVn), {ui: 'fin-replay'}, 'gbtn ghost sm fin-replay') : '', RS = (IMM().saved || {}).roundStatus || {};
-    return `<section class="page end-page fin-report fin-report-screen">${hud(v, {lite: true, staticOkr: true})}<div class="fin-report-body"><div class="end-inner"><div class="hero fin-hero ${tone}" data-testid="end-reason">${face(v.ch && has('boss-' + bossMood) ? 'boss' : 'pm', 84, bossMood)}<div class="fin-hero-txt">${badgeTxt ? `<span class="tag ${badgeCls}">${esc(badgeTxt)}</span>` : ''}${endTitle ? `<span class="tag purple fin-title" data-testid="end-title">${esc(endTitle)}</span>` : ''}<h1 tabindex="-1">${esc(title)}</h1>${endNote ? `<p>${esc(endNote)}</p>` : ''}${w && w.cards && w.cards.length ? `<p>${esc(E.missCards(w.cards.map(id => C(id).name).join('、')))}</p>` : ''}${K.fail && (E.fail || {})[K.fail] ? `<p>${esc(E.fail[K.fail])}</p>` : ''}</div>${replayBtn}</div>${v.ch && bossLine ? says(v, [bossLine], () => bossMood) : ''}${why.length > 1 ? `<ul class="list">${why.slice(1).map(s => `<li class="no" data-testid="end-reason">${ico('st-warn')}${esc(s)}</li>`).join('')}</ul>` : ''}${Object.keys(v.gates).length ? `<ul class="checks" aria-label="${esc(X().gate.title)}">${Object.entries(v.gates).map(([n, ok]) => `<li class="${ok ? 'ok' : 'no'}">${esc(U().sprint(+n))} ${esc(X().gate.title)} ${esc(ok ? (RS.pass || '✓') : (RS.fail || '✕'))}</li>`).join('')}</ul>` : ''}
-      <ul class="met final fin-mets" data-testid="end-metrics">${v.metrics.map(finalMet).join('')}</ul>
+    return `<section class="page end-page fin-report fin-report-screen">${hud(v, {lite: true, staticOkr: true})}<div class="fin-report-body"><div class="end-inner"><div class="fh6 ${tone}" data-testid="end-reason"><div class="fh6-pic"><img src="${ART}${v.ch ? 'v3-body-boss' : 'v3-body-pm'}.webp" alt="">${stampTxt ? `<span class="fh6-st${shareCopied ? ' still' : ''}">${esc(stampTxt)}</span>` : ''}</div><div class="fh6-tx">${v.ch && bossLine ? `<p class="nm6">${esc(cast('boss').name)}</p><p class="q6">${esc(line(bossLine).text)}</p>` : ''}<h1 tabindex="-1">${esc(title)}${endTitle ? `<span class="tag purple fin-title" data-testid="end-title">${esc(endTitle)}</span>` : ''}</h1>${endNote ? `<p>${esc(endNote)}</p>` : ''}${w && w.cards && w.cards.length ? `<p>${esc(E.missCards(w.cards.map(id => C(id).name).join('、')))}</p>` : ''}${K.fail && (E.fail || {})[K.fail] ? `<p>${esc(E.fail[K.fail])}</p>` : ''}${why.length > 1 ? `<ul>${why.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${replayBtn}</div></div>${!(v.season || []).length && Object.keys(v.gates).length ? `<ul class="checks" aria-label="${esc(X().gate.title)}">${Object.entries(v.gates).map(([n, ok]) => `<li class="${ok ? 'ok' : 'no'}">${esc(U().sprint(+n))} ${esc(X().gate.title)} ${esc(ok ? (RS.pass || '✓') : (RS.fail || '✕'))}</li>`).join('')}</ul>` : ''}
       <div class="fin-cols"><div class="fin-left">${traceCard}${keysCard}${retroCard}</div>${shareBox}</div></div></div>
       <footer class="gfoot fin-foot"><div class="foot-mid">${esc(FS.endReport || '')}</div><div class="foot-cta">${btn(ico('nav-retry') + esc(FC.restart || U().restart), {ui: 'restart'}, 'gbtn cta')}</div></footer></section>`;
   }
 
-  /* 用語：從畫面上的字比對 V3L.terms（含 also），長的先比；一次只開一個。w＝開在哪一塊 */
-  function terms(w, ...texts) {
-    const T = (window.V3L || {}).terms || {}; let s = texts.filter(Boolean).join(' ');
-    const names = Object.keys(T).filter(k => k !== 'PM').flatMap(k => [k].concat(T[k].also || []).map(n => [n, k])).sort((a, b) => b[0].length - a[0].length), hit = [];
-    for (const [n, k] of names) if (s.includes(n)) { s = s.split(n).join('　'); if (!hit.includes(k)) hit.push(k) }
-    if (!hit.length) return '';
-    const open1 = hit.find(k => term === w + ':' + k);
-    const seeKb = pickKey(U(), 'seeKb') || tx('menu').learn;
-    return `<div class="terms">${hit.map(k => btn(esc(k), {ui: 'term', k, w}, T[k].concept ? 'kb' : 'term-chip').replace('<button', `<button aria-expanded="${k === open1}"`)).join('')}${open1 ? `<p>${esc(T[open1].short)}${T[open1].concept ? ` <a class="learn" href="${kbHref(T[open1].concept)}" target="_blank" rel="noopener">${esc(seeKb)} <span aria-hidden="true">↗</span></a>` : ''}</p>` : ''}</div>`;
+  /* 用語：直接在句子裡畫底線，點了出小說明，完整的再去知識庫。長的先比；同一個畫面同一個詞只畫一次 */
+  let ttSeen = new Set(), ttRe = null, ttKey = null;
+  function tt(text) {
+    const T = (window.V3L || {}).terms || {}; if (!text) return '';
+    if (!ttRe) { ttKey = new Map(Object.keys(T).filter(k => k !== 'PM').flatMap(k => [k].concat(T[k].also || []).map(n => [n, k])));
+      if (!ttKey.size) return esc(text);
+      ttRe = new RegExp([...ttKey.keys()].sort((a, b) => b.length - a.length).map(n => { const q = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return /^[\x20-\x7e]+$/.test(n) ? `(?<![A-Za-z])${q}(?![A-Za-z])` : q }).join('|'), 'g') }
+    let out = '', at = 0;
+    for (const m of String(text).matchAll(ttRe)) { const k = ttKey.get(m[0]); out += esc(text.slice(at, m.index)); at = m.index + m[0].length; if (ttSeen.has(k)) out += esc(m[0]); else { ttSeen.add(k); out += btn(esc(m[0]), {ui: 'term', k}, 'tm') } }
+    return out + esc(text.slice(at));
   }
   const dock = h => `<div class="dock">${h}</div>`;
   const warnNew = '<p class="miss" role="status">目前的進度會不見。再按一次才開始。</p>';
@@ -809,6 +813,7 @@
     if (x.kind === 'solved') return T.solved(E ? E.name : nm || srcName(x.src));
     if (x.kind === 'bite') return E ? T.bite(E.name) : T.waited(nm);
     if (x.kind === 'event') return T.event(E ? E.name : nm);
+    if (x.kind === 'late') return hasKey(O, 'rushLate') ? O.rushLate(C(x.src).name) : srcName(x.src);
     if (x.kind === 'upkeep') return T.upkeep(nm);
     if (x.kind === 'gate') return X().gate.title;
     return x.src === 'spared' ? T.spared : srcName(x.src);
@@ -842,25 +847,27 @@
       const wait = new Set(w.wait || []), list = w.have.concat((w.wait || []).filter(id => !w.have.includes(id))), max = w.need.broken, used = v.rl ? w.broken : (q ? q.broken.have : 0), WD = pickKey(U(), 'winDrop') || {};
       const slots = Array.from({length: Math.max(w.need.flow, list.length)}, (_, i) => { const id = list[i]; return id ? `<li class="${wait.has(id) ? 'wait' : 'ok'}" title="${esc(C(id).name)}">${wait.has(id) ? '⏱' : '✓'}<span class="sr">${esc(C(id).name)}</span></li>` : '<li></li>' }).join('');
       const drop = (w.drop || []).map(d => { const fn = pickKey(WD, d.why); return fn ? `<li>${esc(fn(C(d.id).name))}</li>` : '' }).join('');
-      goal = `<article class="pn goal3"><div class="g1"><strong class="${w.have.length >= w.need.flow ? 'ok' : 'wn'}">${w.have.length}／${w.need.flow}</strong><span>${esc(T1.storyTitle || G.story)}</span><ol class="sl3">${slots}</ol></div>${wait.size ? `<p class="mu">${esc(G.wait)}：${[...wait].map(id => esc(C(id).name)).join('、')}</p>` : ''}${drop ? `<ul class="mu">${drop}</ul>` : ''}<div class="g1"><strong class="${used ? 'rd' : 'mu'}">${used}／${max}</strong><span>${esc(G.broken)}</span><ol class="sl3" role="img" aria-label="${esc(G.left(Math.max(0, max - used)))}">${Array.from({length: max}, (_, i) => `<li class="${i < used ? 'x' : ''}">${i < used ? '✕' : ''}</li>`).join('')}</ol></div></article>`;
+      const h = v.health, HT = tx('health'), D = v.dues || [], bad = D.filter(d => d.st === 'broken' || (d.st === 'freed' && d.why === 'over')), free = D.filter(d => d.st === 'freed' && d.why !== 'over'), dueList = bad.length || free.length ? `<ul class="mu">${bad.length ? `<li class="rd">${esc(dueNames(bad))}</li>` : ''}${free.length ? `<li>${esc(dueNames(free))}</li>` : ''}</ul>` : '';
+      goal = `<article class="pn goal3"><div class="g1"><b class="${w.have.length >= w.need.flow ? 'ok' : 'wn'}">${esc(flowTxt(w.have.length, w.need.flow, true))}</b><ol class="sl3">${slots}</ol></div>${wait.size ? `<p class="mu">${esc(G.wait)}：${[...wait].map(id => esc(C(id).name)).join('、')}</p>` : ''}${drop ? `<ul class="mu">${drop}</ul>` : ''}<div class="g1"><strong class="${used ? 'rd' : 'mu'}">${used}／${max}</strong><span>${esc(G.broken)}</span><ol class="sl3" role="img" aria-label="${esc(G.left(Math.max(0, max - used)))}">${Array.from({length: max}, (_, i) => `<li class="${i < used ? 'x' : ''}">${i < used ? '✕' : ''}</li>`).join('')}</ol></div>${dueList}${v.ch && v.vol || h ? `<div class="g2">${v.ch && v.vol ? `<span data-testid="okr-vol"><b class="${v.vol.n >= v.vol.max ? 'rd' : ''}">${esc(tx('strip').vol(v.vol.n, v.vol.max))}</b>${info(tx('strip').volTip)}</span>` : ''}${h ? `<span data-testid="okr-health"><b class="${h.lv === 'bad' ? 'rd' : ''}">${esc(`${HT.title}：${HT.lv[h.lv]}`)}</b>${info(`${h.parts.filter(p => p.bad || (p.id === 'debt' && p.n)).map(p => HT[p.id](p.n)).join('・')}。${HT.tip(met(h.hit))}`.replace(/^。/, ''))}</span>` : ''}</div>` : ''}</article>`;
     }
     const near = v.metrics.find(danger), warn = near && T1.headDanger ? `<p class="chip r near">${mic(near.id, 18)}${esc(T1.headDanger(met(near.id)))}</p>` : '';
     const big = v.metrics.filter(main).map(x => { const g = x.goal, t = g == null ? '' : x.v > g ? T2.above && T2.above(x.v - g, g) : x.v < g ? T2.below && T2.below(g - x.v, g) : T2.atGoal && T2.atGoal(g);
-      return `<article class="pn kp3 k-${x.id}" id="kpi-${x.id}"><h3>${mic(x.id, 40)}<span>${esc(met(x.id))}</span><b>${x.v}</b></h3>${t ? `<p class="${x.v >= g ? 'ok' : 'wn'}">${esc(t)}</p>` : ''}${spark(v, x.id, met(x.id), L, 100, x.fail, g)}</article>` }).join('');
-    const small = v.metrics.filter(x => !main(x)).map(x => `<article class="pn ks3 k-${x.id}${danger(x) ? ' bad' : ''}" id="kpi-${x.id}"><h3>${mic(x.id, 32)}<span>${esc(met(x.id))}</span><b>${x.v}</b></h3><p class="${danger(x) ? 'rd' : 'mu'}">${esc(danger(x) ? (T3.nearFail ? T3.nearFail(x.v - x.fail) : '') : T3.safe || '')}</p>${spark(v, x.id, met(x.id), L, 100, x.fail, null)}</article>`).join('')
-      + `<article class="pn ks3 k-debt" id="kpi-debt"><h3>${mic('debt', 32)}<span>${esc(DEBT().name)}</span><b>${v.debt.all}</b></h3><p class="${v.debt.all ? 'wn' : 'mu'}">${esc(v.debt.all && T3.debtCost ? T3.debtCost(v.debt.all) : '')}</p>${spark(v, 'debt', DEBT().name, L, Math.max(window.V3D.debt.max, v.debt.all), null, null)}</article>`;
+      return `<article class="pn kp3 k-${x.id}" id="kpi-${x.id}"><h3>${mic(x.id, 40)}<span>${tt(met(x.id))}</span><b>${x.v}</b></h3>${t ? `<p class="${x.v >= g ? 'ok' : 'wn'}">${esc(t)}</p>` : ''}${spark(v, x.id, met(x.id), L, 100, x.fail, g)}</article>` }).join('');
+    const small = v.metrics.filter(x => !main(x)).map(x => `<article class="pn ks3 k-${x.id}${danger(x) ? ' bad' : ''}" id="kpi-${x.id}"><h3>${mic(x.id, 32)}<span>${tt(met(x.id))}</span><b>${x.v}</b></h3><p class="${danger(x) ? 'rd' : 'mu'}">${esc(danger(x) ? (T3.nearFail ? T3.nearFail(x.v - x.fail) : '') : T3.safe || '')}</p>${spark(v, x.id, met(x.id), L, 100, x.fail, null)}</article>`).join('')
+      + `<article class="pn ks3 k-debt" id="kpi-debt"><h3>${mic('debt', 32)}<span>${tt(DEBT().name)}</span><b>${v.debt.all}</b></h3><p class="${v.debt.all ? 'wn' : 'mu'}">${esc(v.debt.all && T3.debtCost ? T3.debtCost(v.debt.all) : '')}</p>${spark(v, 'debt', DEBT().name, L, Math.max(window.V3D.debt.max, v.debt.all), null, null)}</article>`;
     const ss = Object.keys(L).map(Number).filter(n => n <= v.sprint).sort((a, b) => a - b);
     const table = ss.length ? `<details class="tbl" data-id="okr-tbl"${open.has('okr-tbl') ? ' open' : ''}><summary class="fold"><span>${esc(G.table)}</span><span aria-hidden="true">▾</span></summary><table class="okrh"><thead><tr><th scope="col"></th>${ss.map(n => `<th scope="col">S${n}</th>`).join('')}</tr></thead><tbody>${v.metrics.map(m => `<tr><th scope="row">${esc(met(m.id))}</th>${ss.map(n => `<td>${L[n][m.id] == null ? '' : L[n][m.id]}</td>`).join('')}</tr>`).join('')}</tbody></table></details>` : '';
     const gate1 = q && v.sprint === v.gateAt ? `<article class="pn gatebox"><h3>${esc(gateWhen(v))}</h3>${reqList(v)}</article>` : '';
-    return `<div class="dash okr-dashboard" data-testid="okr-dashboard">${warn}${layer(2, T2.title, big)}${layer(1, T1.title, goal)}${layer(3, T3.title, small)}${layer(4, T4.title, gate1 + newsList(v))}${table}${terms('okr', chanName('okr', v), ...v.metrics.map(m => met(m.id)), DEBT().name)}</div>`;
+    return `<div class="dash okr-dashboard" data-testid="okr-dashboard">${warn}${layer(2, T2.title, big)}${layer(1, T1.title, goal)}${layer(3, T3.title, small)}${layer(4, T4.title, gate1 + newsList(v))}${table}</div>`;
   }
 
   /* 私訊內容：這個人問過的、插播時講過的、你回了什麼，加上他提的需求。全部從決策紀錄重建，重新整理也在 */
   function talkLog(v, id) {
     const L = [], om = v.omen && (X().omens || {})[v.omen.id], H = (v.hist || []).slice().sort((a, b) => a.sprint - b.sprint);
     const chEv = (window.V3 && V3.chain && V3.chain.events) || {};
+    const nth = {};
     for (const h of H) {
-      for (const x of h.dm || []) if (x.who === id) { L.push({s: h.sprint, src: 'dm', me: true, t: C(x.card).name}); for (const t of dmReply(x, id)) L.push({s: h.sprint, src: 'dm', t}) }
+      for (const x of h.dm || []) if (x.who === id) { const b = x.role + !!x.ok, k = nth[b] || 0; nth[b] = k + 1; L.push({s: h.sprint, src: 'dm', me: true, t: C(x.card).name}); for (const t of dmReply(x, id, k)) L.push({s: h.sprint, src: 'dm', t}) }
       const p = h.push; if (p) { const drop = pushDrop(v, p.card), d = drop && line(drop), from = d ? d.who : p.who; if (from === id && d) L.push({s: h.sprint, src: 'huddle', t: d.text}); if (p.who === id) { L.push({s: h.sprint, src: 'huddle', me: true, t: pushSay(p)}); const re = (PU().re[id] || {})[p.power === 'later' || p.opt === 'later' ? 'later' : p.power]; if (re) L.push({s: h.sprint, src: 'huddle', t: line(re).text}) } }
       for (const e of h.events || (h.event ? [h.event] : [])) {
         const ev = e && events()[e.id]; if (!ev) continue;
@@ -878,7 +885,7 @@
     return L.map((x, i) => { const day = x.s + x.src, n = L[i + 1], last = !n || !!n.me !== !!x.me || n.s + n.src !== day || !!n.ev, head = day === was ? '' : `<p class="dy5">${esc(U().sprint(x.s))}${x.src && hasKey(src, x.src) ? ` ${esc(src[x.src])}` : ''}</p>`; was = day;
       if (x.ev) return `${head}<article class="ev5 ${x.ev.lv}">${has(x.ev.art) ? `<img src="${ART}${x.ev.art}.webp" alt="">` : ''}<p><b>${esc(((D.mood || {})[x.ev.lv] || {}).icon || '')} ${esc(D.moodEv || '')}</b>${esc(x.ev.name)}</p></article>`;
       const av = last ? face(x.me ? 'pm' : id, 32, x.me ? 'neutral' : rp.mood) : '<i class="gap5"></i>';
-      return `${head}<div class="ms5${x.me ? ' me5' : ''}">${x.me ? '' : av}<p class="bub${x.me ? ' mine' : ''}">${esc(x.t)}</p>${x.me ? av : ''}</div>` }).join('') };
+      return `${head}<div class="ms5${x.me ? ' me5' : ''}">${x.me ? '' : av}<p class="bub${x.me ? ' mine' : ''}">${x.me ? esc(x.t) : tt(x.t)}</p>${x.me ? av : ''}</div>` }).join('') };
   /* 主管私訊（跟頻道同層切換）：先選一張卡預覽，不扣次數；按送出才扣。默契三級，不寫數字 */
   function dmWin(v, id) {
     const p = v.people.find(x => x.id === id) || {}, rp = rapportOf(p), IDM = IMM().dm || {}, M = (IDM.mood || {})[rp.key] || {}, free = dmFree(v);
@@ -900,20 +907,33 @@
         const send = `${ico('nav-share')}<span class="sr">${esc(IDM.send ? IDM.send(v.dm.left, v.dm.max) : '')}</span>`;
         composer = `<header><b>${esc(IDM.pickShort || IDM.pickTitle || '')}</b><span class="mu">${esc(IDM.freeNote ? IDM.freeNote(v.dm.same || 3) : '')}</span></header><div class="cs4" data-keep="cs4">${chips}</div>${cur
           ? `<div class="in5 on5"><span class="dm-preview-txt">${esc(IDM.previewCard ? IDM.previewCard(C(cur).name) : C(cur).name)}</span>${btn(`<span aria-hidden="true">✕</span><span class="sr">${esc(IDM.cancel || '')}</span>`, {ui: 'dm-cancel', who: id}, 'cx5')}${btn(send, {a: 'dm', card: cur, who: id}, 'snd5')}</div>`
-          : `<div class="in5"><span class="mu">${esc(IDM.previewIdle || '')}</span><button type="button" class="snd5" disabled>${ico('nav-share')}</button></div>`}`;
+          : `<div class="in5"><span class="mu">${esc(IDM.previewIdle || '')}</span><button type="button" class="snd5" disabled aria-label="${esc(IDM.send ? IDM.send(v.dm.left, v.dm.max) : '')}">${ico('nav-share')}</button></div>`}`;
       }
       composer = `<div class="cp5 dm-composer">${composer}</div>`;
     }
     const offers = his.length ? `<details class="dm-offers" data-id="dm-offers"${open.has('dm-offers') ? ' open' : ''}><summary>${esc(U().asked)}<b>${his.length}</b><i aria-hidden="true">▾</i></summary><div class="dm-offer-list">${his.map(c => btn(`${esc(C(c.id).name)}<small>${c.sp} SP</small>`, {ui: 'ticket', id: c.id}, 'ofr')).join('')}</div></details>` : '';
-    const left = v.ch && v.dm && v.dm.max ? `<b class="dm-left-mob" data-testid="dm-left">${esc(IDM.leftTag ? IDM.leftTag(v.dm.left, v.dm.max) : `${v.dm.left}/${v.dm.max}`)}</b>` : '';
-    const sw = team(v).map(w => { const q = v.people.find(x => x.id === w) || {}; return btn(`${face(w, 40, rapportOf(q).mood)}${light(free)}<span class="sr">${esc(cast(w).name)}</span>${dmUnread(v, w) ? '<i class="dot" aria-hidden="true"></i>' : ''}`, {ui: 'dm', id: w}, w === id ? 'on' : '').replace('<button', `<button aria-current="${w === id ? 'page' : 'false'}"`) }).join('');
+    const left = v.ch && v.dm && v.dm.max ? `<b class="dm-left-mob" data-testid="dm-left">${esc(IDM.leftTag ? IDM.leftTag(v.dm.left, v.dm.max) : `${v.dm.left}／${v.dm.max}`)}</b>` : '';
+    const sw = team(v).map(w => { const q = v.people.find(x => x.id === w) || {}; return btn(`${face(w, 40, rapportOf(q).mood)}${light(free)}<span>${esc(cast(w).name)}</span>${dmUnread(v, w) ? '<i class="dot" aria-hidden="true"></i>' : ''}`, {ui: 'dm', id: w}, w === id ? 'on' : '').replace('<button', `<button aria-current="${w === id ? 'page' : 'false'}"`) }).join('');
     return `<div class="chat dm-panel" data-testid="chat" data-who="${esc(id)}"><nav class="who5 sw3" data-testid="who5">${sw}</nav>
-      <section class="dmL">${bodyPic(v, id)}<header class="dmhd"><div class="dmn"><small>${esc(cast(id).role)}</small><h1 tabindex="-1">${esc(cast(id).name)}</h1></div><div class="rp5" data-testid="rapport" data-level="${rp.lv}"><span class="tg5 ${rp.cls}">${esc(M.label || '')}</span>${moodSteps(rp)}</div><p class="stt3 ${free ? 'go' : 'no'}">${light(free)}<span>${esc(dmState(v))}</span>${left}</p></header></section>
+      <section class="dmL">${bodyPic(v, id)}<header class="dmhd"><div class="dmn"><small>${esc(cast(id).role)}</small><h1 tabindex="-1">${esc(cast(id).name)}</h1></div><div class="rp5" data-testid="rapport" data-level="${rp.lv}"><span class="tg5 ${rp.cls}">${esc(M.label || '')}</span>${moodSteps(rp, id)}</div><p class="stt3 ${free ? 'go' : 'no'}">${light(free)}<span>${esc(dmState(v))}</span>${left}</p></header></section>
       <section class="dmR"><div class="dm-log log5">${L.length ? logRows(L, id, rp) : `<p class="hint">${esc(tx('noChat') || IDM.empty)}</p>`}${dmKbTip(v, id, p)}</div>${offers}${composer}</section>${btn(`<span aria-hidden="true">✕</span><span class="sr">${esc((IMM().settings || {}).close || '')}</span>`, {ui: 'unchat', id}, 'x5')}</div>`;
   }
+  const tpop = document.body.appendChild(Object.assign(document.createElement('div'), {id: 'tpop'})); tpop.setAttribute('role', 'dialog'); tpop.hidden = true;
+  let tpopBy = null;
+  function openTerm(b) {
+    const T = (window.V3L || {}).terms || {}, N = window.CONCEPTS || {}, k = b.dataset.k, was = tpopBy === b; closeTerm(); if (was) return;
+    const link = id => `<a href="${kbHref(id)}" target="_blank" rel="noopener">${esc(pickKey(U(), 'seeKb') || tx('menu').learn)} <span aria-hidden="true">↗</span></a>`;
+    const item = (name, short, id) => `<b>${esc(name)}</b>${short ? `<p>${esc(short)}</p>` : ''}${id ? link(id) : ''}`;
+    tpop.innerHTML = k ? item(k, T[k].short, T[k].concept) : String(b.dataset.kb).split(',').map(id => item(N[id], (Object.values(T).find(t => t.concept === id) || {}).short, id)).join('');
+    tpop.setAttribute('aria-label', k || b.textContent); tpop.hidden = false; tpopBy = b; term = '1'; b.setAttribute('aria-expanded', 'true');
+    const r = b.getBoundingClientRect(), w = tpop.offsetWidth, h = tpop.offsetHeight, up = r.top - h - 8;
+    tpop.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + Math.min(r.width, 160) / 2 - w / 2)) + 'px';
+    tpop.style.top = (up > 12 ? up : Math.min(innerHeight - h - 12, r.bottom + 8)) + 'px';
+  }
+  document.addEventListener('scroll', () => closeTerm(), true);
   const chatBox = document.body.appendChild(Object.assign(document.createElement('div'), {id: 'chats'}));
   function drawChats() { chatBox.innerHTML = '' }
-  const isSettle = x => x && (x.kind === 'upkeep' || ['drift', 'expect', 'custom'].includes(x.src));
+  const isSettle = x => x && (['upkeep', 'late'].includes(x.kind) || ['drift', 'expect', 'custom'].includes(x.src));
   const settleLabel = () => U().roundSettle || '';
   const isBufNoEv = x => x && x.kind === 'saved' && !x.event && x.why && x.why.kind === 'buffer';
   /* 一輪一張：規則的通知在前，本機記的攻防回應、連動接在後面，每輪結算分開列 */
@@ -937,17 +957,12 @@
   const meetReplies = (v, only) => dailyItems(v).map((it, k) => ({it, k})).filter(({it, k}) => it.pick == null && picks[k] != null && (only === 'h' ? it.huddle : only === 'rest' ? !it.huddle : true)).map(({it, k}) => { const o = dailyCard(v, it).opts[picks[k]], x = o && o.re && line(o.re); return x ? {kind: 'reply', html: `<b class="mn-src">${esc(cast(x.who).name)}</b><span data-testid="meet-response">${esc(x.text)}</span>`} : null }).filter(Boolean);
   /* 必修 2：上一輪的決定這一輪才回來的結果（上線結果、炸開、客戶等太久），另外一張卡，不接在 Huddle 回答後面 */
   const lateNews = (v, x) => !!v && v.rl && x.sprint === v.sprint && !!x.from && x.from.sprint < v.sprint && ['result', 'bug', 'bite'].includes(x.kind) && Object.values(x.fx || {}).some(Boolean);
-  const lastRelCard = v => {
-    if (tut || !v.rl) return ''; const L = (v.news || []).filter(x => lateNews(v, x)); if (!L.length) return '';
-    const T = pickKey(IMM().meet || {}, 'lastRel'), fxs = f => `<span class="sr">${esc(effects(f))}</span>${fxChips(f)}`;
-    return `<section class="last-rel" data-testid="last-release">${T ? `<h2>${esc(T)}</h2>` : ''}${L.map(x => { const why = fromText(x.from); return `<p class="lr-row" data-card="${esc(x.card || '')}"><b class="mn-src">${esc(newsTitle(x))}</b><span class="mn-fx">${fxs(x.fx)}</span>${why ? `<small class="lr-why">${esc(why)}</small>` : ''}</p>` }).join('')}</section>`;
-  };
   const meetNoticeBar = () => {
     if (!meetNotice.length) return '';
     const reps = meetNotice.filter(x => x.kind === 'reply'), fxs = meetNotice.filter(x => x.kind !== 'reply'), shown = reps.concat(fxs.slice(0, 2)), rest = fxs.length - Math.min(2, fxs.length);
     const moreFn = pickKey(U(), 'toastMore'), moreTxt = rest > 0 && typeof moreFn === 'function' ? moreFn(rest) : '';
     const moreBtn = moreTxt ? `<button type="button" class="mn-more" data-ui="chan" data-id="okr">${esc(moreTxt)}</button>` : '';
-    return `<div class="meet-notice" role="status" data-testid="meet-notice">${shown.map((x, i) => `<p class="mn-row mn-${esc(x.kind)}"${x.kind === 'reply' ? '' : ' data-testid="meet-delta"'}>${x.html}${i === shown.length - 1 ? moreBtn : ''}</p>`).join('')}</div>`;
+    return `<div class="meet-notice" role="status" data-testid="meet-notice">${shown.map((x, i) => `<div class="mn-row mn-${esc(x.kind)}"${x.kind === 'reply' ? '' : ' data-testid="meet-delta"'}>${x.html}${i === shown.length - 1 ? moreBtn : ''}</div>`).join('')}</div>`;
   };
   /* 這一輪的畫面：開會和排卡用整個工作區；Daily、Release、Review、發布檢查是會議 */
   function scene(v) {
@@ -1089,6 +1104,7 @@
   /* 別的分頁有更新的進度：停手，給一個載入最新進度的按鈕（文字缺鍵就只用「繼續」） */
   const staleBar = () => { const R = IMM().resume || {}; return `<div class="stale-tab" role="alert" data-testid="stale-tab">${R.stale ? `<p>${esc(R.stale)}</p>` : ''}${btn(esc(R.latest || (IMM().home || {}).cont || U().cont), {ui: 'latest'}, 'gbtn cta')}</div>` };
   function render(top) {
+    closeTerm(); ttSeen = new Set();
     uiSave();
     const a = document.activeElement, keep = a && app.contains(a) ? [...a.attributes].filter(x => x.name.startsWith('data-')).map(x => `[${x.name}="${x.value}"]`).join('') : '';
     const was = app.dataset.phase, at0 = {}, ev0 = app.querySelector('.evs'), evX = ev0 ? ev0.scrollLeft : 0; for (const e of app.querySelectorAll('[data-keep]')) at0[e.dataset.keep] = [e.scrollTop, e.scrollLeft];
@@ -1155,11 +1171,11 @@
         };
         const isChoiceAct = ['opt', 'release', 'stop', 'go'].includes(a.a);
         const srcList = now0.rl ? added : (r.ev || []).filter(e => e.t === 'fx');
-        const choiceMap = new Map(), otherMap = new Map(), settleFx = {}; let hasUnknown = false;
+        const choiceMap = new Map(), otherMap = new Map(), lateL = []; let hasUnknown = false;
         for (const x of srcList) {
           const fx = x.fx || {}; if (!Object.values(fx).some(Boolean)) continue;
-          if (now0.phase === 'daily' && lateNews(now0, x)) continue;   /* 必修 2：放在 Daily 的「上一輪上線的結果」卡 */
-          if (isSettle(x)) { for (const [k, n] of Object.entries(fx)) settleFx[k] = (settleFx[k] || 0) + n; continue }
+          if (isSettle(x)) continue;   /* 每輪結算只放 OKR */
+          if (now0.phase === 'prep' && lateNews(now0, x)) { lateL.push({kind: 'late', html: `<b class="mn-src">${esc(newsTitle(x))}</b><span class="sr">${esc(effects(fx))}</span><span class="mn-fx" aria-hidden="true">${now0.metrics.map(m => fx[m.id] ? `<span>${mic(m.id, 18)}${num(fx[m.id])}</span>` : '').join('')}</span>`}); continue }   /* 上一輪上線的結果：一句提示，全文在 OKR */
           if (!hasKnownSrc(x)) { hasUnknown = true; continue }
           const isChoice = now0.rl ? x.kind === 'choice' : x.by === 'opt';
           const lbl = now0.rl ? newsTitle(x) : (isChoice ? U().choice(srcName(x.src)) : srcName(x.src));
@@ -1169,8 +1185,6 @@
         const choiceL = [], otherL = [];
         for (const [lbl, fx] of choiceMap) { const s = fxLine(fx); if (s) choiceL.push({kind: 'choice', html: `<b class="mn-src">${esc(lbl)}</b><span class="mn-fx">${s}</span>`}) }
         for (const [lbl, fx] of otherMap) { const s = fxLine(fx); if (s) otherL.push({kind: 'other', html: `<b class="mn-src">${esc(lbl)}</b><span class="mn-fx">${s}</span>`}) }
-        const endStr = fxLine(settleFx);
-        if (endStr) otherL.push({kind: 'settle', html: (settleLabel() ? `<b class="mn-src">${esc(settleLabel())}</b>` : '') + `<span class="mn-fx">${endStr}</span>`});
         if (hasUnknown && !choiceMap.size && !otherMap.size && !isChoiceAct) {
           const unkFx = {}; for (const x of srcList) if (!isSettle(x) && !hasKnownSrc(x)) for (const [k, n] of Object.entries(x.fx || {})) unkFx[k] = (unkFx[k] || 0) + n;
           const uStr = fxLine(unkFx); if (uStr) otherL.push({kind: 'other', html: `<span class="mn-fx">${uStr}</span>`});
@@ -1178,11 +1192,11 @@
         for (const x of added) if (['calm', 'solved', 'saved'].includes(x.kind)) otherL.push({kind: 'good', html: `<b class="mn-src">${isBufNoEv(x) ? '' : '✓ '}${esc(newsTitle(x))}</b>`});
         const inM = inMeet(now0);
         if (!inM && clueKeys(now0).some(k => !clueKeys(before).includes(k))) otherL.push({kind: 'good', html: `${ico('sl-saved')}<b class="mn-src">${esc(tx('toast').clue)}</b>`});
-        const items = choiceL.length && otherL.length ? [choiceL[0], otherL[0], ...choiceL.slice(1), ...otherL.slice(1)] : choiceL.concat(otherL);
-        if (inM) { meetNotice = items; toastLines = [] }
+        const items = lateL.length ? lateL.concat(choiceL, otherL) : choiceL.length && otherL.length ? [choiceL[0], otherL[0], ...choiceL.slice(1), ...otherL.slice(1)] : choiceL.concat(otherL);
+        if (inM) { meetNotice = now0.result ? [] : items; toastLines = [] }   /* 結果畫面：影響寫在各張卡上 */
         else if (items.length) {
           const rest = items.length - 1, moreFn = pickKey(U(), 'toastMore'), moreTxt = rest > 0 && typeof moreFn === 'function' ? moreFn(rest) : '';
-          toastLines = [items[0].html + (moreTxt ? `<span class="toast-more">・${esc(moreTxt)}</span>` : '')];
+          toastLines = [(lateL.length ? '<i data-late></i>' : '') + items[0].html + (moreTxt ? `<span class="toast-more">・${esc(moreTxt)}</span>` : '')];
         }
       }
     }
@@ -1230,9 +1244,7 @@
   };
   const closeTerm = () => {
     if (!term) return false;
-    term = '';
-    document.querySelectorAll('.terms > p').forEach(p => p.remove());
-    document.querySelectorAll('.terms button[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    term = ''; tpop.hidden = true; if (tpopBy) { tpopBy.setAttribute('aria-expanded', 'false'); if (tpop.contains(document.activeElement)) tpopBy.focus() } tpopBy = null;
     return true;
   };
   document.addEventListener('keydown', e => {
@@ -1241,7 +1253,7 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest && e.target.closest('#app [data-ui=fin-next]')) { e.preventDefault(); advanceFinale() }
   });
   document.addEventListener('click', e => {
-    if (term && !e.target.closest('.terms')) closeTerm();
+    if (term && !e.target.closest('#tpop, .tm')) closeTerm();
     const kbLink = e.target.closest('a[href]');
     if (kbLink && /^(?:learn|graph)\.html(?:$|[?#])/.test(kbLink.getAttribute('href') || '')) {
       try {
@@ -1257,7 +1269,7 @@
     if (!b || b.disabled) return;
     const d = b.dataset;
     if ((d.a || ['say', 'ship', 'send', 'go', 'skip', 'huddled', 'restart'].includes(d.ui)) && (staleTab || otherTab())) { staleTab = true; return render(true) }   /* 別的分頁有新進度：這裡不能再選，先載入最新 */
-    if (d.a === 'prep-done' && !prepAsk && prepWarn(V3.view(S))) { sfx('click'); prepAsk = true; return render(true) }   /* 必修 3：第一次按先提醒，再按一次才進排卡 */
+    if (d.a === 'prep-done' && !prepAsk && prepWarn(V3.view(S)).length) { sfx('click'); prepAsk = true; return render(true) }   /* 必修 3：第一次按先提醒，再按一次才進排卡 */
     if (d.a) { const a = {a: d.a}; if (d.i != null) a.i = +d.i; if (d.stop != null) a.stop = +d.stop; if (d.card) a.card = d.card; if (d.who) a.who = d.who; if (d.id) a.id = d.id; return act(a) }
     note = '';
     if (d.ui === 'say') { sfx('card'); const v = V3.view(S), i = +d.i;
@@ -1297,7 +1309,7 @@
     if (d.ui === 'resume') { sfx('click'); resumeSave(); return render(true) }
     if (d.ui === 'latest') { sfx('click'); if (!resumeSave()) toHome(); return render(true) }   /* 別的分頁已經重新開始：沒有存檔就回首頁 */
     if (d.ui === 'restart') { sfx('click'); if (window.v3Save) v3Save.clear(); toHome(); return render(true) }
-    if (d.ui === 'term') { sfx('click'); term = term === d.w + ':' + d.k ? '' : d.w + ':' + d.k }
+    if (d.ui === 'term') { sfx('click'); return openTerm(e.target.closest('.tm')) }
     if (d.ui === 'ticket') { sfx('card'); return openTicket(d.id) }
     if (d.ui === 'plan-view') { sfx('click'); planView = d.v || 'list'; return render() }
 

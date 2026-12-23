@@ -3,7 +3,7 @@
    網址加 #qa 才會出現右下角的 QA 面板：看真相、跳輪、指定事件、重播。QA 面板會劇透，一般玩家看不到。
    重現碼＝{v, seed, pick, acts}：同一版規則下，照 acts 重播一定走到同一步。S.hist0 由 rules.js 記錄。 */
 (function (root) {
-  const VER = 9, V = () => root.V3, T = () => root.V3T || {}, view = () => root.v3View;
+  const VER = 10, V = () => root.V3, T = () => root.V3T || {}, view = () => root.v3View;
   const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))), un64 = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
   const pickOf = S => Object.assign({}, S.pick, S.tut ? {mode: 'tut'} : {});
 

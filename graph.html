@@ -49,7 +49,8 @@ header{flex:none;border-bottom:1px solid var(--border);background:var(--chrome);
 .btn.ghost:hover{background:var(--surface-hi);border-color:rgba(255,255,255,.38);color:var(--ink)}
 .btn.ghost:active{transform:translateY(2px);box-shadow:0 1px 0 #090E18}
 .btn:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.chipf:focus-visible,.nd:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.back{width:44px;min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1;border-radius:11px;flex:none}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-right:8px;color:var(--gold);font-size:15px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none}
+.back:hover{color:#FFE192}
 .tabs{display:flex;gap:0;flex:none;background:var(--surface);border:1.5px solid var(--border-hi);border-radius:11px;overflow:hidden}
 .tabs .btn{border:0;border-radius:0;padding:0 14px;min-height:44px;background:transparent;color:var(--mute);font-weight:800;box-shadow:none;white-space:nowrap}
 .tabs .btn:hover{background:var(--surface2);color:var(--ink)}
@@ -159,7 +160,7 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
   header{padding:5px 10px}
   .em,.m-long{display:none}
   .bar{gap:6px}
-  .bar h1{font-size:15px;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:0}
+  .bar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.back{margin-right:auto}
   #q{order:9;flex:1 1 100%;width:100%}
   .tabs .btn,#mode{padding:0 10px;font-size:13px}
   .filters{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}
@@ -171,7 +172,7 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="btn ghost back" href="v3.html" aria-label="回到遊戲" title="回到遊戲"><span aria-hidden="true">←</span></a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button" aria-label="看清單，切換為清單檢視">看清單</button></div></header>
+<header><div class="bar"><a class="back" href="v3.html" aria-label="回到遊戲"><span aria-hidden="true">‹ </span>回到遊戲</a><h1>PM 知識庫</h1><nav class="tabs" aria-label="瀏覽模式"><a class="btn ghost" href="learn.html"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn" href="graph.html" aria-current="page"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav><input id="q" type="search" placeholder="搜尋概念" aria-label="搜尋概念"><button class="btn ghost" id="mode" type="button" aria-label="看清單，切換為清單檢視">看清單</button></div></header>
 <div class="filters" id="filters" role="group" aria-label="領域篩選"></div>
 <main>
   <svg id="svg" role="img" aria-label="知識圖譜，另有清單模式可用鍵盤瀏覽">
@@ -212,7 +213,7 @@ function start() {
     document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button) return; const h = a.getAttribute('href') || '';
       if (h === (document.querySelector('header .back').getAttribute('href'))) { e.preventDefault(); if (FROM && history.length <= 1) { try { window.close() } catch (x) {} } setTimeout(() => { location.href = (document.querySelector('header .back').getAttribute('href')) + '?resume=1' }, 150); return }
       if (FROM && /^(?:#|(?:learn|graph)\.html(?:$|#))/.test(h)) { const to = h.replace(/^(learn|graph)\.html/, '$1.html?from=game'); if (a.target || e.ctrlKey || e.metaKey || e.shiftKey) a.setAttribute('href', to); else { e.preventDefault(); location.replace(to) } } }, true) }   /* 不留上一頁：瀏覽器只讓沒有上一頁的分頁自己關掉 */
-  { let home = 'v3.html'; try { if (sessionStorage.getItem('twpg-game') === 'index.html') home = 'index.html' } catch (e) {} const bk = document.querySelector('header .back'); bk.href = home; bk.title = '回到遊戲'; bk.setAttribute('aria-label', '回到遊戲') }
+  { let home = 'v3.html'; try { if (sessionStorage.getItem('twpg-game') === 'index.html') home = 'index.html' } catch (e) {} const bk = document.querySelector('header .back'); bk.href = home; bk.setAttribute('aria-label', '回到遊戲') }
   const read = new Set(meta().read);
   /* 邊去重：同對節點先收 pre（先備實線：先備 a → 目標 b），已存在就不疊畫 see（相關虛線）或雙向重複邊 */
   const E = [], seenEdge = new Set(), eKey = (a, b) => a < b ? a + ':' + b : b + ':' + a;
