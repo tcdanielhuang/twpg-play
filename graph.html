@@ -10,7 +10,7 @@
 <style>
 :root{
   color-scheme:dark;
-  --bg:#0E1522;--surface:#162033;--surface2:#1F2D45;--surface-hi:#273854;--chrome:#0B111C;
+  --bg:#0E1522;--surface:#172236;--surface2:#213049;--surface-hi:#2B3D5B;--chrome:#0B111C;
   --border:rgba(205,224,250,.16);--border-hi:rgba(205,224,250,.32);
   --ink:#F2F6FC;--mute:#BACCE2;--mute-dis:#A0B5CE;
   --accent:#38A3C7;--accent-bg:#102B3D;--accent-ink:#AEEBFF;
@@ -137,7 +137,7 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
 .links button:hover{background:var(--surface-hi);color:#fff}
 
 #list{position:absolute;inset:0;overflow:auto;padding:12px max(3vw,12px) 80px;background:var(--bg);overflow-wrap:break-word;z-index:2}
-#list details{margin:8px 0;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:4px 14px}
+#list details{margin:8px 0;background:var(--surface);border:1.5px solid transparent;border-radius:14px;padding:4px 14px}
 #list summary{cursor:pointer;font-weight:900;font-size:16px;min-height:46px;display:flex;align-items:center;list-style:none;gap:8px}
 #list summary::-webkit-details-marker{display:none}
 #list summary::before{content:'▸';color:var(--gold);font-size:13px}
@@ -207,6 +207,11 @@ function start() {
   const L = window.V3L || {};
   [L.cards, L.events, L.general].forEach(s => s && Object.values(s).forEach(a => a.forEach(id => taught[id] = true)));
   Object.values(L.terms || {}).forEach(t => { if (t && t.concept) taught[t.concept] = true });
+/* B12：回到遊戲。遊戲開的新分頁先試著關掉（回到原本的遊戲分頁）；關不掉或直接開的，載入遊戲並直接接回存檔（沒有存檔才到首頁）。從遊戲來的，頁內再點概念、圖譜都帶著來源 */
+  { const FROM = /[?&]from=game/.test(location.search);
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button) return; const h = a.getAttribute('href') || '';
+      if (h === (document.querySelector('header .back').getAttribute('href'))) { e.preventDefault(); if (FROM && history.length <= 1) { try { window.close() } catch (x) {} } setTimeout(() => { location.href = (document.querySelector('header .back').getAttribute('href')) + '?resume=1' }, 150); return }
+      if (FROM && /^(?:#|(?:learn|graph)\.html(?:$|#))/.test(h)) { const to = h.replace(/^(learn|graph)\.html/, '$1.html?from=game'); if (a.target || e.ctrlKey || e.metaKey || e.shiftKey) a.setAttribute('href', to); else { e.preventDefault(); location.replace(to) } } }, true) }   /* 不留上一頁：瀏覽器只讓沒有上一頁的分頁自己關掉 */
   { let home = 'v3.html'; try { if (sessionStorage.getItem('twpg-game') === 'index.html') home = 'index.html' } catch (e) {} const bk = document.querySelector('header .back'); bk.href = home; bk.title = '回到遊戲'; bk.setAttribute('aria-label', '回到遊戲') }
   const read = new Set(meta().read);
   /* 邊去重：同對節點先收 pre（先備實線：先備 a → 目標 b），已存在就不疊畫 see（相關虛線）或雙向重複邊 */
