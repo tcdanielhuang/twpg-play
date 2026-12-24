@@ -15,6 +15,7 @@
     energy: {rest: 22, tired: 30, burn: 48, miss: .7, top: 80, block: ['user', 'data', 'legal'],
       /* 絕佳：體力值不超過 at 時，查到東西的訪談、數據、法遵會順便把點數問清楚。畫面和文字接好後才把 on 打開 */
       great: {on: true, at: 0}},   /* miss：累了還去查資料，問不出結果的機會 */
+    share: {research: ['user', 'data', 'legal', 'spike'], yes: ['take', 'swap'], ref: {research: 12, align: 30, ship: 1, debt: 1, omen: 2, yes: 1}, min: 1},   /* B14g 季末 PM 類型：ref＝這種習慣做到幾次算很明顯（判定在 rules 的 shareOf） */
     drift: {ren: [-3, -5, -7, -9, -11, -13], renOk: 0, arch: -1, gm: -1},   /* ren：連續幾輪沒交付客戶價值；arch：每一點舊客製 */
     rel0: {ceo: 50, sales: 50, eng: 50, design: 50}, tie: 15, hi: 65, lo: 35, big: 6,
     meet: {
@@ -41,7 +42,7 @@
        finale：最後一輪所有卡一定上線。有 bug 或少談人的才可能炸，機會（百分比）＝base＋每點技術債 debt＋沒做 Eval＋這一季每炸過一次 boom＋每少談一位 miss。
           技術債占得比其他加起來多，傷毛利率，不然傷續約率（hit）；健康度差時乘 worse，做過 soft 減半。lv＝健康度分界。count：炸開的算不算上線。spared：因為每輪保底而扣不到的 SP，每點改扣多少續約率。
        goal：季末目標，ren、gm 是紫線，broken 是整季最多失信幾次；Eval／Rollback 不再是目標。slots：一輪最多幾張出包卡，多的順延 */
-    release: {on: true, goal: {ren: 80, gm: 55, broken: 1}, test: 2, bug: {base: 45, refine: 10, eval: 10, min: 5, by: 'B08'}, wrap: 1, redo: 2, slots: 2,
+    release: {on: true, goal: {ren: 72, gm: 54, broken: 1}, test: 2, bug: {base: 45, refine: 10, eval: 10, min: 5, by: 'B08'}, wrap: 1, redo: 2, slots: 2,
       miss: {fx: {trust: -4}, rel: -6}, ship: {eng: -4}, hold: {sales: -3, eng: 2},
       finale: {base: 10, debt: 3, noEval: 20, boom: 10, miss: 25, min: 5, max: 90, lv: [25, 50], hit: {ren: {ren: -10, trust: -6}, gm: {gm: -8, trust: -6}}, worse: 1.5, soft: 'B09', count: 1},
       boom: {trust: -6, ren: -5}, spared: -2,   /* boom：季中炸開當下只扣一半（TC 12/22 方案 A），其餘代價看處理選項 opts；最後一輪必上線炸的照 finale.hit */
@@ -69,7 +70,7 @@
     stopRel: -3, redo: 2, lastSp: -2,   /* lastSp：最後一個 Sprint，事件選項每 1 點產能改成傷多少續約率 */
     doneRel: 4,
     gate: {ok: {trust: 2, ren: 0}, no: {trust: -2, ren: -2},
-      at: {2: {flow: 1, safe: 1, broken: 1}, 4: {flow: 3, safe: 1, broken: 1}, 6: {flow: 5, safe: 1, broken: 1}}},   /* B13 A5（12/23）：過檢查不再送續約率；上線目標 1／3／5，原本 1／2／3 第 2 輪就達標。卡片續約率全部 ×0.7 */
+      at: {2: {flow: 1, safe: 1, broken: 1}, 4: {flow: 3, safe: 1, broken: 1}, 6: {flow: 6, safe: 1, broken: 1}}},   /* B13 A5（12/23）：過檢查不再送續約率；上線目標 1／3／5，原本 1／2／3 第 2 輪就達標。卡片續約率全部 ×0.7 */
     intro: [{who: ['ceo', 'sales', 'eng'], n: 2}],
     enter: {1: ['B01', 'B02', 'B03', 'B08', 'B09', 'B10'], 2: ['B07', 'B12'], 3: ['B04', 'B06'], 4: ['B05', 'B11']},
     safe: ['B08', 'B09'],
@@ -156,7 +157,11 @@
   D.chain = {on: true, who: ['ceo', 'sales', 'eng', 'design', 'cs'], hi: 65, lo: 35, dm: 3, yes: 50, same: 3, soften: 10,   /* 私訊：一輪找幾位主管；同一位主管一輪最多談幾張（第二張起不算次數）；沒同意的下一輪再談，門檻每次降多少 */
     custom: {start: 4, per: 2, max: 4, clear: 2, lose: {ren: -3}, tired: 6, burst: 7},   /* 舊客製：開局幾份、幾份鎖 1 SP、最多鎖幾點、清一次少幾份 */
     evLo: {eng: 46, design: 42, cs: 48},   /* 第 3 輪起，低默契事件比代價早來（TC：放寬，正常玩也看得到）。第 2 輪和沒寫的照 lo */
-    buf: 2, full: 2, vol: 1, volOut: 2, away: 3, items: 2, rush: {at: [3, 4], cards: ['R1', 'R2'], bump: -8, broke: -14, eng: -6, late: -6},   /* late：答應「下一輪做」的插單，下一輪結束還沒上線才扣續約率（B13 A2，TC 12/23） */
+    /* B14（TC 12/23）：架構健康不設門檻，影響過程。開這一輪時架構低於 at[i]，Story 卡每張多 sp[i] 點；低於 50 時 Release 出包機率再 +bug */
+    archTax: {at: [75, 60], sp: [1, 2], bug: 10},
+    /* B14 競品事件：第 n 輪排進去，下一輪有口風，再下一輪發生。依種子挑一個，0＝這一局不發生（降價：第 3、4 輪各 40%，20% 不來） */
+    world: {compPrice: [1, 2, 1, 2, 0], compAI: [3], retire: [1, 2, 0], usage: [2, 0, 3, 0]}, rival: {ids: ['compPrice', 'compAI', 'E05'], max: 2, apart: [['compAI', 'E05']]}, calmSp: 1, calmFx: {trust: 2, ren: 2},   /* B14c：口風那輪先處理（開對的會、排擋得住的卡），事件來時另外給的回報 */   /* B14b：競品事件一季最多 2 個；compAI、E05 都是對手出新功能，不同季 */   /* 外部事件：依種子挑第幾輪排進去（下一輪口風、再下一輪發生），0＝這局不來 */
+    buf: 2, full: 2, vol: 1, volOut: 2, away: 3, items: 2, rush: {at: [3, 4], cards: ['R1', 'R2'], bump: -8, broke: -14, eng: -6, late: -6, no: -3, noFat: 12},   /* late：答應「下一輪做」的插單，下一輪結束還沒上線才扣續約率（B13 A2，TC 12/23） */
     miss: -8, soft: -4, ask: 2, ship: {ask: 6, oppose: -8, eng: -8}, hold: {ask: -6, fx: {ren: -2}}, cases: {who: 'cs', cards: ['B07', 'B08']}, over: -7,
     /* 季末 Retro：照順序挑，問題最多 2 條、做得好的最多 1 條，合計最多 3 條。min＝次數到多少才講；concept 要在 learn/concepts.js */
     retro: {bad: ['broke', 'over', 'boom', 'unaligned', 'guess', 'rush', 'nopay', 'tired', 'nosync'], good: ['checked', 'paid'], max: 3, maxBad: 2,
@@ -183,13 +188,13 @@
     events: {
       /* ERP 全自動退款（立暉家電） */
       E01: {max: 1, from: 3, pre: {unplanned: 'B01'}, who: ['sales', 'ceo'], must: 1, art: ['evp-E01', 'ev-bigclient'], fx: {ren: -4}, alt: [{if: {hi: 'sales'}, fx: {ren: -2}, by: {kind: 'mood', id: 'sales'}}],
-        opts: [{id: 'discount', fx: {ren: 6, gm: -5}}, {id: 'semi', when: {had: ['B02']}, fx: {ren: 8}}, {id: 'promise', when: {open: 'B01', early: 1}, vow: 'B01'}, {id: 'floor', when: {flag: 'floor'}, fx: {ren: 6, gm: -2}}]},
+        opts: [{id: 'discount', fx: {ren: 6, gm: -5}}, {id: 'semi', when: {had: ['B02']}, fx: {ren: 7, gm: -2}}, {id: 'promise', when: {open: 'B01', early: 1}, vow: 'B01'}, {id: 'floor', when: {flag: 'floor'}, fx: {ren: 6, gm: -2}}]},
       E09: {max: 1, via: ['B01'], who: ['eng', 'sales'], art: ['evp-E09', 'ev-interrupt'], req: 'B01', stop: {cards: ['B11']}, omen: {put: ['B11'], meet: ['spike']},
         opts: [{id: 'hotfix', fx: {arch: -12}, debt: 1, go: [['refund', 1]]}, {id: 'redo', when: {away: 0}, sp: 3, rel: {sales: 6}}, {id: 'manual', when: {away: 0}, fx: {ren: -8}, rel: {sales: -8}, vol: 1}]},
       refund: {max: 1, via: ['E09'], who: ['sales', 'cs'], art: ['evp-refund', 'ev-data-down'], fx: {trust: -10, ren: -6}, alt: [{if: {had: ['B06']}, fx: {trust: -2}, by: {kind: 'card', id: 'B06'}, safe: 1}], go: [['E04', 1, {no: ['B06']}]], opts: [{id: 'ok'}]},
       E04: {max: 1, via: ['refund'], who: ['ceo', 'eng'], art: ['evp-E04', 'ev-legal'], opts: [{id: 'stop', fx: {trust: 4}, sp: 3}, {id: 'records', fx: {trust: -7}, rel: {ceo: -8}}, {id: 'proof', when: {met: 'legal'}, fx: {trust: 6}}, {id: 'approve', when: {had: ['B02']}, fx: {trust: 4}}]},
       /* 給客戶看的 AI 成效報表 */
-      E06: {max: 1, via: ['B12'], who: ['cs', 'sales'], art: ['evp-E06', 'ev-data-up'], req: 'B12', fx: {trust: -8}, stop: {cards: ['B06']}, cut: {cards: ['B13'], meet: ['user']}, omen: {put: ['B06'], meet: []},
+      E06: {max: 1, via: ['B12'], who: ['cs', 'sales'], art: ['evp-E06', 'ev-data-up'], req: 'B12', use: 1, fx: {trust: -8}, stop: {cards: ['B06']}, cut: {cards: ['B13'], meet: ['user']}, omen: {put: ['B06'], meet: []},
         opts: [{id: 'recount', fx: {ren: -4, trust: 5}}, {id: 'floor', fx: {trust: 3}, sp: 2}, {id: 'watch', fx: {trust: -3}, rel: {design: -8}, go: [['noHuman', 1]]}]},
       noHuman: {max: 1, via: ['E06'], who: ['cs'], art: ['evp-noHuman', 'ev-complaint'], fx: {trust: -10}, rel: {cs: -6}, alt: [{if: {had: ['B13']}, fx: {trust: -3}, by: {kind: 'card', id: 'B13'}}, {if: {had: ['B15']}, fx: {trust: -3}, by: {kind: 'card', id: 'B15'}}], cut: {cards: [], meet: ['user']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
       regul: {max: 2, cool: 1, via: ['noHuman', 'three', 'regul'], who: ['ceo', 'cs'], art: ['evp-regul', 'ev-legal'], opts: [{id: 'explain', fx: {ren: -6, trust: 4}}, {id: 'delay', when: {more: 'regul'}, sp: 2, go: [['regul', 1]]}]},
@@ -202,7 +207,7 @@
       dumb: {max: 1, via: ['E03'], who: ['design', 'cs'], art: ['evp-dumb', 'ev-prompt-ver'], stop: {cards: ['B15']}, opts: [{id: 'tune', fx: {ren: 2}, sp: 1}, {id: 'ignore', fx: {ren: -3}}]},
       /* 客製化 Prompt */
       contract: {max: 2, cool: 1, via: ['C1', 'C2', 'C3', 'C4'], who: ['sales'], art: ['evp-contract', 'ev-legal'], opts: [{id: 'yes', fx: {ren: 3}, stuck: 1}, {id: 'year', rel: {sales: -5}}]},
-      E07: {max: 2, cool: 4, from: 2, pre: {any: [{full: 2}, {custom: 6}]}, who: ['eng', 'design'], art: ['evp-E07', 'ev-overtime'], stop: {cards: ['B10']}, opts: [{id: 'less', sp: 2, rel: {eng: 6}}, {id: 'clear', fx: {ren: -6}, free: 2}, {id: 'push', fx: {arch: -5, trust: -4}, rel: {eng: -6}, go: [['leave', 1]]}]},
+      E07: {max: 2, cool: 4, from: 2, pre: {any: [{full: 2}, {custom: 6}]}, who: ['eng', 'design'], art: ['evp-E07', 'ev-overtime'], stop: {cards: ['B10']}, opts: [{id: 'less', when: {early: 1}, sp: 2, rel: {eng: 6}}, {id: 'clear', fx: {ren: -3}, free: 2}, {id: 'push', fx: {arch: -5, trust: -4}, rel: {eng: -6}, go: [['leave', 1]]}]},
       leave: {max: 2, cool: 2, via: ['E07'], who: ['eng'], art: ['evp-leave', 'ev-overtime'], away: 2, stop: {cards: ['B10']}, opts: [{id: 'ok'}]},
       E11: {max: 2, cool: 4, pre: {custom: 7}, who: ['eng'], art: ['evp-E11', 'ev-prompt-ver'], opts: [{id: 'ignore', flag: 'bugup'}, {id: 'pay', free: 3, sp: 5}]},
       wizard: {max: 1, via: ['B16'], who: ['design', 'cs'], art: ['evp-wizard', 'ev-scope'], opts: [{id: 'help', fx: {gm: -3}}, {id: 'lock', fx: {ren: -3}}]},
@@ -211,6 +216,10 @@
       /* 客服量 */
       repeat: {max: 1, from: 3, pre: {out: 'B14'}, who: ['cs'], art: ['evp-repeat', 'ev-complaint'], stop: {cards: ['B14']}, opts: [{id: 'kb', fx: {ren: 3}, sp: 2}, {id: 'hand', vol: 1}, {id: 'ignore', fx: {ren: -4}, go: [['three', 1]]}]},
       three: {max: 1, via: ['repeat'], who: ['cs'], art: ['evp-three', 'ev-complaint'], fx: {ren: -6, trust: -4}, stop: {cards: ['B14']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
+      compPrice: {max: 1, who: ['sales', 'ceo'], art: ['evp-E05', 'ev-scope'], fx: {ren: -6}, prep: ['sync', 'user'], rich: {at: 85, ren: -4}, opts: [{id: 'match', fx: {gm: -4, ren: 4}, alt: [{if: {had: ['B07']}, fx: {gm: -2, ren: 4}, by: {kind: 'card', id: 'B07'}}]}, {id: 'value', when: {shipped: 1}, fx: {ren: 3}}, {id: 'hold', fx: {ren: -3}}]},   /* 競品降價：口風那輪開過對齊或訪談，傷害減半；便宜模型做過，跟著降價只扣一半毛利（B14b PM 建議 1）；續約越高被挖越兇 */
+      compAI: {max: 1, who: ['sales', 'cs'], art: ['evp-E06', 'ev-data-up'], fx: {ren: -8}, stop: {cards: ['B12', 'B16']}, prep: ['user', 'data'], rich: {at: 85, ren: -4}, opts: [{id: 'build', sp: 3, fx: {ren: 5}}, {id: 'road', fx: {ren: 3}, rel: {ceo: -4}}, {id: 'accept'}]},   /* 競品推同款 AI 功能：成效報表或自助設定已上線就擋掉 */
+      retire: {max: 1, who: ['eng'], art: ['evp-E11', 'ev-prompt-ver'], retest: {base: 0, per: 2, max: 3}, cut: {cards: ['B08'], meet: []}, prep: ['spike'], opts: [{id: 'test', fx: {trust: 2}}, {id: 'sample', flag: 'bugup'}, {id: 'drop', when: {sans: 'volunteer'}, free: 2, fx: {ren: -3}, rel: {sales: -5}}]},   /* 舊模型退役：每 2 份舊客製多吃下一輪 1 SP（最多 3）；Eval 做過、或口風那輪先試過新模型減半 */
+      usage: {max: 1, who: ['ceo', 'eng'], art: ['evp-E08', 'ev-data-up'], fx: {}, cut: {cards: ['B07'], meet: []}, prep: ['data'], rich: {at: 85, gm: -3}, opts: [{id: 'price', fx: {gm: 3, ren: -3}}, {id: 'cheap', when: {open: 'B07'}, enter: 'B07', fx: {gm: 1}}, {id: 'absorb', fx: {gm: -1, trust: 2}}]},   /* 用量成長、收固定年費：續約 85 以上（客戶用得兇）毛利 −3；便宜模型做過、或口風那輪看過數據減半 */
       flood: {max: 3, cool: 2, pre: {vol: 1}, who: ['cs'], art: ['evp-flood', 'ev-overtime'], opts: [{id: 'borrow', sp: 3, rel: {cs: 6}}, {id: 'ai', fx: {trust: -6}, go: [['promiseAi', 1]]}, {id: 'slow', fx: {ren: -3}}]},
       promiseAi: {max: 2, cool: 1, via: ['flood'], who: ['cs', 'ceo'], art: ['evp-promiseAi', 'ev-complaint'], fx: {trust: -8}, rel: {cs: -8}, alt: [{if: {had: ['B02']}, fx: {trust: -2}, by: {kind: 'card', id: 'B02'}, safe: 1}], cut: {cards: ['B06'], meet: []}, opts: [{id: 'ok'}]},
       /* 市場 */

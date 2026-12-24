@@ -23,7 +23,8 @@
       promiseAi: ['hallucination', 'human-in-loop'], brief: ['exec-comms', 'storytelling'], midrev: ['trust-bank', 'expectation-mgmt'],
       floor: ['trust-bank', 'b2b-sales'], doubt: ['prioritization', 'stakeholder'], volunteer: ['trust-bank', 'tech-debt'],
       noship: ['trust-bank', 'launch-plan'], video: ['usability-test', 'continuous-discovery'], vent: ['conflict', 'stakeholder'],
-      listen: ['user-research', 'support-triage'], csLeave: ['burnout', 'refusal']
+      listen: ['user-research', 'support-triage'], csLeave: ['burnout', 'refusal'],
+      compPrice: ['pricing', 'competitive-analysis'], compAI: ['competitive-analysis', 'moat'], retire: ['eval', 'tech-debt'], usage: ['cloud-cost', 'unit-economics']
     },
     general: {stop: ['experiment-design', 'decision-log'], drop: ['saying-no', 'tradeoffs'], research: ['assumption-mapping', 'interview-skills']},
     /* 遊戲裡的專有名詞。key＝建議的畫面寫法；also＝同一個詞的其他寫法；concept＝知識庫頁（null＝沒有頁）；short＝就地解釋；note 只給編劇看，不顯示。 */

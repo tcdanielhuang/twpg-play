@@ -15,10 +15,12 @@
     },
 
     intro: [
-      {title: '接手第一天', goal: ['季末上線 5 個 Story：上線就先算，之後證實沒人用會扣回', '季末續約率 80、毛利率 55 以上', '整季失信最多 1 次；四項指標任何一項掉到紅線，專案就收掉'], lines: [
+      {title: '接手第一天', goal: ['季末上線的 Story 數：上線就先算，之後證實沒人用會扣回', '季末續約率、毛利率要過目標線', '整季失信有上限；四項指標任何一項掉到紅線，專案就收掉'],
+        goalBy: t => { const g = t.gates.find(x => x.end) || t.gates[t.gates.length - 1]; return [`季末上線 ${g.flow} 個 Story：上線就先算，之後證實沒人用會扣回`, `季末續約率 ${t.ren}、毛利率 ${t.gm} 以上`, `整季失信最多 ${t.broken} 次；四項指標任何一項掉到紅線，專案就收掉`] },   /* B14：t＝view.targets；UI 改用 goalBy，goal 留給還沒接的畫面 */
+        lines: [
         'ceo|你是新來的 PM，我們做 AI 客服平台。',
-        'ceo|季末要上線五個 Story。上線先算，證實沒人用就扣回。',
-        'eng|內部工作不算上線。Eval 能少出包，Rollback（退回上一版）讓出事好收。'],
+        'ceo|季末目標在下面。Story 上線先算，證實沒人用就扣回。',
+        'eng|我是工程的林主管。先講一件事：內部工作做再多，也不算上線。不過 Eval、Rollback（退回上一版）會讓你少出包。'],
         say: ['現在最急的是什麼？', '做不完怎麼辦？'],
         re: ['sales|立暉家電要 AI 自動退款，不做就砍約。', 'ceo|那就早點跟我講哪些不做。']}
     ],
@@ -36,13 +38,13 @@
       'eng|SP 是這輪能用的工作量，每張卡寫要幾 SP。做新功能還會欠技術債。',
       'eng|開始排卡前，先私訊需求方和可能反對的人。一輪 3 次。',
       'ceo|答應過的卡，或主管親自要的卡，沒排我會追問。拿查到的回。',
-      'ceo|季末：上線 5 個 Story、失信最多 1 次。',
-      'ceo|續約率 80、毛利率 55 是目標線，圖上那條紫色的線。',
+      'ceo|季末要上線幾個 Story、最多失信幾次，OKR 上都有寫。',
+      'ceo|續約率、毛利率的目標線，是圖上那條紫色的線。',
       'ceo|任何一項指標掉到紅線，專案就收掉。']},
 
     /* 4：怎樣算上線、算贏。數字由畫面帶入 */
     win: {title: '怎樣算贏', goal: n => `季末上線 ${n} 個 Story；上線先算，證實沒人用才扣掉。`,
-      safe: max => `整季失信最多 ${max} 次；續約率 80、毛利率 55 以上。`,
+      safe: (max, t) => t ? `整季失信最多 ${max} 次；續約率 ${t.ren}、毛利率 ${t.gm} 以上。` : `整季失信最多 ${max} 次；續約率、毛利率要過目標線。`,   /* B14：第二個參數傳 view.targets */
       mid: rounds => `${rounds} 期中檢查，沒過只扣指標。`, blow: '任何一項指標掉到紅線，專案就收掉。'},
 
     /* 1～3：三條主線的主管疑慮。good＝關係好（早、講得清楚），bad＝關係差（晚、模糊、會帶偏）。何時跳、跳在哪由規則定 */
@@ -84,7 +86,9 @@
     omens: {E01: 'sales|立暉家電最近回信很慢，窗口還換人了。', E03: 'design|有客服說，AI 有些回答怪怪的。',
       E04: 'sales|客戶法遵在問，那些動作是誰核准的。', E06: 'design|轉真人的按鈕，好像越來越難找。',
       E07: 'design|最懂客製的那位，昨天半夜又在回訊息。', E08: 'sales|客戶問大檔期那幾天撐不撐得住。', E09: 'eng|聽說客戶的 ERP 團隊在討論升級。',
-      E11: 'eng|最近改一個地方，會壞三個地方。'},
+      E11: 'eng|最近改一個地方，會壞三個地方。',
+      compPrice: 'sales|聽說對手在跟幾家客戶報低價。', compAI: 'cs|有客戶在問，別家是不是出了新功能。',
+      retire: 'eng|供應商寄信來，說舊模型之後要停用。', usage: 'eng|這個月的模型帳單，比上個月高不少。'},
     /* #OKR 通知。格式：狀態｜事情。fx 的來源和指標變動由畫面帶入 */
     okr: {channel: 'OKR', fx: (src, changes) => `指標更新｜${src}：${changes}`,
       used: card => `上線結果｜「${card}」有人在用。`, flop: card => `上線結果｜「${card}」沒什麼人用，不算上線。`, unused: card => `上線結果｜「${card}」沒人在用，不算上線。`,
@@ -96,7 +100,9 @@
     calm: {E01: '風險解除｜立暉家電穩住了，沒有開口砍價。', E03: '風險解除｜怪答案處理得早，沒有鬧大。',
       E04: '風險解除｜稽核有先準備，沒有鬧大。', E06: '風險解除｜有先盯著，沒為了數字擋掉難題。',
       E07: '風險解除｜舊客製開始清了，工程師撐住了。', E08: '風險解除｜流量有分流，帳單沒暴衝。',
-      E09: '風險解除｜改版早有準備，串接沒斷。', E11: '風險解除｜技術債先整理過，沒有爆開。'},
+      E09: '風險解除｜改版早有準備，串接沒斷。', E11: '風險解除｜技術債先整理過，沒有爆開。',
+      compPrice: '風險解除｜客戶沒拿對手的低價來壓。', compAI: '風險解除｜客戶要的我們已經有，沒被對手吸走。',
+      retire: '風險解除｜換新模型前有準備，客製沒出狀況。', usage: '風險解除｜用量變大，模型費用還壓得住。'},
     cause: (kind, id, sprint) => {
       const m = V3T.meetings[id], name = (V3T.cards[id] || m || V3T.events[id] || {name: id}).name;
       return '追因｜和' + (sprint ? '第 ' + sprint + ' 輪' : '之前') + (kind === 'did' ? (m ? '開了' : '做了') : (m ? '沒開' : '沒做')) + '「' + name + '」有關。';
@@ -240,13 +246,13 @@
           'C4-2': t('這家的流程和別家不同，得單獨寫。', '寫起來比估的久。'),
           'C4-3': t('客戶要求以後改版都要先經過同意。', '改共用規則時，卡在這家的確認。')},
         drop: 'sales|禾心醫院那份呢？客戶在等。'},
-      R1: {name: '立暉家電的加急需求', who: '大客戶', one: '客戶臨時要的功能，答應下一輪做；這一輪就接下的也一樣。沒做到就是跳票。', gap: '對方到底要做到多細，還沒講清楚。',
+      R1: {name: '立暉家電的加急需求', who: '大客戶', one: '客戶臨時要的功能，答應下一輪做；這一輪就接下的也一樣。沒做到就是跳票。', gap: '客戶開口要了，但要做到多細還沒講清楚。', gapName: '缺需求細節',   /* B14：客戶自己要的卡，不顯示「缺客戶確認」；UI 有 gapName 就用它 */
         truth: {
           'R1-1': t('問清楚了，要的範圍不大。', '做完對方就收下了。'),
           'R1-2': t('講法改過一次，內容差不多。', '做完對方就收下了。'),
           'R1-3': t('講的和想的不一樣，範圍更大。', '做的過程又追加了一輪。')},
         drop: 'sales|上次答應的，這輪要給人家。'},
-      R2: {name: '立暉家電的加急需求', who: '大客戶', one: '客戶臨時要的功能，答應下一輪做；這一輪就接下的也一樣。沒做到就是跳票。', gap: '對方到底要做到多細，還沒講清楚。',
+      R2: {name: '立暉家電的加急需求', who: '大客戶', one: '客戶臨時要的功能，答應下一輪做；這一輪就接下的也一樣。沒做到就是跳票。', gap: '客戶開口要了，但要做到多細還沒講清楚。', gapName: '缺需求細節',   /* B14：客戶自己要的卡，不顯示「缺客戶確認」；UI 有 gapName 就用它 */
         truth: {
           'R2-1': t('問清楚了，要的範圍不大。', '做完對方就收下了。'),
           'R2-2': t('講法改過一次，內容差不多。', '做完對方就收下了。'),
@@ -255,17 +261,17 @@
     },
 
     meetings: {
-      sync: {name: '跟主管們對齊', short: '先講好取捨', hint: `想先講清楚這輪做什麼、不做什麼時開。不查任何一張卡，但主管追問時多一個站得住的理由，${cast.ceo.name}和${cast.sales.name}也會比較挺你。會耗體力。`, lines: ['sales|都進來了嗎？有事早點講，我才好先幫你打預防針。', 'ceo|鏡頭不用開。不做我能接受，最後才講我不能。']},
-      data: {name: '數據分析', short: '看問題多常發生', hint: '卡上寫「缺紀錄分析」時開。挑一張卡翻過去的數字和案例，看問題多常發生、影響多大。會耗體力，太累容易問不出東西。', lines: ['eng|我把客服紀錄投上來，案例都在這。', 'pm|好，先看跟這張卡有關的。']},
-      legal: {name: '法遵與合約審查', short: '查法規和合約', hint: '卡上寫「缺法遵與合約確認」時開。挑一張卡確認法規紅線和合約條款，先知道能不能做。會耗體力，太累容易問不出東西。', lines: ['pm|開個短會，這張在法規和合約上過得去嗎？', 'sales|合約我丟聊天室了，法遵那邊我拉他進來。']},
-      spike: {name: '技術 Spike', short: '先試做看行不行', hint: '卡上寫「缺技術評估」時開。工程師先試做一小段，看做不做得到、風險在哪。工程師去試，這輪會少 1 SP。', lines: ['pm|聽得到嗎？能不能先試一小段？', 'eng|可以，這輪撥一點人，我邊試邊回報。']},
-      user: {name: '使用者訪談', short: '看客戶實際怎麼用', hint: '卡上寫「缺客戶確認」時開。挑一張卡去看使用者實際怎麼用、卡在哪一步。會耗體力，太累容易問不出東西。', lines: ['pm|我想看他們工作時到底怎麼用。', 'design|客服在線上了，請他分享畫面給我們看。']},
-      pbr: {name: 'Refinement', short: '拆小、點數變確定', hint: '卡上寫「很難回頭」，或點數只寫範圍時開。把需求拆小、寫好驗收條件，點數會變確定；很難回頭的卡要拆過才能排。會耗體力。', lines: ['eng|卡片打開了。寫清楚再排，才不會做到一半在吵。', 'design|我分享流程圖，畫面的部分一起補。']},
-      plan: {name: 'Sprint Planning', lines: ['eng|白板開了，能用的就這些。硬塞就得抄捷徑。', 'ceo|這次不做什麼，也在這裡一起講。']},
-      daily: {name: 'Daily 插播', lines: ['eng|Daily 先別掛，有件事今天要決定。']},
-      review: {name: 'Sprint Review', lines: ['ceo|人到齊了。這一輪學到什麼？', 'design|我分享畫面，結果出來了，一起看。'],
+      sync: {name: '跟主管們對齊', short: '先講好取捨', hint: `想先講清楚這輪做什麼、不做什麼時開。不查任何一張卡，但主管追問時多一個站得住的理由，${cast.ceo.name}和${cast.sales.name}也會比較挺你。會耗體力。`, lines: ['sales|有事早點講。', 'ceo|不做可以，最後才講不行。']},
+      data: {name: '數據分析', short: '看問題多常發生', hint: '卡上寫「缺紀錄分析」時開。挑一張卡翻過去的數字和案例，看問題多常發生、影響多大。會耗體力，太累容易問不出東西。', lines: ['eng|客服紀錄投上來了。', 'pm|先看這張卡的。']},
+      legal: {name: '法遵與合約審查', short: '查法規和合約', hint: '卡上寫「缺法遵與合約確認」時開。挑一張卡確認法規紅線和合約條款，先知道能不能做。會耗體力，太累容易問不出東西。', lines: ['pm|這張法規、合約過得去嗎？', 'sales|合約丟聊天室了。']},
+      spike: {name: '技術 Spike', short: '先試做看行不行', hint: '卡上寫「缺技術評估」時開。工程師先試做一小段，看做不做得到、風險在哪。工程師去試，這輪會少 1 SP。', lines: ['pm|能先試一小段嗎？', 'eng|可以，我邊試邊回報。']},
+      user: {name: '使用者訪談', short: '看客戶實際怎麼用', hint: '卡上寫「缺客戶確認」時開。挑一張卡去看使用者實際怎麼用、卡在哪一步。會耗體力，太累容易問不出東西。', lines: ['pm|想看他們實際怎麼用。', 'design|客服分享畫面了。']},
+      pbr: {name: 'Refinement', short: '拆小、點數變確定', hint: '卡上寫「很難回頭」，或點數只寫範圍時開。把需求拆小、寫好驗收條件，點數會變確定；很難回頭的卡要拆過才能排。會耗體力。', lines: ['eng|寫清楚再排。', 'design|流程圖我補上。']},
+      plan: {name: 'Sprint Planning', lines: ['eng|能用的就這些。', 'ceo|不做什麼也一起講。']},
+      daily: {name: 'Daily 插播', lines: ['eng|有件事今天要決定。']},
+      review: {name: 'Sprint Review', lines: ['ceo|這一輪學到什麼？', 'design|結果出來了。'],
         /* B13：輪流用（Gameplay 給輪替條件）。每組兩句 */
-        alt: [['ceo|開始吧，這輪做出來的先看。', 'eng|我把結果投上來。'], ['ceo|這輪的結果，跟你當初講的一樣嗎？', 'design|數字出來了，我先講重點。'], ['eng|東西都在這，有好有壞。', 'ceo|好，一張一張看。']]}
+        alt: [['ceo|先看這輪做出來的。', 'eng|結果投上來了。'], ['ceo|跟你當初講的一樣嗎？', 'design|我先講重點。'], ['eng|有好有壞。', 'ceo|一張一張看。']]}
     },
 
     events: {
@@ -348,7 +354,7 @@
         news2: {name: '第二次上新聞', lines: ['ceo|同樣的事又上新聞。上次不是說處理了嗎？'], opts: {ok: {t: '知道了'}}},
         dumb: {name: '使用者覺得 AI 變笨', lines: ['design|改轉真人後，使用者說 AI 變笨了。'], opts: {tune: {t: '調整轉真人門檻', re: 'design|我把幾種情況分開看。'}, ignore: {t: '不理', re: 'design|他們只會越用越少。'}}},
         contract: {name: '客戶要求寫進合約', lines: ['sales|客戶要把那段客製寫進合約。'], opts: {yes: {t: '答應', re: 'eng|寫進去就永遠清不掉了。'}, year: {t: '拒絕，只給一年', re: 'sales|我很難開口，但我去講。'}}},
-        E07: {name: '主力工程師撐不住', lines: ['eng|顧客製的那位，連續幾週半夜在救火。'], opts: {less: {t: '下一輪少排一點', re: 'eng|謝了，下一輪少排點，人比一張卡重要。'}, clear: {t: '撥時間清一部分舊客製', re: 'sales|客戶那邊我得去道歉。'}, push: {t: '先撐過這輪', re: 'design|今天訊息一直沒回。'}}},
+        E07: {name: '主力工程師撐不住', lines: ['eng|顧客製的那位，連續幾週半夜在救火。'], opts: {less: {t: '下一輪少排一點', re: 'eng|謝了，下一輪少排點，人比一張卡重要。'}, clear: {t: '撥時間清一部分舊客製', re: 'sales|好，我先跟客戶講一聲，免得他們嚇到。'}, push: {t: '先撐過這輪', re: 'eng|他說撐得住，可是今天連訊息都沒回。'}}},
         leave: {name: '主力工程師請假', lines: ['eng|那位請假兩週。手上的東西沒人接得住。'], opts: {ok: {t: '知道了'}}},
         E11: {name: '舊客製的債爆出來', lines: ['eng|客製多到改一家壞三家，扛不住了。'], opts: {ignore: {t: '先不理', re: 'eng|那之後出包別太意外。'}, pay: {t: '這輪專心還債', re: 'eng|這輪別塞新的給我。'}}},
         wizard: {name: '客戶設定錯，AI 亂回', lines: ['design|有客戶自己改錯設定，AI 開始亂回。'], opts: {help: {t: '派人陪他們設定', re: 'design|我陪，慢但學得會。'}, lock: {t: '鎖住進階設定', re: 'sales|客戶會說我們收回功能。'}}},
@@ -374,8 +380,25 @@
           buffer: {t: '用留下的緩衝接', re: 'eng|有留空間，接得住。'},
           take: {t: card => `接，擠掉「${card}」`, re: 'eng|好，被擠掉的你去講。'},
           swap: {t: card => `換掉「${card}」`, re: 'ceo|就這樣換，沒人白做。'},
-          data: {t: '拿數據說不', re: 'ceo|數字清楚，這次照你的。'},
-          no: {t: '這次接不了', re: 'sales|……好，我去挨罵。'}}}
+          data: {t: '拿數據說不', re: 'ceo|數字清楚，這次照你的。客戶那邊，陳主管要去扛了。'},
+          no: {t: '這次接不了', re: 'sales|……好，我去挨罵。'}}},
+        /* B14 外部事件（競品、模型退役、用量） */
+        compPrice: {name: '競品降價搶客', lines: ['sales|對手報價砍了三成，有客戶拿來壓我們的續約價。'], opts: {
+          match: {t: '跟著降價', re: 'ceo|客戶留住了，毛利要自己吞。'},
+          value: {t: '拿成效數據去談', re: 'sales|有數字，我比較好開口。'},
+          hold: {t: '價格不動', re: 'sales|那就看誰先走了。'}}},
+        compAI: {name: '競品推出同款 AI 功能', lines: ['sales|對手推了一樣的 AI 功能，客戶問我們有沒有。'], opts: {
+          build: {t: '自己也做一版', re: 'eng|做得出來，但要從這輪撥點數。'},
+          road: {t: '給客戶看路線圖', re: 'ceo|路線圖給出去，就是答應了。'},
+          accept: {t: '先不跟', re: 'sales|好，真有客戶要走我再講。'}}},
+        retire: {name: '舊模型要停用', lines: ['eng|供應商的舊模型要停用了，每套客製都得用新模型重測。'], opts: {
+          test: {t: '每套都完整重測', re: 'eng|穩，但下一輪點數會被吃掉。'},
+          sample: {t: '抽幾套測就好', re: 'eng|沒抽到的，上線再看運氣。'},
+          drop: {t: '趁機收掉一些舊客製', re: 'sales|那幾家我要去解釋了。'}}},
+        usage: {name: '用量變大，模型費用跟著漲', lines: ['ceo|客戶越用越多，年費沒變，模型費用卻一直漲。'], opts: {
+          price: {t: '改成依用量計價', re: 'sales|客戶會不高興，我去談。'},
+          cheap: {t: '簡單問題改用便宜模型', re: 'eng|好，我放進 Backlog。'},
+          absorb: {t: '這季先自己吸收', re: 'ceo|這季可以，下一季要有辦法。'}}}
       },
       /* 事件鏈局的主管追問：一律王產品長問 */
       drop: card => `ceo|「${card}」這輪沒排，我得跟人交代，理由是什麼？`,
@@ -384,6 +407,8 @@
       dm: {
         agree: {ceo: 'ceo|可以，出事你要先講。', sales: 'sales|好，這張我挺。', eng: 'eng|行，照這樣做。', design: 'design|好，畫面我配合。', cs: 'cs|可以，客服這邊我準備。'},
         refuse: {ceo: 'ceo|這張的取捨我不認同。帶查到的證據，或先顧好我在意的事，下輪再談。', sales: 'sales|這張對客戶很難交代，我先不簽。先把客戶急的顧好，下輪再跟我談。', eng: 'eng|風險太高，這張我不簽。先做 Refinement 拆清、別硬塞未測的，下輪再談。', design: 'design|體驗我還是不放心。先做使用者訪談、把我在意的體驗顧好，下輪再談。', cs: 'cs|出事都是我的人在接，我不同意。先把客服卡住的事顧好，下輪再來談。'},
+        /* B14：最後一輪沒有下一輪，用 refuseLast */
+        refuseLast: {ceo: 'ceo|這張的取捨我不認同，這季就先不上。', sales: 'sales|這張對客戶很難交代，我不簽。', eng: 'eng|風險太高，沒拆清楚的我不簽。', design: 'design|體驗我還是不放心，這張我不簽。', cs: 'cs|出事都是我的人在接，這張我不同意。'},
         /* 需求方談自己提的卡：同意＝確認要做什麼；沒同意＝想改範圍。不能講「我不贊成」 */
         /* B13：同一位主管第二次起輪流用 alt，同一季不重複（Gameplay 給輪替） */
         alt: {
@@ -424,10 +449,10 @@
 
     /* Release 會議。鍵對 scene(release) 的 qa／why／how；同一鍵有多句的，畫面照卡片順序輪流用 */
     release: {
-      open: 'eng|我一張張講，上不上你決定。', first: 'eng|上線好不好，下一輪才知道。',
+      open: 'eng|我一張張講，你決定。', first: 'eng|好不好，下一輪才知道。',
       /* B13：只有一張卡時用 openOne；其他輪輪流用 openAlt */
-      openOne: 'eng|這輪只有一張，上不上你決定。',
-      openAlt: ['eng|測試結果都在這，你來決定。', 'eng|照順序講，有疑問直接問。', 'eng|先講測過的，再講沒測完的。'], last: 'sales|最後一輪了，這次沒有延後可選。',
+      openOne: 'eng|這輪只有一張，你決定。',
+      openAlt: ['eng|測試結果都在這。', 'eng|照順序講。', 'eng|先講測過的。'], last: 'sales|最後一輪，沒有延後可選。',
       noShip: '這一輪排的都是內部工作或還債，做完就算，不用決定上不上線：',
       eng: {
         ok: ['eng|這張測過了。', 'eng|這張沒抓到問題。'],
@@ -506,18 +531,18 @@
 
     gate: {
       title: '發布檢查',
-      pass: ['ceo|該交的有交，指標也還沒掉到紅線。放行。', 'eng|紅線還沒碰到。下一輪繼續盯著。'],
-      passLast: ['ceo|該交的有交，指標也守住了。放行。', 'eng|這季就到這裡，辛苦了。'],   /* B13：最後一輪用 */
-      fail: ['ceo|這跟你當初講的不一樣，這次不放行。', 'eng|缺的那塊不補，硬上也撐不住。']
+      pass: ['ceo|該交的有交，放行。', 'eng|紅線還沒碰到。'],
+      passLast: ['ceo|指標守住了，放行。', 'eng|這季辛苦了。'],   /* B13：最後一輪用 */
+      fail: ['ceo|跟你當初講的不一樣，不放行。', 'eng|缺的那塊不補，撐不住。']
     },
 
     /* rules.js 的代碼 → 文字 */
     why: {'dm-max': '這一輪能私訊的次數用完了。', 'dm-cards': '這一輪跟他談三張了。', 'need-bet': '還沒設停損條件。', cap: '點數不夠，裝不下。', pbr: '很難回頭的卡，要先做 Refinement 才能排。',
       burn: '快爆了，查資料要自己動腦，這輪開不了。', met: '這一輪開過了。',
       'card-done': '這個方法現在沒有要查的卡（查過的不用再查）。', 'need-card': '要先選一張卡。', ask: '先決定要不要照講好的停下來。', redo: '停過的卡是決定要做了，不用再設停損。'},
-    capLost: {debt: '技術債占掉的', custom: '舊客製鎖住的', over: '上一輪做超過的', event: '突發狀況吃掉的', spike: '工程師去做 Spike', cut: '被插單'},
-    capGain: {under: '上一輪提早做完的', help: '主管幫忙的'},
-    capWhy: {debt: '技術債占掉的', custom: '舊客製鎖住的', over: '上一輪做超過的', event: '突發狀況吃掉的', spike: '工程師去做 Spike', cut: '被插單', under: '上一輪提早做完的', help: '主管幫忙的', expect: '客戶期待每輪都在變高'},
+    capLost: {debt: '技術債占掉的', custom: '舊客製鎖住的', over: '上一輪做超過的', event: '突發狀況吃掉的', spike: '工程師去做 Spike', cut: '被插單', calm: '上一輪先處理掉口風，不用救火'},
+    capGain: {under: '上一輪提早做完的', help: '主管幫忙的', calm: '上一輪先處理掉口風，不用救火'},   /* B14f：calm＝照口風處理掉事件，下一輪多 calmSp 點 */
+    capWhy: {debt: '技術債占掉的', custom: '舊客製鎖住的', over: '上一輪做超過的', event: '突發狀況吃掉的', spike: '工程師去做 Spike', cut: '被插單', under: '上一輪提早做完的', help: '主管幫忙的', expect: '客戶期待每輪都在變高', calm: '上一輪先處理掉口風，不用救火'},
     src: {align: '沒先談好', expect: '客戶期待每輪都在變高，續約自然往下掉', drift: '這輪沒有客戶用得到的新東西，續約往下掉', custom: '技術債', gate: '發布檢查'},
     /* 缺口分類（卡片的 gapt） */
     gapt: {client: {name: '缺客戶確認', where: '用使用者訪談查。'}, data: {name: '缺紀錄分析', where: '用數據分析查。'},
@@ -543,7 +568,8 @@
       }},
 
     /* 技術債的來源和還債項目名稱 */
-    debt: {name: '技術債', add: n => n ? `做完會多 ${n} 點技術債` : '不會多技術債', cut: 'Eval 先抓到問題，少欠 1 點',
+    debt: {name: '技術債', tip: per => `技術債和舊客製每鎖住 1 SP，每輪架構健康就扣 ${per}。`,   /* B14c 試玩 9：per 傳 settle custom 的 parts.per */
+      add: n => n ? `做完會多 ${n} 點技術債` : '不會多技術債', cut: 'Eval 先抓到問題，少欠 1 點',
       promptShort: '舊客製 Prompt', prompt: '清掉剩下的舊客製 Prompt', card: name => `${name}：趕工欠的債`,
       event: {E01: '收拾趕著答應的自動退款', E03: '重整沒驗過就上線的 Prompt', E05: '重整趕出來的產業模板', E07: '補回硬撐時抄的捷徑', E09: '整理 ERP 串接的 hotfix', E12: '整理替新客戶開的特例'}},
     /* 點數範圍、答應過的卡 */
@@ -610,8 +636,18 @@
       later: '之後可能引出新的狀況',
       /* B12 追加第二次：Daily 選項的代價行片段 */
       lateLast: '季末沒有下一輪，東西晚到，續約率會掉',
+      lateEv: n => `沒有下一輪可扣，改傷續約（本來要少 ${n} SP）`,   /* B14f：第 6 輪請假、舊模型停用的 ev.late */
+      calmSp: n => `先處理好了，下一輪多 ${n} SP`,   /* B14f：calm 通知接在後面，讀 calm 事件的 sp；最後一輪沒有 sp 就不出現 */
       eatNext: n => `下一輪少 ${n} SP`,
+      fxMore: '看原因',   /* B14 中間路線 A：範圍和扣分原因收起，點開看 */
+      quickLine: (sprint, n) => `Sprint ${sprint} 結算・${n ? `上線 ${n} 張` : '沒有新上線'}`,   /* B14 中間路線 B：一鍵帶過後留的摘要行，後面接指標增減 */
       mayOwe: n => `可能多欠 ${n} 點技術債`,
+      archTax: n => `架構稅 +${n} SP`,   /* B14：卡上的架構稅（view cards[].arch） */
+      vowMiss: m => `第 ${m.due} 輪結束前沒做到：失信 ${m.broken} 次${m.ren ? `、續約 ${m.ren < 0 ? '−' + -m.ren : '+' + m.ren}` : ''}`,   /* B14 試玩 1：miss = {broken, ren, due}，插單和其他答應選項共用 */
+      debtParts: p => [p.debt && `技術債 ${p.debt}`, p.custom && `舊客製 ${p.custom}`].filter(Boolean).join('＋') || '技術債',   /* B14c 試玩 9：settle custom 的 parts */
+      rangeTip: '還沒查的卡只寫得出範圍，開對的會查過，才知道確切數字。',   /* B14 試玩 2：fxRange 的 (i) */
+      diffCut: '帶著問題上線，效果只拿到一半。', diffBurst: '上線後炸過，效果打了折扣。',   /* B14 試玩 2：diff.cut＝'bug'、diff.burst；沒先查的照舊用 unlockBy */
+      archTip: (at, sp) => `架構健康低於 ${at[0]}，每張功能卡多 ${sp[0]} SP；低於 ${at[1]} 多 ${sp[1]} SP，上線也比較容易出包。`,   /* 數字傳 data chain.archTax 的 at、sp */
       role: {ask: '要先問', oppose: '可能反對', help: '可拿案例'},
       wrap: n => `收尾 ${n} SP`,
       wait: '等結果', waitNext: '上線了，結果下一輪才知道。',
@@ -651,7 +687,7 @@
         return `這張要 ${sp} SP，下一輪大約剩 ${lo}～${hi} SP`;
       },
       askOver: '放不下，放掉會扣默契',
-      promise: {open: '答應了，下一輪要做', held: '延後了，之後上線就算守住', kept: '守住了', broken: '沒做到，失信', freed: '後來發現不該做，不算失信', freedFit: '點數放不下，不算失信', freedGone: '這張卡不在待排裡，不算失信'},
+      promise: {open: '答應了，下一輪要做', openNow: '答應了，這一輪要做',   /* B14：到期那一輪用 openNow */ held: '延後了，之後上線就算守住', kept: '守住了', broken: '沒做到，失信', freed: '後來發現不該做，不算失信', freedFit: '點數放不下，不算失信', freedGone: '這張卡不在待排裡，不算失信'},
       promiseWhy: {bad: '後來發現不該做，不算失信', cap: '這輪點數真的放不下，不算失信', gone: '這張卡不在待排裡了，不算失信', over: '答應時就放不下，會扣需求方默契，不算失信'},
       addCard: (name, sp) => `多一張卡：「${name}」${sp} SP`,
       enterCard: (name, sp) => `待排會多一張卡：「${name}」${sp} SP`,
@@ -660,8 +696,8 @@
       moodChange: (name, dir) => dir > 0 ? `${name}對你的好感會變好` : `${name}對你的好感會變差`,
       soft: '沒談不會擋', disagree: '沒同意', wrongOne: '找錯人', helpOk: '拿到案例', helpNo: '還沒給案例', dmHist: '私訊',
       customName: '舊客製', made: '這一輪做完的', released: 'Release 結果',
-      strip: {custom: (n, lock, stuck) => `舊客製 ${n} 份・鎖 ${lock} SP${stuck ? `（${stuck} 份寫進合約）` : ''}`, customTip: '每 2 份鎖 1 SP。和技術債分開算。', buf: n => n ? `空著 ${n} SP 當緩衝` : '沒有緩衝', bufTip: 'SP 沒排滿、空著 2 點以上就是緩衝：臨時插單先用它接，沒用到的會抵掉做超過或 Daily 吃掉的點數。', vol: (n, max) => `客服量 ${n}／${max}`, volTip: '滿了就爆量。'},
-      volUp: n => `客服量 +${n}`, freeCustom: n => `舊客製 −${n}`, vow: c => `下一輪要做「${c}」`, broke: '會失信',
+      strip: {custom: (n, lock, stuck) => `舊客製 ${n} 份・鎖 ${lock} SP${stuck ? `（${stuck} 份寫進合約）` : ''}`, customTip: '每 2 份鎖 1 SP。和技術債分開算。', buf: n => n ? `緩衝 ${n} SP` : '沒有緩衝', bufTip: '排完還空著 2 點以上，就算留了緩衝（最多算 2 SP）：臨時插單先用它接，沒用到的會抵掉做超過或 Daily 吃掉的點數。', vol: (n, max) => `客服量：已用 ${n} 格，共 ${max} 格`, volTip: '一格是一批要客服手動接的案子。選了「改人工」「交給客服」這類做法就會加；滿了會爆量，到時要撥人手、讓 AI 先回，或請客戶等。'}   /* B14 試玩 8 */,
+      volUp: n => `客服量 +${n}`, freeCustom: n => `舊客製 −${n}`, vow: c => `下一輪要做「${c}」`, vowNow: c => `這一輪要做「${c}」`,   /* B14：到期那一輪用 vowNow */ broke: '會失信',
       huddle: {endH: '結束 Huddle', today: n => n > 1 ? `今天要決定 ${n} 件事` : '今天有一件事要決定', left: n => `還有 ${n} 件沒選`, end: '結束會議', ship: '上線', delay: '延後', send: '送出決定', demo: '示意資料，之後換掉', release: 'Release 會議'},
       steps: {prep: '開會', plan: '排卡', daily: 'Daily', release: 'Release', review: 'Review'},
       tipbar: {prep: '挑一場會開，或直接開始排卡。', put: '把想做的卡排進 Sprint。', bet: '挑一個停損條件。', lock: '按「定案」開始這一輪。', clue: '有新線索：看「已儲存的項目」。', news: '#OKR 有新通知。'},
@@ -778,7 +814,7 @@
         debtLock: '技術債鎖',
         summary: (room, used) => `可用 ${room} SP・已排 ${used}`,
         lockTag: n => `舊客製鎖 ${n} SP`,
-        bufOk: n => `空著 ${n} SP，可當緩衝`,
+        bufOk: n => `留了 ${n} SP 緩衝`,
         bufNone: '無緩衝',
         barAria: (room, used, lock, buf) => `SP 能量條：可用 ${room}、已排 ${used}${lock ? `、舊客製鎖 ${lock}` : ''}${buf ? `、緩衝 ${buf}` : ''}`
       },
@@ -786,7 +822,7 @@
         steps: {prep: '開會', plan: '排卡', daily: 'Daily', review: 'Review', release: 'Release'},
         stepNum: (i, name) => `${i} ${name}`,
         mustShip: n => `這輪 ${n} 項待上線`,
-        lastRound: '最後一輪：排進來的都會上線，不能延後，有風險的可能炸開。',   /* B13 A9：第 6 輪開會和排卡畫面一行 */   /* B12 新介面：步驟列右邊 */
+        lastRound: '最後一輪：排進來又談好的都會上線，不能延後；沒談好的照樣打回。',   /* B14 TC 決定 3 */   /* B13 A9：第 6 輪開會和排卡畫面一行 */   /* B12 新介面：步驟列右邊 */
         /* B12 必修 3：進排卡前還有卡沒談好。n＝沒談好的張數，left＝還能私訊幾次 */
         prepWarn: (n, left, names) => `還有 ${n} 張卡沒談好${names && names.length ? '：' + names.join('、') : ''}。排卡後要回到開會才能再私訊，還剩 ${left} 次。`,   /* B13 A7：names＝卡名陣列（UI 要給） */
         back: () => '回到開會（可以再私訊）',
@@ -812,24 +848,25 @@
         cta: {
           home: '開始新的一季',
           setup: '開始這一季 →',
-          introNext: '下一句 →',
+          introNext: '繼續 →',
           introPick: '',
-          introDone: '開始這一輪 →',
-          prep: '開始排卡 →',
-          plan: '定案出發 →',
-          push: '送出回應 →',
-          daily: '結束會議 →',
-          review: '繼續下一步 →',
-          release: '送出上線決定 →',
-          toRelease: '去 Release →',
-          gateNext: '進下一個 Sprint →',
-          gateEnd: '進入季末發表 →',
+          introDone: '繼續 →',
+          prep: '繼續 →',
+          plan: '定案 →',   /* B14 減量 3：主按鈕一律「繼續」，只有不可回頭的（定案、送出、結束會議、送出決定、開始這一季、重新開局）用別的字 */
+          push: '送出 →',
+          quick: '直接結算 →',   /* B14 中間路線 B：這輪沒有卡要決定上線，帶過 Review 和 Release */
+          daily: '結束會議 →',   /* 不可回頭：按了才算數，之後不能改選 */
+          review: '繼續 →',
+          release: '送出決定 →',
+          toRelease: '繼續 →',
+          gateNext: '繼續 →',
+          gateEnd: '繼續 →',
           backMain: '回到這一輪 →',
           backPlan: '回到這一輪 →',
           backPrep: '回到這一輪 →',
           backNow: '回到這一輪 →',
-          endNext: '下一句 →',
-          endReport: '進入發表結算 →',
+          endNext: '繼續 →',
+          endReport: '繼續 →',
           restart: '重新開局 ↻'
         }
       },
@@ -936,11 +973,13 @@
       newcomers: {
         title: '# 新人須知・新進 PM 圖解手冊',
         tutHint: '想重跑互動教學，可點右上角「設定」。',
-        cards: [
-          {step: 'STEP 1・開會與私訊', title: '先查缺口，再私訊主管', desc: '在「這一輪」開會查清不確定，排卡前私訊主管；全部需求可去 Backlog 看。'},
-          {step: 'STEP 2・排卡', title: '排卡留緩衝、定期還技術債', desc: 'SP 是這輪能用的工作量。新功能會累積技術債、占掉 SP；空幾點當緩衝，可接住臨時插單。'},
-          {step: 'STEP 3・Daily 與主管追問', title: '用證據回追問，別亂開支票', desc: '答應過、或主管親自要的卡沒排，會被追問；答應下一輪做卻沒做到算失信。'},
-          {step: 'STEP 4・Review 與 Release', title: '季末過關看四項硬指標', desc: 'Story 上線就先算，證實沒人用才扣；守住續約與毛利，別碰紅線。'}
+        cards: [   /* B14 減量：規則和機制收在這裡，遊戲畫面不再解釋。icon 給 UI 選用 */
+          {step: 'STEP 1・開會與私訊', title: '先查缺口，再找主管談', desc: '卡上標「缺…」就是還沒查清楚，開對的會去查。要找誰談、查什麼，看 Backlog 最清楚。'},
+          {step: '體力', icon: 'm-energy', title: '開會會累', desc: '每開一場會都耗體力，換輪會補回一些。看到電池圖示，代表太累，查了也可能問不出結果。'},
+          {step: '私訊', title: '紅燈就是這輪談不了', desc: '每輪能私訊的次數有限。主管旁邊亮紅燈，代表這輪談不了，換人或下一輪再找。進排卡後要回到開會才能再私訊。'},
+          {step: 'STEP 2・排卡', title: 'SP 會被技術債先占掉', desc: 'SP 是這輪能用的工作量。技術債和舊客製會先占掉一些；排完留幾點空著當緩衝，臨時插單先用它接。'},
+          {step: '答應過的卡', icon: 'st-time', title: '有沙漏就是答應過', desc: '有沙漏圖示的卡是答應過要做的。到期沒做到就算失信，失信次數有上限；沒排還會被王產品長追問。'},
+          {step: 'STEP 3・上線', title: '上線先算，沒人用會扣回', desc: '卡上線就先算一張，結果出來證實沒人用，會從上線數扣掉。守住續約和毛利，別碰紅線。'}
         ]
       },
 
@@ -960,7 +999,7 @@
         title: '開工前，要開哪些探索或準備會議？',
         onceHint: '每種會議一輪一次',
         deepTag: '精神好，這場會順便問清楚點數',
-        costEnergy: '耗體力', /* 適用所有 meets[].cost > 0 的會議，含 Refinement */
+        costEnergy: '耗體力', fatOpt: '耗體力，跟開一場會一樣',   /* B14：Daily 選項 opts[].fat 用 fatOpt，不寫數字 */ /* 適用所有 meets[].cost > 0 的會議，含 Refinement */
         noEnergy: '不吃體力',
         costSp: n => `本輪 −${n} SP`,
         pbrTag: '',   /* B12 必修 4：說明已寫進 meetings.pbr.hint */
@@ -1012,7 +1051,7 @@
           aria: '需求詳情',
           close: '關閉',
           tabs: {overview: '概要', insights: '探索洞察', align: '對齊與技術債'},
-          fields: {what: '做什麼', from: '提出主管', who: '誰會用', found: '目前掌握', terms: '相關 PM 專有名詞', user: '使用者研究', data: '數據分析', tech: '技術與 SP', legal: '法規與合約', need: '需要點頭的主管', debt: '技術債影響'},
+          fields: {what: '總結', from: '來源', who: '誰會用', found: '目前掌握', terms: '相關 PM 專有名詞', user: '使用者研究', data: '數據分析', tech: '技術與 SP', legal: '法規與合約', need: '需對齊', debt: '技術債', sum: '總結', impact: '影響', sp: 'SP', risk: '風險'},   /* B14 減量 7：欄位只留總結、來源、影響、SP、風險、技術債、需對齊（what 和 sum 同字，UI 用哪個都行） */
           notGap: '未列為缺口',
           noAlignNote: '免私訊對齊。',
           okTag: '✓ 已同意',
@@ -1036,7 +1075,8 @@
         /* B13 A1：上線計數。final＝最後一關 */
         flowNow: (have, need, final) => final ? `上線 ${have} 張（本季目標 ${need}）` : `上線 ${have} 張（這關要 ${need}）`,
         /* B13 A2：插單選「下一輪做」的代價行 */
-        rushLater: '下一輪結束前沒上線，續約率會扣',
+        rushLater: '',
+        hint: h => { const a = h.fix ? `排「${h.fix}」擋得住${h.who ? `（${h.who}可能會反對）` : ''}` : '', b = h.meet ? `開「${h.meet}」能減輕` : ''; return a || b ? `想先準備：${[a, b].filter(Boolean).join('，或')}。` : '' },   /* B14 口風提早透露：h＝view.hint 換成名稱 {fix: 卡名, who: 主管名, meet: 會議名} */   /* B14：代價改由 ui.vowMiss(miss) 寫，這裡留空以免同一行說兩次 */
         dmCost: n => n < 0 ? `下一輪私訊少 ${-n} 次` : `下一輪私訊多 ${n} 次`,
         spNext: n => n > 0 ? `下一輪多 ${n} SP` : `下一輪少 ${-n} SP`,
         vowCost: '答應了，下一輪沒排就算失信',
@@ -1074,7 +1114,19 @@
         btnCopy: '複製戰績文字',
         btnCopied: '已複製戰績文字',
         btnCommunity: '加入 TWPG 社群',
-        btnKofi: '請團隊喝杯咖啡',
+        btnKofi: '請我喝珍奶！',
+        /* B14 分享（TC 2026-12-24）：稱號 id 對 view.share.type */
+        shareTypes: {
+          research: {name: '考古系 PM', line: '沒挖到化石不排卡。準，但工程師在等你。'},
+          align: {name: '喬王 PM', line: '會前先喬好，會上只剩點頭。'},
+          ship: {name: '先上再說 PM', line: '上線數很漂亮，客服電話也是。'},
+          debt: {name: '還債苦行僧', line: '別人在發功能，你在掃地。下一季會感謝你。'},
+          omen: {name: '通靈 PM', line: '同事嘆一口氣，你就知道要出事。'},
+          yes: {name: '好好好 PM', line: '客戶愛你，你的 Sprint 恨你。'},
+          balanced: {name: '端水大師', line: '每碗水都端平，就是手有點酸。'}},
+        shareSave: '存成圖片', shareSend: '分享',
+        shareText: (name, url) => `我這季是「${name}」。你是哪一型 PM？來玩：${url}`,
+        threads: 'Threads 社群', medium: 'Medium 文章',
         /* B12 新增（UI 要接）：按鈕灰掉時寫原因 */
         btnOff: '還沒開放，網址準備好就能按'
       },
@@ -1123,7 +1175,9 @@
         video: '看使用者實際操作，能挖出哪些盲點？',
         vent: '團隊把不滿貼上公開頻道，怎麼接住？',
         listen: '去旁聽第一線客服，能少走多少彎路？',
-        csLeave: '資深客服集體求去，AI 產品漏看了什麼？'
+        csLeave: '資深客服集體求去，AI 產品漏看了什麼？',
+        compPrice: '對手降價搶客，一定要跟著降嗎？', compAI: '客戶問「你們有沒有」，先問什麼？',
+        retire: '模型要停用了，客製怎麼重測？', usage: '客戶用得越多，為什麼賺得越少？'
       },
       cards: {
         B01: '動到錢的流程，AI 該做到哪一步停手？',
