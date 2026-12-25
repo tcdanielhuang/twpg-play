@@ -1205,3 +1205,20 @@ body:has(#toast.on [data-late]) .wk-prep{padding-bottom:88px}
 /* 新人須知：機制說明用小圖示一列 */
 .shell .nc-sm .nc-body{padding-top:14px}.shell .nc-sm .nc-body .face{margin:0;border:0;border-radius:0;background:none;box-shadow:none;display:grid;place-items:center}.shell .nc-sm .face>*{width:34px;height:34px}
 @media(min-width:900px){.nc-grid:has(.nc-sm){grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 不用談就同意的原因：排在主管名單下面，同一個原因只寫一次 */
+.dt .fw{display:block;margin-top:4px;color:var(--tx-2)}
+/* 主管對上一段會議的回應，接在對話框最前面 */
+.re4{display:contents}.shell .say.bb>.re4:first-child>small:first-child{position:absolute;left:14px;top:-13px;margin:0}.shell .dlg4 .re4+small{margin-top:4px}
+/* 教學的橘框：會被容器切到的按鈕，框往內畫 */
+#app :is(.dm-chip,.pin,.pk4,.op,.srow)[data-coach]{outline-offset:-4px}
+/* 炸過但還在線上：照算，換成警示色 */
+.shell .sl3 .bst{background:var(--warn,#F4B838);color:#141E2D}
+@media(max-width:899px){.shell .goal3>:is(p,ul){grid-row:auto;margin:0}.shell .goal3>.g1{grid-row:1}}   /* 說明有好幾行時往下排，不疊在一起 */
+/* 私訊：一次勾幾張一起問 */
+#app .dm-chip:has(.ck5){position:relative;padding-left:44px}.ck5{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--tx-2);font-style:normal;font-size:14px;font-weight:900}.on>.ck5{background:var(--acc);box-shadow:none;color:var(--cta-tx)}#app .dm-chip:disabled .ck5{opacity:.4}
+@media(min-width:900px){.dm-composer .cs4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-height:168px}.dm-composer .dm-chip b{overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:899px){.shell .dm-composer>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.shell .dm-composer>header .mu{display:inline;font-size:12px;line-height:16px}}
+/* 一輪四件事：標題讓出四個數字的位置 */
+.shell .daily:has(.st5>:nth-child(4)) .eh6,.daily:has(.st5>:nth-child(4)) .eh6{padding-right:152px}
+.fin-foot .foot-cta{display:flex;align-items:center;gap:8px}.gbtn[data-testid=feedback]{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;text-decoration:none;white-space:nowrap}
+#app .set-links .gbtn,.set-links .gbtn{min-height:44px}

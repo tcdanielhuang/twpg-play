@@ -15,7 +15,7 @@
     energy: {rest: 22, tired: 30, burn: 48, miss: .7, top: 80, block: ['user', 'data', 'legal'],
       /* 絕佳：體力值不超過 at 時，查到東西的訪談、數據、法遵會順便把點數問清楚。畫面和文字接好後才把 on 打開 */
       great: {on: true, at: 0}},   /* miss：累了還去查資料，問不出結果的機會 */
-    share: {research: ['user', 'data', 'legal', 'spike'], yes: ['take', 'swap'], ref: {research: 12, align: 30, ship: 1, debt: 1, omen: 2, yes: 1}, min: 1},   /* B14g 季末 PM 類型：ref＝這種習慣做到幾次算很明顯（判定在 rules 的 shareOf） */
+    share: {research: ['user', 'data', 'legal', 'spike'], yes: ['take', 'swap'], ref: {research: 12, align: 21, ship: 1, debt: 1, omen: 2, yes: 1}, min: 1},   /* B14g 季末 PM 類型：ref＝這種習慣做到幾次算很明顯（判定在 rules 的 shareOf） */
     drift: {ren: [-3, -5, -7, -9, -11, -13], renOk: 0, arch: -1, gm: -1},   /* ren：連續幾輪沒交付客戶價值；arch：每一點舊客製 */
     rel0: {ceo: 50, sales: 50, eng: 50, design: 50}, tie: 15, hi: 65, lo: 35, big: 6,
     meet: {
@@ -42,7 +42,7 @@
        finale：最後一輪所有卡一定上線。有 bug 或少談人的才可能炸，機會（百分比）＝base＋每點技術債 debt＋沒做 Eval＋這一季每炸過一次 boom＋每少談一位 miss。
           技術債占得比其他加起來多，傷毛利率，不然傷續約率（hit）；健康度差時乘 worse，做過 soft 減半。lv＝健康度分界。count：炸開的算不算上線。spared：因為每輪保底而扣不到的 SP，每點改扣多少續約率。
        goal：季末目標，ren、gm 是紫線，broken 是整季最多失信幾次；Eval／Rollback 不再是目標。slots：一輪最多幾張出包卡，多的順延 */
-    release: {on: true, goal: {ren: 72, gm: 54, broken: 1}, test: 2, bug: {base: 45, refine: 10, eval: 10, min: 5, by: 'B08'}, wrap: 1, redo: 2, slots: 2,
+    release: {on: true, goal: {ren: 72, gm: 54, broken: 1}, test: 2, bug: {base: 35, refine: 10, eval: 10, min: 5, by: 'B08'}, wrap: 1, redo: 2, slots: 2,
       miss: {fx: {trust: -4}, rel: -6}, ship: {eng: -4}, hold: {sales: -3, eng: 2},
       finale: {base: 10, debt: 3, noEval: 20, boom: 10, miss: 25, min: 5, max: 90, lv: [25, 50], hit: {ren: {ren: -10, trust: -6}, gm: {gm: -8, trust: -6}}, worse: 1.5, soft: 'B09', count: 1},
       boom: {trust: -6, ren: -5}, spared: -2,   /* boom：季中炸開當下只扣一半（TC 12/22 方案 A），其餘代價看處理選項 opts；最後一輪必上線炸的照 finale.hit */
@@ -154,7 +154,12 @@
      條件：had 有任一張做完過；met 這一季開過；flag；tpl 有產業模板；open 這張還沒做；early 後面還有下一輪；away 工程師請假中；hi／lo 某位默契 65 以上／35 以下 */
   const card = (from, oppose, o) => Object.assign({from, oppose, need: [from], debt: 0, bad: [null, 'thin', 'harm'], sig: [[1, 0, 0], [1, 1, 0], [1, 0, 1]]}, o);
   const prompt = () => card('sales', 'eng', {soft: 1, custom: 1, sp: 3, est: [2, 5], gapt: 'legal', value: 1, loud: 1, fx: {ren: 6}, tax: {}, truths: [{fx: {ren: 6}}, {sp: 4, fx: {ren: 6}}, {fx: {ren: 4, trust: -2}}]});
-  D.chain = {on: true, who: ['ceo', 'sales', 'eng', 'design', 'cs'], hi: 65, lo: 35, dm: 3, yes: 50, same: 3, soften: 10,   /* 私訊：一輪找幾位主管；同一位主管一輪最多談幾張（第二張起不算次數）；沒同意的下一輪再談，門檻每次降多少 */
+  D.chain = {on: true,
+    /* B14h 新手開局（TC 12/24；教學局不用）。rel：開局默契至少多少（原本 50；玩家自己挑的那位仍是 65，B14i）；pbr：開局就估清楚的卡（等同做過 Refinement；B08 不要放，估清楚常是 5～6 點，大家就不做 Eval，整季 bug 變多）；ok：開局兩邊都點過頭的卡。
+       waive：默契到 hi 的主管，這一季對同角色（需求方／反對方）的別張卡點過頭，之後同角色的卡免談；talk 這幾張一定要談（談了會拿到情報）。guard：第 to 輪以前不來的事件 */
+    begin: {rel: {ceo: 55, sales: 55, eng: 52, design: 55, cs: 55}, pbr: ['B02', 'B03', 'B09'], ok: ['B02'], waive: 1, talk: ['B01', 'B12'], guard: {to: 2, ids: ['rush', 'E05', 'E07', 'E08', 'E11', 'flood', 'compPrice', 'compAI', 'retire', 'usage', 'doubt', 'noship', 'vent', 'csLeave', 'midrev']}},
+    /* B14h 稱讚：主管私訊用。max 一輪最多幾則；同一種一輪一則 */
+    praise: {max: 2}, who: ['ceo', 'sales', 'eng', 'design', 'cs'], hi: 65, lo: 35, dm: 3, yes: 50, same: 3, soften: 10,   /* 私訊：一輪找幾位主管；同一位主管一輪最多談幾張（第二張起不算次數）；沒同意的下一輪再談，門檻每次降多少 */
     custom: {start: 4, per: 2, max: 4, clear: 2, lose: {ren: -3}, tired: 6, burst: 7},   /* 舊客製：開局幾份、幾份鎖 1 SP、最多鎖幾點、清一次少幾份 */
     evLo: {eng: 46, design: 42, cs: 48},   /* 第 3 輪起，低默契事件比代價早來（TC：放寬，正常玩也看得到）。第 2 輪和沒寫的照 lo */
     /* B14（TC 12/23）：架構健康不設門檻，影響過程。開這一輪時架構低於 at[i]，Story 卡每張多 sp[i] 點；低於 50 時 Release 出包機率再 +bug */
@@ -164,9 +169,9 @@
     buf: 2, full: 2, vol: 1, volOut: 2, away: 3, items: 2, rush: {at: [3, 4], cards: ['R1', 'R2'], bump: -8, broke: -14, eng: -6, late: -6, no: -3, noFat: 12},   /* late：答應「下一輪做」的插單，下一輪結束還沒上線才扣續約率（B13 A2，TC 12/23） */
     miss: -8, soft: -4, ask: 2, ship: {ask: 6, oppose: -8, eng: -8}, hold: {ask: -6, fx: {ren: -2}}, cases: {who: 'cs', cards: ['B07', 'B08']}, over: -7,
     /* 季末 Retro：照順序挑，問題最多 2 條、做得好的最多 1 條，合計最多 3 條。min＝次數到多少才講；concept 要在 learn/concepts.js */
-    retro: {bad: ['broke', 'over', 'boom', 'unaligned', 'guess', 'rush', 'nopay', 'tired', 'nosync'], good: ['checked', 'paid'], max: 3, maxBad: 2,
-      min: {broke: 1, over: 1, boom: 1, unaligned: 1, guess: 2, rush: 2, nopay: 1, tired: 2, nosync: 1, checked: 2, paid: 1},
-      concept: {broke: 'stakeholder', over: 'expectation-mgmt', boom: 'incident-mgmt', unaligned: 'stakeholder-map', guess: 'discovery-vs-delivery', rush: 'estimation', nopay: 'tech-debt', tired: 'exec-comms', nosync: 'stakeholder', checked: 'discovery-vs-delivery', paid: 'tech-debt'}}, bugup: 20, evalGm: 4,
+    retro: {bad: ['broke', 'over', 'boom', 'unaligned', 'guess', 'rush', 'nopay', 'tired', 'nosync'], good: ['kept', 'aligned', 'calm', 'checked', 'paid'], max: 3, maxBad: 2, maxGood: 2, least: {pass: 2, miss: 1}, fill: 'shipped',   /* B14h：好的先講；least 過關、沒過關至少幾條好的，不夠用 fill（這季上線幾張）補 */
+      min: {broke: 1, over: 1, boom: 1, unaligned: 1, guess: 2, rush: 2, nopay: 1, tired: 2, nosync: 1, checked: 2, paid: 1, kept: 1, aligned: 3, calm: 2, shipped: 1},
+      concept: {broke: 'stakeholder', over: 'expectation-mgmt', boom: 'incident-mgmt', unaligned: 'stakeholder-map', guess: 'discovery-vs-delivery', rush: 'estimation', nopay: 'tech-debt', tired: 'exec-comms', nosync: 'stakeholder', checked: 'discovery-vs-delivery', paid: 'tech-debt', kept: 'expectation-mgmt', aligned: 'stakeholder-map', calm: 'incident-mgmt', shipped: 'definition-of-done'}}, bugup: 20, evalGm: 4,
     /* ship／hold：硬上、延後時默契怎麼變。ask 要這張卡的人，oppose 反對而且沒同意的人，eng 有 bug 或沒測時的林主管。cases：找誰談，Eval 才有真實案例可以比（畫面列在 need，role:'help'，不用他點頭） */
     like: {B08: {cs: 8}, B09: {cs: 6}, B13: {cs: 4, design: 4}, B15: {cs: 4}, C1: {design: -8}, C2: {design: -8}, C3: {design: -8}, C4: {design: -8}},   /* 上線時，挺的、反對的主管默契怎麼變（規格「在意、反對」） */ renOk: -5,   /* renOk：有交付的那一輪，客戶期待也在往上，續約率照樣掉一點；剛證實有人用的那一輪不扣 */
     boom: {sla: {trust: -3}, rosy: -10, cs: -3},
