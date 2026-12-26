@@ -1208,7 +1208,7 @@ body:has(#toast.on [data-late]) .wk-prep{padding-bottom:88px}
 /* 不用談就同意的原因：排在主管名單下面，同一個原因只寫一次 */
 .dt .fw{display:block;margin-top:4px;color:var(--tx-2)}
 /* 主管對上一段會議的回應，接在對話框最前面 */
-.re4{display:contents}.shell .say.bb>.re4:first-child>small:first-child{position:absolute;left:14px;top:-13px;margin:0}.shell .dlg4 .re4+small{margin-top:4px}
+.shell .dlg4>.re4{margin-bottom:22px}
 /* 教學的橘框：會被容器切到的按鈕，框往內畫 */
 #app :is(.dm-chip,.pin,.pk4,.op,.srow)[data-coach]{outline-offset:-4px}
 /* 炸過但還在線上：照算，換成警示色 */
@@ -1222,3 +1222,11 @@ body:has(#toast.on [data-late]) .wk-prep{padding-bottom:88px}
 .shell .daily:has(.st5>:nth-child(4)) .eh6,.daily:has(.st5>:nth-child(4)) .eh6{padding-right:152px}
 .fin-foot .foot-cta{display:flex;align-items:center;gap:8px}.gbtn[data-testid=feedback]{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;text-decoration:none;white-space:nowrap}
 #app .set-links .gbtn,.set-links .gbtn{min-height:44px}
+.dm-chip em{color:var(--gold-tx);font-style:normal;font-size:12px}
+.dm-chip small{flex-wrap:wrap;gap:0 8px;white-space:nowrap}
+.dw6{display:flex;align-items:center;gap:8px;margin-top:8px;padding:10px 14px;border-radius:var(--r3);background:var(--glass);color:var(--gold-tx);font-weight:700;font-size:14px;line-height:20px}.dw6 .mic{flex:none}
+.hb4.rs4:has(.rk6){flex-wrap:wrap}.rk6{flex:0 0 100%;color:var(--gold-tx);font-size:13px;line-height:18px}
+.cs4{grid-auto-rows:max-content}#app .dm-chip{height:auto;align-content:center}.dm-chip b{min-height:20px;line-height:20px}.dm-chip small{line-height:16px}
+.chk6{display:block;color:var(--gold-tx);font-style:normal}
+.prep-warn small{display:block;margin-top:4px;font-size:12px;line-height:18px;font-weight:600}
+@media(max-width:899px){#app .hd .kp .m{position:relative}#app .hd .kp.nm em{display:block;position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);z-index:9;padding:2px 8px;border-radius:8px;background:var(--l3);color:var(--tx);white-space:nowrap}}
