@@ -45,7 +45,7 @@
     release: {on: true, goal: {ren: 72, gm: 54, broken: 1}, test: 2, bug: {base: 35, refine: 10, checked: 15, eval: 10, min: 5, by: 'B08'}, wrap: 1, redo: 2, slots: 2,
       miss: {fx: {trust: -4}, rel: -6}, ship: {eng: -4}, hold: {sales: -3, eng: 2},
       finale: {base: 10, debt: 3, noEval: 20, boom: 10, miss: 25, min: 5, max: 90, lv: [25, 50], hit: {ren: {ren: -10, trust: -6}, gm: {gm: -8, trust: -6}}, worse: 1.5, soft: 'B09', count: 1},
-      boom: {trust: -6, ren: -5}, spared: -2,   /* boom：季中炸開當下只扣一半（TC 12/22 方案 A），其餘代價看處理選項 opts；最後一輪必上線炸的照 finale.hit */
+      boom: {trust: -6, ren: -16, gm: -5}, spared: -2,   /* boom：季中炸開當下扣的（TC 12/28 選 A 加重：續約 −5→−16、加毛利 −5，季末目標不動），其餘代價看處理選項 opts；最後一輪必上線炸的照 finale.hit */
       /* Daily：每輪一張一般事件，第 from 輪起有 extra% 的機會多一張（連出包的最多 max 張）。line：屬於哪條故事線，同一輪最多一張故事線 */
       daily: {extra: 35, from: 2, max: 3}, line: {E01: 'client', E07: 'prompt', E11: 'prompt'},
       /* 延遲後果：事件選項，依選項順序對應 now（當下改成這樣）和 fx（隔 in 輪回來的）。undo：其中一張做完就取消；那一筆技術債還掉也會取消。bites：一輪最多回來幾件，最後一輪不限
@@ -77,22 +77,22 @@
 
     cards: {
       B01: {from: 'sales', oppose: 'eng', need: ['sales', 'eng'], sp: 6, est: [5, 9], debt: 2, bad: ['cost', null, 'flop'], oneway: 1, loud: 1, value: 1, gapt: 'tech', fx: {ren: 10}, tax: {arch: -4},
-        truths: [{sp: 8, fx: {ren: 6}}, {sp: 5, fx: {ren: 11, trust: 2}, tax: {arch: -2}}, {sp: 9, fx: {ren: 2, arch: -10}, tax: {arch: -7}, flop: 1}],
+        truths: [{sp: 8, fx: {ren: 6}}, {sp: 5, fx: {ren: 11, trust: 2}, tax: {arch: -2}}, {sp: 9, fx: {ren: 2, arch: -6}, tax: {arch: -6}, flop: 1}],
         sig: [[1, 0, 1], [0, 0, 1], [0, 1, 1]]},
       B02: {from: 'design', need: ['design'], sp: 3, est: [2, 4], debt: 1, bad: [null, 'flop', null], value: 1, gapt: 'client', fx: {ren: 5}, tax: {gm: -1},
-        truths: [{fx: {ren: 7, trust: 3}}, {fx: {ren: 1, trust: -8}, tax: {gm: -1, trust: -1}, flop: 1}, {sp: 2, fx: {ren: 4}, tax: {}}],
+        truths: [{fx: {ren: 7, trust: 3}}, {fx: {ren: 1, trust: -3}, tax: {gm: -1, trust: -1}, flop: 1}, {sp: 2, fx: {ren: 4}, tax: {}}],
         sig: [[0, 1, 0], [1, 1, 1], [0, 1, 0]]},
       B03: {from: 'sales', oppose: 'ceo', need: ['sales', 'ceo'], sp: 5, est: [3, 8], debt: 2, bad: [null, null, 'flop'], oneway: 1, loud: 1, value: 1, gapt: 'legal', fx: {ren: 8}, tax: {arch: -3},
         truths: [{sp: 6, fx: {ren: 10, trust: 4}}, {sp: 3, fx: {ren: 6}, tax: {arch: -1}}, {sp: 8, fx: {ren: 2, gm: -6}, tax: {arch: -5, gm: -1}, flop: 1}],
         sig: [[1, 0, 0], [1, 0, 0], [1, 1, 1]]},
-      B04: {from: 'sales', oppose: 'eng', need: ['sales', 'eng'], sp: 4, est: [3, 5], debt: 2, bad: ['flop', 'harm', null], loud: 1, value: 1, gapt: 'client', fx: {ren: 6, gm: 2}, tax: {trust: -2},
-        truths: [{fx: {ren: 1}, tax: {ren: -2, trust: -2}, flop: 1}, {fx: {ren: 4, gm: -8}}, {fx: {ren: 8, gm: 3}, tax: {}}],
+      B04: {from: 'sales', oppose: 'eng', need: ['sales', 'eng'], sp: 4, est: [3, 5], debt: 2, bad: ['flop', 'harm', null], loud: 1, value: 1, gapt: 'data', fx: {ren: 6, gm: 2}, tax: {trust: -2},
+        truths: [{fx: {ren: 1}, tax: {ren: -2, trust: -2}, flop: 1}, {fx: {ren: 4, gm: -3}}, {fx: {ren: 8, gm: 3}, tax: {}}],
         sig: [[1, 1, 0], [0, 1, 1], [0, 1, 0]]},
       B05: {from: 'sales', oppose: 'ceo', need: ['sales', 'ceo'], sp: 5, est: [4, 7], debt: 2, bad: [null, 'cost', 'flop'], oneway: 1, loud: 1, value: 1, gapt: 'legal', fx: {ren: 7}, tax: {arch: -3},
-        truths: [{sp: 4, fx: {ren: 8}, tax: {arch: -1}}, {sp: 7, fx: {ren: 6}}, {sp: 7, fx: {ren: 3, gm: -8}, tax: {arch: -3, gm: -1}, flop: 1}],
+        truths: [{sp: 4, fx: {ren: 8}, tax: {arch: -1}}, {sp: 7, fx: {ren: 6}}, {sp: 7, fx: {ren: 3, gm: -6}, tax: {arch: -3, gm: -1}, flop: 1}],
         sig: [[0, 0, 1], [0, 1, 1], [1, 0, 1]]},
       B06: {from: 'eng', need: ['eng'], sp: 4, est: [3, 6], debt: 0, bad: [null, 'thin', 'harm'], gapt: 'data', fx: {arch: 4, trust: 2}, tax: {arch: 2},
-        truths: [{fx: {arch: 8, trust: 4}, tax: {arch: 3}}, {fx: {arch: 2}, tax: {arch: 1}}, {sp: 6, fx: {trust: -2}, tax: {arch: -1}}],
+        truths: [{fx: {arch: 6, trust: 4}, tax: {arch: 3}}, {fx: {arch: 2}, tax: {arch: 1}}, {sp: 6, fx: {trust: -2}, tax: {arch: -1}}],
         sig: [[1, 0, 0], [1, 1, 0], [1, 0, 1]]},
       B07: {from: 'eng', need: ['eng'], sp: 3, est: [2, 4], debt: 1, bad: [null, 'harm', 'thin'], gapt: 'data', fx: {gm: 4}, tax: {gm: 1},
         truths: [{fx: {gm: 8}}, {fx: {gm: 4, trust: -12}, tax: {gm: 1, trust: -1}}, {fx: {gm: 1}, tax: {}}],
@@ -101,16 +101,16 @@
         truths: [{fx: {arch: 8, trust: 2}}, {sp: 5}, {sp: 6, fx: {arch: 3}, tax: {arch: 1}}],
         sig: [[1, 0, 0], [1, 1, 0], [1, 0, 1]]},
       B09: {from: 'eng', need: ['eng'], sp: 2, est: [2, 4], debt: 0, bad: [null, 'cost', 'harm'], gapt: 'tech', fx: {arch: 4, trust: 2}, tax: {arch: 1},
-        truths: [{fx: {arch: 6, trust: 3}}, {sp: 4}, {fx: {arch: 4, trust: -6, ren: -3}}],
+        truths: [{fx: {arch: 6, trust: 3}}, {sp: 4}, {fx: {arch: 4, trust: -3, ren: -3}}],
         sig: [[0, 0, 1], [0, 1, 1], [1, 0, 1]]},
       B10: {from: 'eng', oppose: 'sales', need: ['eng'], sp: 3, est: [2, 5], debt: 0, bad: [null, 'harm', 'harm'], gapt: 'legal', fx: {gm: 3, ren: -3}, tax: {}, cap: 2,
         truths: [{fx: {gm: 4, arch: 3}, cap: 3}, {sp: 4, fx: {gm: 2, ren: -7}, cap: 1}, {fx: {gm: 3, ren: -14, trust: -6}, cap: 2}],
         sig: [[0, 1, 0], [1, 1, 0], [0, 1, 1]]},
       B11: {from: 'eng', need: ['eng'], sp: 4, est: [3, 6], debt: 1, bad: [null, 'harm', 'flop'], value: 1, gapt: 'tech', fx: {ren: 4, trust: 2}, tax: {trust: 1},
-        truths: [{fx: {ren: 6, trust: 4}}, {fx: {ren: 3, trust: -6}, tax: {}}, {sp: 6, fx: {ren: 1, arch: -4}, tax: {}, flop: 1}],
+        truths: [{fx: {ren: 6, trust: 4}}, {fx: {ren: 3, trust: -2}, tax: {}}, {sp: 6, fx: {ren: 1, arch: -4}, tax: {}, flop: 1}],
         sig: [[1, 0, 0], [1, 1, 0], [1, 0, 1]]},
       B12: {from: 'sales', oppose: 'design', need: ['sales', 'design'], sp: 2, est: [1, 3], debt: 1, bad: [null, 'flop', 'flop'], loud: 1, value: 1, gapt: 'client', fx: {ren: 4}, tax: {trust: -1},
-        truths: [{fx: {ren: 6, trust: 4}, tax: {}}, {fx: {ren: 4, trust: -5}, tax: {trust: -4}, flop: 1}, {fx: {ren: 1}, tax: {trust: -2}, flop: 1}],
+        truths: [{fx: {ren: 6, trust: 4}, tax: {}}, {fx: {ren: 4, trust: -2}, tax: {trust: -4}, flop: 1}, {fx: {ren: 1}, tax: {trust: -2}, flop: 1}],
         sig: [[0, 0, 1], [0, 1, 1], [1, 0, 1]]}
     },
 
@@ -202,7 +202,7 @@
       E04: {max: 1, via: ['refund'], who: ['ceo', 'eng'], art: ['evp-E04', 'ev-legal'], opts: [{id: 'stop', fx: {trust: 4}, sp: 3}, {id: 'records', fx: {trust: -7}, rel: {ceo: -8}}, {id: 'proof', when: {met: 'legal'}, fx: {trust: 6}}, {id: 'approve', when: {had: ['B02']}, fx: {trust: 4}}]},
       /* 給客戶看的 AI 成效報表 */
       E06: {max: 1, via: ['B12'], who: ['cs', 'sales'], art: ['evp-E06', 'ev-data-up'], req: 'B12', use: 1, fx: {trust: -8}, stop: {cards: ['B06']}, cut: {cards: ['B13'], meet: ['user']}, omen: {put: ['B06'], meet: []},
-        opts: [{id: 'recount', fx: {ren: -4, trust: 5}}, {id: 'floor', fx: {trust: 3}, sp: 2}, {id: 'watch', fx: {trust: -3}, rel: {design: -8}, go: [['noHuman', 1]]}]},
+        opts: [{id: 'recount', fx: {ren: -4, trust: 5}}, {id: 'floor', fx: {trust: 3}, sp: 2}, {id: 'watch', fx: {trust: -3}, rel: {cs: -8}, go: [['noHuman', 1]]}]},
       noHuman: {max: 1, via: ['E06'], who: ['cs'], art: ['evp-noHuman', 'ev-complaint'], fx: {trust: -10}, rel: {cs: -6}, alt: [{if: {had: ['B13']}, fx: {trust: -3}, by: {kind: 'card', id: 'B13'}}, {if: {had: ['B15']}, fx: {trust: -3}, by: {kind: 'card', id: 'B15'}}], cut: {cards: [], meet: ['user']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
       regul: {max: 2, cool: 1, via: ['noHuman', 'three', 'regul'], who: ['ceo', 'cs'], art: ['evp-regul', 'ev-legal'], opts: [{id: 'explain', fx: {ren: -6, trust: 4}}, {id: 'delay', when: {more: 'regul'}, sp: 2, go: [['regul', 1]]}]},
       E12: {max: 1, via: ['B12'], who: ['ceo', 'sales'], art: ['evp-E12', 'ev-data-up'], req: 'B12', fx: {ren: 6, trust: 5}, opts: [{id: 'steady', fx: {trust: 2}}, {id: 'all', fx: {ren: 5, arch: -8}, debt: 1}, {id: 'price', fx: {gm: 3, trust: -2}}]},
@@ -223,8 +223,9 @@
       /* 客服量 */
       repeat: {max: 1, from: 3, pre: {out: 'B14'}, who: ['cs'], art: ['evp-repeat', 'ev-complaint'], stop: {cards: ['B14']}, opts: [{id: 'kb', fx: {ren: 3}, sp: 2}, {id: 'hand', vol: 1}, {id: 'ignore', fx: {ren: -4}, go: [['three', 1]]}]},
       three: {max: 1, via: ['repeat'], who: ['cs'], art: ['evp-three', 'ev-complaint'], fx: {ren: -6, trust: -4}, stop: {cards: ['B14']}, go: [['regul', 1, {had: ['B03', 'C2']}]], opts: [{id: 'ok'}]},
-      compPrice: {max: 1, who: ['sales', 'ceo'], art: ['evp-E05', 'ev-scope'], fx: {ren: -6}, prep: ['sync', 'user'], rich: {at: 85, ren: -4}, opts: [{id: 'match', fx: {gm: -4, ren: 4}, alt: [{if: {had: ['B07']}, fx: {gm: -2, ren: 4}, by: {kind: 'card', id: 'B07'}}]}, {id: 'value', when: {shipped: 1}, fx: {ren: 3}}, {id: 'hold', fx: {ren: -3}}]},   /* 競品降價：口風那輪開過對齊或訪談，傷害減半；便宜模型做過，跟著降價只扣一半毛利（B14b PM 建議 1）；續約越高被挖越兇 */
+      compPrice: {max: 1, who: ['sales', 'ceo'], art: ['evp-E05', 'ev-scope'], fx: {ren: -6}, prep: ['sync', 'user'], rich: {at: 85, ren: -4}, opts: [{id: 'match', fx: {gm: -4, ren: 4}, alt: [{if: {had: ['B07']}, fx: {gm: -2, ren: 4}, by: {kind: 'card', id: 'B07'}}]}, {id: 'value', when: {proved: 1}, fx: {ren: 3}, fat: 12}, {id: 'hold', fx: {ren: -3}}]},   /* 競品降價：口風那輪開過對齊或訪談，傷害減半；便宜模型做過，跟著降價只扣一半毛利（B14b PM 建議 1）；續約越高被挖越兇 */
       compAI: {max: 1, who: ['sales', 'cs'], art: ['evp-E06', 'ev-data-up'], fx: {ren: -8}, stop: {cards: ['B12', 'B16']}, prep: ['user', 'data'], rich: {at: 85, ren: -4}, opts: [{id: 'build', sp: 3, fx: {ren: 5}}, {id: 'road', fx: {ren: 3}, rel: {ceo: -4}}, {id: 'accept'}]},   /* 競品推同款 AI 功能：成效報表或自助設定已上線就擋掉 */
+      unstable: {max: 6, cool: 1, who: ['eng'], art: ['evp-E07', 'ev-bug'], fx: {trust: -3}, opts: [{id: 'ok'}]},   /* B17 難度 4：Daily 開場時架構低於 archTax 的第二條線，每一輪都來，不佔名額 */
       retire: {max: 1, who: ['eng'], art: ['evp-E11', 'ev-prompt-ver'], retest: {base: 0, per: 2, max: 3}, cut: {cards: ['B08'], meet: []}, prep: ['spike'], opts: [{id: 'test', fx: {trust: 2}}, {id: 'sample', flag: 'bugup'}, {id: 'drop', when: {sans: 'volunteer'}, free: 2, fx: {ren: -3}, rel: {sales: -5}}]},   /* 舊模型退役：每 2 份舊客製多吃下一輪 1 SP（最多 3）；Eval 做過、或口風那輪先試過新模型減半 */
       usage: {max: 1, who: ['ceo', 'eng'], art: ['evp-E08', 'ev-data-up'], fx: {}, cut: {cards: ['B07'], meet: []}, prep: ['data'], rich: {at: 85, gm: -3}, opts: [{id: 'price', fx: {gm: 3, ren: -3}}, {id: 'cheap', when: {open: 'B07'}, enter: 'B07', fx: {gm: 1}}, {id: 'absorb', fx: {gm: -1, trust: 2}}]},   /* 用量成長、收固定年費：續約 85 以上（客戶用得兇）毛利 −3；便宜模型做過、或口風那輪看過數據減半 */
       flood: {max: 3, cool: 2, pre: {vol: 1}, who: ['cs'], art: ['evp-flood', 'ev-overtime'], opts: [{id: 'borrow', sp: 3, rel: {cs: 6}}, {id: 'ai', fx: {trust: -6}, go: [['promiseAi', 1]]}, {id: 'slow', fx: {ren: -3}}]},
@@ -234,7 +235,7 @@
       E08: {max: 2, cool: 2, w: 2, from: 3, who: ['eng', 'sales'], art: ['evp-E08', 'ev-data-up'], fx: {gm: -6}, alt: [{if: {had: ['B07']}, fx: {gm: -3}, by: {kind: 'card', id: 'B07'}}], opts: [{id: 'limit', fx: {gm: 2, trust: -5}}, {id: 'all', fx: {ren: 2, gm: -2}}, {id: 'tune', fx: {gm: 1}, sp: 1}]},
       E10: {max: 2, cool: 2, w: 2, from: 1, who: ['sales'], art: ['evp-E10', 'ev-bigclient'], opts: [{id: 'no', rel: {sales: -3}}, {id: 'take', fx: {gm: 3, trust: 4}, flag: 'sla'}]},
       /* 主管默契：mood＝[誰, hi｜lo]，整季各一次。向執行長簡報、季中檢討只在季中（第 3、4 輪） */
-      brief: {max: 1, from: 3, to: 4, mood: ['ceo', 'hi'], who: ['ceo'], art: ['evp-brief', 'ev-data-up'], opts: [{id: 'data', rel: {ceo: 3, sales: 3, eng: 3, design: 3, cs: 3}}, {id: 'good', flag: 'rosy'}]},
+      brief: {max: 1, from: 3, to: 4, mood: ['ceo', 'hi'], who: ['ceo'], art: ['evp-brief', 'ev-data-up'], opts: [{id: 'data', when: {met: 'data'}, rel: {ceo: 3, sales: 3, eng: 3, design: 3, cs: 3}, fat: 12}, {id: 'good', flag: 'rosy'}]},
       midrev: {max: 1, from: 3, to: 4, nobuf: 1, mood: ['ceo', 'lo'], who: ['ceo'], art: ['evp-midrev', 'ev-data-down'], opts: [{id: 'ok', sp: 2}]},
       floor: {max: 1, from: 1, mood: ['sales', 'hi'], who: ['sales'], art: ['evp-floor', 'ev-bigclient'], opts: [{id: 'ok', flag: 'floor'}]},
       doubt: {max: 1, from: 2, mood: ['sales', 'lo'], who: ['sales', 'ceo'], art: ['evp-doubt', 'ev-scope'], opts: [{id: 'none', rel: {ceo: -5}}, {id: 'data', when: {met: 'data'}, rel: {ceo: 3}, fat: 12}]},   /* B13 B10（TC 12/23）：當場拿數據回要熬夜整理，跟開一場會一樣累 */

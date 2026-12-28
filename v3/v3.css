@@ -1230,3 +1230,11 @@ body:has(#toast.on [data-late]) .wk-prep{padding-bottom:88px}
 .chk6{display:block;color:var(--gold-tx);font-style:normal}
 .prep-warn small{display:block;margin-top:4px;font-size:12px;line-height:18px;font-weight:600}
 @media(max-width:899px){#app .hd .kp .m{position:relative}#app .hd .kp.nm em{display:block;position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);z-index:9;padding:2px 8px;border-radius:8px;background:var(--l3);color:var(--tx);white-space:nowrap}}
+/* B17 */
+#app .hd .kp .m.under b{color:var(--gold-tx)}.shell .mg1.sf{opacity:.5}.mg1.sf::after{content:none}.prep-warn small+p{margin-top:8px}
+#app .kp-tip{display:none}@media(max-width:899px){#app .hd .kp{position:relative}#app .hd .kp.nm .kp-tip{display:grid;gap:2px;position:absolute;left:0;top:calc(100% + 34px);z-index:9;padding:8px 12px;border-radius:var(--r2);background:var(--l3);box-shadow:var(--sh);font-size:13px;line-height:20px;font-weight:700;text-align:left;white-space:nowrap}}
+@media(max-width:899px){.hb4.rs4:has([data-testid=flow-wait]){flex-wrap:wrap}.hb4.rs4:has([data-testid=flow-wait]) .sc2{flex:0 0 100%;display:flex;gap:12px;justify-content:flex-start;text-align:left;font-size:14px;line-height:20px}}
+/* B17 第 5 項：卡面最壞的那一項 */
+.gn.ls{color:var(--bad-tx)}
+@media(min-width:900px){#app .tr1 .tk{grid-template-columns:minmax(0,3.4fr) 136px 64px minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.6fr)}}
+@media(max-width:899px){#app .tr1 .tk{grid-template-columns:44px 44px 132px 36px minmax(0,1fr) auto}.tr1 .nm{grid-column:1/5}.tr1 .c-st{grid-column:5/7;grid-row:1;justify-self:end}.tr1 .c-mg{grid-column:5/7}}
