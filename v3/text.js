@@ -673,7 +673,7 @@
         gate: '每兩輪檢查一次：該上線的、答應的。'},
       clues: {title: '線索', omen: '聽到的口風', found: '查到的', missing: '還缺什麼', none: '還沒有線索。'},
       hist: {title: '決策紀錄', meets: '開的會', plan: '做了什麼', push: '主管追問', bet: '停損', event: '插播', gate: '發布檢查', calm: '處理掉了', none: '還沒有紀錄。'},
-      menu: {title: '選單', how: '怎麼玩', tut: '重看教學', learn: 'PM 知識庫', report: '回報問題', home: '回首頁', keep: '進度會留著。'},
+      menu: {title: '選單', how: '怎麼玩', tut: '重看教學', learn: '迷你PM 知識庫', report: '回報問題', home: '回首頁', keep: '進度會留著。'},
       report: {hint: '寫下你遇到什麼，複製後貼給我們。', copy: '複製回報內容', copied: '複製好了', note: '遊戲不會自動送出任何資料。'},
       home: {line: '人力不夠全做，你決定做什麼、不做什麼。', tut: '兩分鐘教學', go: '直接開始', custom: '自訂開局', first: '開始第一季', exit: '離開教學'}, lockPlan: '定案',
       empty: '這一輪沒有排任何東西。', redo: '上次停掉的，做過的部分還能用。', flop: '做完了，可是沒人在用，不算上線。',
@@ -783,7 +783,7 @@
       gateItem: {flow: '上線項目', safe: 'Eval／Rollback（少出包、出事好退回）'}, kept: '守住', broken: '沒守住',
       gateHeld: '排了，但延後或被打回（季末還沒上線就算失信）', gateRange: (from, to) => from === to ? `第 ${from} 輪` : `第 ${from}～${to} 輪`,
       /* 知識庫入口小標籤 */
-      learnMore: '想學更多：', seeKb: '看知識庫'
+      learnMore: '想學更多：', seeKb: '看迷你PM 知識庫'
     },
 
     /* 全站改版（沉浸感升級）文字鍵。出處：docs/design/immersion/immersion-proposal.md、immersion-draft.html */
@@ -800,7 +800,7 @@
         cont: '繼續這一季',
         tut: '兩分鐘互動教學',
         tutSub: '新手建議',
-        learn: 'PM 知識庫',
+        learn: '迷你PM 知識庫',
         learnSub: n => `${n} 篇`,
         rulesBtn: '玩法與過關原則',
         rulesTitle: '核心玩法與過關原則',
@@ -847,7 +847,7 @@
         sound: {label: '遊戲音效', desc: '開啟按鈕、排卡、私訊提示與過關音效。', on: '已開啟', off: '已關閉'},
         motion: {label: '減少動態效果', desc: '關閉立繪微動、蓋章與警示動畫。', on: '已開啟', off: '已關閉'},
         tut: {label: '前往兩分鐘互動教學', desc: '用一輪快速練習開會、排卡和看結果。'},
-        learn: {label: 'PM 知識庫', labelCount: n => `PM 知識庫（${n} 篇）`, desc: '查閱名詞說明、決策概念與延伸閱讀。'},
+        learn: {label: '迷你PM 知識庫', labelCount: n => `迷你PM 知識庫（${n} 篇）`, desc: '查閱名詞說明、決策概念與延伸閱讀。'},
         report: {label: '回報問題', desc: '附上目前進度的重現碼，幫我們追查問題。'},
         home: {label: '回到首頁', desc: '目前進度會自動留著，之後可接著玩。'}
       },

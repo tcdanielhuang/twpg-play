@@ -136,6 +136,11 @@ input[type=search]::placeholder{color:var(--mute-dis)}
 .dom[open]>summary::before{content:'▾'}
 .dom .cnt{font-weight:700;font-size:13.5px;color:var(--mute);margin-left:auto;white-space:nowrap}
 .dom .grid{margin:6px 0 16px}
+.pre{border-left:4px solid var(--gold)}
+.pre>summary{color:var(--gold)}
+.pre .note{margin:0 0 10px}
+.pre .rel{margin:0 0 16px}
+.pre .rd{margin-left:8px;color:var(--good-ink)}
 .dom .card{background:var(--chrome);border-color:var(--border)}
 .dom .card:hover{background:var(--surface2);border-color:var(--border-hi)}
 
@@ -260,7 +265,7 @@ dd{margin:4px 0 0;color:var(--mute);font-size:15px;line-height:1.7}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="back" id="bk" href="v3.html" aria-label="回到遊戲"><span aria-hidden="true">‹ </span>回到遊戲</a><a class="brand" href="learn.html"><span><span class="em" aria-hidden="true">🦎 </span>PM 知識庫</span></a><nav class="tabs" aria-label="瀏覽模式"><a class="btn" href="learn.html" aria-current="page"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn ghost" href="graph.html"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav></div></header>
+<header><div class="bar"><a class="back" id="bk" href="v3.html" aria-label="回到遊戲"><span aria-hidden="true">‹ </span>回到遊戲</a><a class="brand" href="learn.html"><span>迷你PM 知識庫</span></a><nav class="tabs" aria-label="瀏覽模式"><a class="btn" href="learn.html" aria-current="page"><span class="em" aria-hidden="true">📚 </span>列表</a><a class="btn ghost" href="graph.html"><span class="em" aria-hidden="true">🕸 </span>圖譜</a></nav></div></header>
 <main id="app"></main>
 <script src="knowledge/graph.js"></script>
 <script src="learn/concepts.js"></script>
@@ -311,7 +316,7 @@ Object.entries(L.cards || {}).forEach(([k, a]) => a.forEach(id => {
 Object.values(L.events || {}).concat(Object.values(L.general || {})).forEach(a => a.forEach(id => taught[id] = taught[id] || []));
 Object.values(L.terms || {}).forEach(t => { if (t && t.concept) taught[t.concept] = taught[t.concept] || [] });
 const domTextColor = c => 'color-mix(in srgb,' + c + ' 72%,#F2F6FC)';
-const welcome = () => '<div class="box from"><p>這裡是<b>PM 知識庫</b>：把遊戲裡的取捨講清楚的短文，一頁大約三分鐘。</p></div>';
+const welcome = () => '<div class="box from"><p>這裡是<b>迷你PM 知識庫</b>：把遊戲裡的取捨講清楚的短文，一頁大約三分鐘。</p></div>';
 const chip = id => K.byId[id] ? '<a href="#' + id + '" style="border-left-color:' + K.domains[K.byId[id].dom].color + '">' + esc(K.byId[id].title) + '</a>' : '';
 const chips = (h, a) => a.length ? '<h2>' + h + '</h2><div class="rel">' + a.map(chip).join('') + '</div>' : '';
 const LV = ['', '入門', '進階', '資深'];
@@ -335,14 +340,18 @@ app.addEventListener('click', e => {
   if (onIndex && e.target.closest('a[href^="#"]')) captureScroll();
 });
 
+/* 遊戲先備知識：只放連結，頁面留在原本的領域 */
+const PRE = ['agile', 'discovery-vs-delivery', 'stakeholder', 'sprint-planning', 'tech-debt', 'eval', 'expectation-mgmt', 'okr'].filter(id => K.byId[id]);
+const preBox = (read, isOpen) => '<details class="dom pre" data-k="pre"' + (isOpen ? ' open' : '') + '><summary>遊戲先備知識<span class="cnt">已讀 ' + PRE.filter(id => read.includes(id)).length + '／' + PRE.length + '</span></summary><p class="note">沒當過 PM 也沒關係，先看這 8 頁再開始玩，一頁大約三分鐘。</p><div class="rel">'
+  + PRE.map((id, i) => '<a href="#' + id + '" style="border-left-color:' + K.domains[K.byId[id].dom].color + '">' + (i + 1) + '. ' + esc(K.byId[id].title) + (read.includes(id) ? '<span class="rd" role="img" aria-label="已讀">✓</span>' : '') + '</a>').join('') + '</div></details>';
+
 function index() {
   onIndex = false;
-  document.title = 'PM 知識庫';
+  document.title = '迷你PM 知識庫';
   const read = meta().read.filter(id => K.byId[id]);
   const targetY = uiState.scrollY;
-  app.innerHTML = welcome() + '<h1>PM 知識庫</h1><p class="lead">每個概念一頁，頁與頁之間互相連結。用「列表」或「圖譜」瀏覽，內容是同一份。</p>'
+  app.innerHTML = welcome() + '<h1>迷你PM 知識庫</h1><p class="lead">每個概念一頁，頁與頁之間互相連結。用「列表」或「圖譜」瀏覽，內容是同一份。</p>'
     + '<div class="prog"><b>已讀 ' + read.length + (allFull ? '／' + K.nodes.length : '　・　完整頁 ' + D.length + '／' + K.nodes.length) + '</b><div class="cap"><i style="width:' + read.length / K.nodes.length * 100 + '%"></i></div><p class="note" style="margin:0">進度只存在這台裝置的瀏覽器裡。' + (allFull ? '' : '標「架構中」的頁，有定義與連結，內容之後補上。') + '</p></div>'
-    + '<h2>先讀這 5 頁</h2><div class="rel">' + ['user-research', 'prioritization', 'agile', 'tradeoffs', 'mvp'].map((id, i) => K.byId[id] ? '<a href="#' + id + '" style="border-left-color:' + K.domains[K.byId[id].dom].color + '">' + (i + 1) + '. ' + esc(K.byId[id].title) + '</a>' : '').join('') + '</div>'
     + '<div class="toolbar"><input type="search" id="nq" placeholder="搜尋概念或行話，例如 Retention、ERP" aria-label="搜尋概念或行話"><button type="button" class="toggle" id="nt" aria-pressed="false">只看遊戲用到的</button><label class="lvl-f"><span>等級</span><select id="nl" aria-label="等級篩選"><option value="0">全部</option><option value="1">入門</option><option value="2">進階</option><option value="3">資深</option></select></label></div><div id="doms"></div>'
     + '<details class="dom gloss" id="glbox"><summary>行話速查<span class="cnt" id="glcnt"></span></summary><p class="note">PM 常用的詞，一句話解釋。</p><dl id="gl"></dl></details>';
   const terms = Object.entries(L.terms || {});
@@ -362,11 +371,11 @@ function index() {
   const drawN = () => {
     const q = $('#nq').value.trim().toLowerCase();
     const lvf = +$('#nl').value, forced = !!q || onlyTaught || lvf > 0;
-    $('#doms').innerHTML = Object.entries(K.domains).map(([k, d]) => {
+    $('#doms').innerHTML = (forced ? '' : preBox(read, !openDoms.has('pre-closed'))) + (Object.entries(K.domains).map(([k, d]) => {
       const all = domSeq[k], ns = all.filter(n => (!q || (n.title + n.one + n.id).toLowerCase().includes(q)) && (!onlyTaught || taught[n.id]) && (!lvf || n.lv === lvf));
       const rd = all.filter(n => read.includes(n.id)).length;
       return ns.length ? '<details class="dom" data-k="' + k + '"' + (forced || openDoms.has(k) ? ' open' : '') + ' style="border-left:4px solid ' + d.color + '"><summary style="color:' + domTextColor(d.color) + '">' + esc(d.name) + '<span class="cnt">已讀 ' + rd + '／' + all.length + '</span></summary><div class="grid">' + ns.map(n => '<a class="card" href="#' + n.id + '" style="border-left:4px solid ' + d.color + '">' + (read.includes(n.id) ? '<span class="done rd">已讀</span>' : DEEP.has(n.id) ? (allFull ? '' : '<span class="done">完整</span>') : '<span class="wip">架構中</span>') + '<span class="tag">' + lvTag(n.lv) + '</span><h3>' + esc(n.title) + '</h3><p>' + esc(n.one) + '</p></a>').join('') + '</div></details>' : '';
-    }).join('') || '<p class="note">找不到。</p>';
+    }).join('') || '<p class="note">找不到。</p>');
   };
   const drawG = () => {
     const q = $('#nq').value.trim().toLowerCase();
@@ -383,7 +392,8 @@ function index() {
   $('#doms').addEventListener('toggle', e => {
     const k = e.target.dataset && e.target.dataset.k;
     if (k && !$('#nq').value.trim() && !onlyTaught && !+$('#nl').value) {
-      e.target.open ? openDoms.add(k) : openDoms.delete(k);
+      if (k === 'pre') e.target.open ? openDoms.delete('pre-closed') : openDoms.add('pre-closed');   /* 預設展開，只記收起 */
+      else e.target.open ? openDoms.add(k) : openDoms.delete(k);
       syncUi();
     }
   }, true);
@@ -448,7 +458,7 @@ function centerActiveSide() {
 
 function stub(n) {
   captureScroll(); onIndex = false;
-  markRead(n.id); document.title = n.title + '｜PM 知識庫';
+  markRead(n.id); document.title = n.title + '｜迷你PM 知識庫';
   const d = K.domains[n.dom];
   const body = '<nav class="crumb" aria-label="目前位置"><a class="crumb-back" href="#">‹ 全部概念</a><span class="sep" aria-hidden="true">/</span><span class="crumb-dom" style="color:' + domTextColor(d.color) + '"><span class="side-dot" style="background:' + d.color + '"></span>' + esc(d.name) + '</span><span class="sep" aria-hidden="true">/</span>' + lvTag(n.lv) + '</nav>'
     + '<h1>' + esc(n.title) + '</h1><p class="one" style="border-left-color:' + d.color + '">' + esc(n.one) + '</p>'
@@ -462,7 +472,7 @@ function stub(n) {
 
 function page(c) {
   captureScroll(); onIndex = false;
-  markRead(c.id); document.title = c.title + '｜PM 知識庫';
+  markRead(c.id); document.title = c.title + '｜迷你PM 知識庫';
   const n = K.byId[c.id], d = n ? K.domains[n.dom] : null;
   const domLabel = d ? '<span class="crumb-dom" style="color:' + domTextColor(d.color) + '"><span class="side-dot" style="background:' + d.color + '"></span>' + esc(d.name) + '</span>' : '<span>' + esc(c.tag) + '</span>';
   const body = '<nav class="crumb" aria-label="目前位置"><a class="crumb-back" href="#">‹ 全部概念</a><span class="sep" aria-hidden="true">/</span>' + domLabel + (n ? '<span class="sep" aria-hidden="true">/</span>' + lvTag(n.lv) : '') + '</nav>'
