@@ -10,8 +10,10 @@
   /* 缺口分類：部門 icon＋文字 */
   const GAPI = {client: 'd-research', data: 'd-data', legal: 'd-legal', tech: 'd-eng'};
   const gapt = c => { const g = (X().gapt || {})[c.gapt] || {name: c.gapt, where: ''}, n = pickKey(pickKey(X().cards, c.id), 'gapName'); return n ? Object.assign({}, g, {name: n}) : g };   /* 卡片自己有缺口名稱就用它的 */
-  const gapTag = c => { const g = c.gap && GAPI[c.gapt]; return g ? `<em class="gapt ${c.gapt}">${ico(g)}${esc(gapt(c).name)}</em>` : '' };
-  let S = null, step = 0, betCard = null, meet = null, note = '', reply = null, sure = false, held = null, log = [], backAsk = false, prepAsk = false, flt = 'all', bflt = 'all', planView = 'list', matCard = null;
+  /* B19：缺口標籤是獨立按鈕，點了去開對應的會 */
+  const gapBtn = (c, inner, cls) => `<button type="button" class="gpb ${cls}" data-ui="gap" data-id="${esc(c.id)}" data-testid="gap-tag">${inner}</button>`;
+  const gapTag = c => { const g = c.gap && GAPI[c.gapt]; return g ? gapBtn(c, `${ico(g)}${esc(gapt(c).name)}`, `gapt ${c.gapt}`) : '' };
+  let S = null, step = 0, betCard = null, meet = null, meetCard = null, note = '', reply = null, sure = false, held = null, log = [], backAsk = false, prepAsk = false, flt = 'all', bflt = 'all', planView = 'list', matCard = null;
   const GATES = [2, 4, 6];
   /* 知識庫的「回到遊戲」靠這個知道回哪一頁，預設回 v3.html */
   try { sessionStorage.setItem('twpg-game', 'v3.html') } catch (e) {}
@@ -450,18 +452,19 @@
   const got = (v, id) => (v.cards.find(c => c.id === id) || {}).truth;
   const sized = c => c && c.was ? esc(KT().was(c.was[0], c.was[1], c.sp)) : '';
   const MPIC = {user: 'd-research', data: 'd-data', legal: 'd-legal', spike: 'd-eng', pbr: 'm-spec', sync: 'd-exec'};
+  const meetWhy = m => m.can ? '' : m.id === 'spike' && m.why === 'cap' ? U().spikeCap(m.eats, window.V3D.cap.min) : WHY(m.why);   /* 這場會現在不能開的原因 */
   /* 開會：六張會議卡 → 挑一張卡 → 看結果 */
   function prep(v) {
     const IP = IMM().prep || {}, IDM = IMM().dm || {}, m0 = meet || (held && held.id), M = m0 ? meeting(m0) : null, L = M ? M.lines || [] : [], who = leadOf(L.filter(l => line(l).who !== 'pm'), 'eng');
     if (meet) {   /* 必修 4：這個會查得到的排前面，查不到的灰掉並寫要用哪個會 */
       const mi = v.meets.find(x => x.id === meet) || {}, no = c => meet !== 'pbr' && c.gapk && c.gapk !== meet;
-      const list = v.cards.filter(c => c.st === 'open' && c.kind !== 'debt' && (meet === 'pbr' ? !c.was && !c.redo && !c.wrap : c.gap)).sort((a, b) => (meet === 'pbr') ? !!b.lock - !!a.lock : no(a) - no(b));
+      const list = v.cards.filter(c => c.st === 'open' && c.kind !== 'debt' && (meet === 'pbr' ? !c.was && !c.redo && !c.wrap : c.gap)).sort((a, b) => (b.id === meetCard) - (a.id === meetCard) || ((meet === 'pbr') ? !!b.lock - !!a.lock : no(a) - no(b))), pre = list.find(c => c.id === meetCard && !no(c));
       const chk = c => { const f = c.spCheck && pickKey(U(), 'spCheck'); return typeof f === 'function' ? `<em class="chk6">${esc(f(c.spCheck))}</em>` : '' };
       const row = c => { const sub = no(c) ? (typeof pickKey(IP, 'needMeet') === 'function' ? pickKey(IP, 'needMeet')(meeting(c.gapk).name) : gapt(c).where) : meet === 'pbr' ? (c.lock ? U().lock : c.est ? `${c.est[0]}–${c.est[1]} SP` : `${c.sp} SP`) : C(c.id).gap;
         const inner = `${face(c.from, 48)}<span><b>${esc(C(c.id).name)}</b><small${no(c) ? ' class="pick-need"' : ''}>${esc(sub)}${no(c) || meet === 'pbr' ? '' : chk(c)}</small></span><i aria-hidden="true">›</i>`;
-        return no(c) ? `<button type="button" class="pk4 pick-no" disabled aria-disabled="true" data-testid="pick-no" data-for="${esc(c.id)}">${inner}</button>` : btn(inner, {a: 'meet', id: meet, card: c.id}, 'pk4') };
+        return no(c) ? `<button type="button" class="pk4 pick-no" disabled aria-disabled="true" data-testid="pick-no" data-for="${esc(c.id)}">${inner}</button>` : btn(inner, {a: 'meet', id: meet, card: c.id}, 'pk4' + (c === pre ? ' sel' : '')).replace('<button', c === pre ? '<button aria-current="true"' : '<button') };
       const note1 = [mi.risk && U().tiredRisk, mi.deep && IP.deepTag].filter(Boolean);
-      return {meet: true, title: M.name, bg: 'sc-huddle-ask', html: `<section class="mg sp4">${scn4(v, who, sayLines(L.filter(l => line(l).who === who)))}<div class="pickcard pl4" data-testid="pick-card" role="group" aria-label="${esc(IP.pickTitle ? IP.pickTitle(M.name) : M.name)}"><header><img src="${ART}${MPIC[meet]}.webp" alt=""><div><h1 tabindex="-1">${esc(M.name)}</h1><p>${esc(IP.pickSub || '')}</p></div>${btn(esc(IP.other || IP.pickCancel || ''), {ui: 'nomeet'}, 'bk4')}</header>${txtChips(note1, mi.risk ? 'r' : 'g')}<div class="ls5" data-keep="ls5">${list.map(row).join('')}</div></div></section>`, cta: `<button type="button" class="cta1" disabled>${esc(IP.pickSub || '')}</button>`};
+      return {meet: true, title: M.name, bg: 'sc-huddle-ask', html: `<section class="mg sp4">${scn4(v, who, sayLines(L.filter(l => line(l).who === who)))}<div class="pickcard pl4" data-testid="pick-card" role="group" aria-label="${esc(IP.pickTitle ? IP.pickTitle(M.name) : M.name)}"><header><img src="${ART}${MPIC[meet]}.webp" alt=""><div><h1 tabindex="-1">${esc(M.name)}</h1><p>${esc(IP.pickSub || '')}</p></div>${btn(esc(IP.other || IP.pickCancel || ''), {ui: 'nomeet'}, 'bk4')}</header>${txtChips(note1, mi.risk ? 'r' : 'g')}<div class="ls5" data-keep="ls5">${list.map(row).join('')}</div></div></section>`, cta: pre ? btn(`${esc(M.name)} →`, {a: 'meet', id: meet, card: pre.id}, 'cta1') : `<button type="button" class="cta1" disabled>${esc(IP.pickSub || '')}</button>`};
     }
     if (held && huddle && M) {
       const nt = (tag, name, text, cls) => `<article class="nt4${cls || ''}" role="status">${ico('sl-pin').replace('class="ic"', 'class="pn4"')}<small>${esc(tag)}</small><p>${esc(text)}</p>${name ? `<footer>${ico('ch-backlog')}${esc(name)}</footer>` : ''}</article>`;
@@ -477,7 +480,7 @@
     const ord = {user: 0, data: 1, legal: 2, spike: 3, pbr: 4, sync: 5};
     const enTag = bad => { const t = bad ? U().riskShort : IP.costEnergy || ''; return chip(`${ico('m-energy')}${bad ? '<b aria-hidden="true">!</b>' : ''}<span class="sr">${esc(t)}</span>`, 'en' + (bad ? ' r' : '')).replace('<span', `<span title="${esc(t)}"`) };
     const mCard = m => {
-      const M2 = meeting(m.id), why = m.can ? '' : m.id === 'spike' && m.why === 'cap' ? U().spikeCap(m.eats, window.V3D.cap.min) : WHY(m.why);
+      const M2 = meeting(m.id), why = meetWhy(m);
       const tired1 = m.cost != null ? m.cost > 0 : m.id !== 'spike', n = pickKey(m, 'waiting');
       const tags = txtChips([m.can && m.eats && IP.costSp && IP.costSp(m.eats)], 'r') + (m.risk || (tired1 && m.can) ? enTag(m.risk) : '');   /* 電池＝耗體力；紅底加驚嘆號＝累到可能問不出結果 */
       return btn(`<span class="pic"><img src="${ART}${MPIC[m.id]}.webp" alt=""></span><span class="tx3"><b>${esc(M2.name)}</b><span class="mu">${esc(m.can ? pickKey(M2, 'short') || '' : '')}${why ? `<em class="${m.can ? 'rd' : ''}">${esc(why)}</em>` : ''}</span></span>${m.can && n && typeof IP.waiting === 'function' ? `<span class="cnt" title="${esc(IP.waiting(n))}"><span aria-hidden="true">${n}</span><span class="sr">${esc(IP.waiting(n))}</span></span>` : ''}<span class="cst">${tags}</span>`, !m.can ? {off: false} : m.id === 'sync' ? {a: 'meet', id: m.id} : {ui: 'meet', id: m.id}, 'm3').replace('<button', `<button title="${esc(M2.hint)}"`) };
@@ -533,7 +536,7 @@
   const topLoss = c => { if (c.st === 'done') return ''; const x = Object.entries(c.fx || {}).concat(Object.keys(c.fxRange || {}).filter(k => rangeOf(c, k)).map(k => [k, rangeOf(c, k)[0]])).filter(x => x[1] < 0).sort((a, b) => a[1] - b[1])[0]; return x ? `<span class="gn ls" data-testid="worst" title="${esc(`${met(x[0])} ${num(x[1])}`)}">${mic(x[0], 20)}${num(x[1])}</span>` : '' };
   const topGain = c => { const g = o => Object.entries(o || {}).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0], a = g(c.fx), b = g(c.tax), x = a || b; return x ? `<span class="gn" title="${esc(gainOf(c))}">${mic(x[0], 20)}${a && rangeOf(c, x[0]) && rangeOf(c, x[0])[0] !== rangeOf(c, x[0])[1] ? '≈' : ''}+${x[1]}</span>` : c.free ? `<span class="gn" title="${esc(gainOf(c))}">+${c.free} SP</span>` : '' };
   const gapIc = c => c.gap && GAPI[c.gapt] ? `<span class="gp" title="${esc(gapt(c).name)}"><img src="${ART}${GAPI[c.gapt]}.webp" alt="${esc(gapt(c).name)}"></span>` : '';
-  const gapTx = c => c.gap && GAPI[c.gapt] ? `<span class="gx">${ico(GAPI[c.gapt])}${esc(gapt(c).name)}</span>` : '';
+  const gapTx = c => c.gap && GAPI[c.gapt] ? gapBtn(c, `${ico(GAPI[c.gapt])}${esc(gapt(c).name)}`, 'gx') : '';
   const needOpen = (v, c) => v.aligns.on ? (c.need || []).filter(n => !(v.ch ? n.ok : n.aligned || tutAsk.some(x => x.card === c.id && x.who === n.who))) : [];
   const softTip = n => { const f = pickKey(U(), 'softTip'); return typeof f === 'function' ? f(cast(n.who).name) : `${cast(n.who).name}：${U().soft}` };
   const softOf = (v, c) => c.kind === 'debt' || ['done', 'gone'].includes(c.st) ? [] : needOpen(v, c).filter(n => n.soft && n.role === 'oppose' && n.who && !n.aligned);   /* 沒談過，上線後會扣他默契 */
@@ -545,9 +548,11 @@
   const archInfo = c => { const T = (window.V3D.chain || {}).archTax; return c.arch > 0 && !c.wrap && T && typeof pickKey(U(), 'archTip') === 'function' ? `・${archTag(c)}${info(U().archTip(T.at, T.sp))}` : '' };
   const rqFace = c => c.kind === 'debt' ? `<img class="face dbt" src="${ART}m-debt.webp" alt="">` : face(c.from, 40);
   /* 需求卡：全遊戲只有這一種。right＝右格，只放一樣東西 */
+  /* 名稱是展開詳情的按鈕；點卡片空白處也會展開（data-tk） */
+  const tkName = (c, isOpen) => `<button type="button" class="tkb" data-ui="ticket" data-id="${c.id}" aria-expanded="${isOpen}"><b>${esc(C(c.id).name)}</b></button>`;
   function reqCard(v, c, right, cls) {
     const isOpen = open.has('tk-' + c.id), ex = exChips(c);
-    return `<article class="card rq ${c.st}${c.lock ? ' locked' : ''}${c.kind === 'debt' ? ' debt' : ''}${cls ? ' ' + cls : ''}${isOpen ? ' expanded' : ''}"><button type="button" class="tk" data-ui="ticket" data-id="${c.id}" data-testid="plan-item" aria-expanded="${isOpen}">${rqFace(c)}<span class="rq-b"><b>${esc(C(c.id).name)}</b><span class="mm"><span>${c.sp} SP</span>${archTag(c)}${topGain(c)}${topLoss(c)}${gapTx(c)}${mgrIc(v, c, true)}</span>${ex ? `<span class="ex">${ex}</span>` : ''}</span></button><div class="rq-r">${right}</div>${isOpen ? ticketDetail(v, c) : ''}</article>`;
+    return `<article class="card rq ${c.st}${c.lock ? ' locked' : ''}${c.kind === 'debt' ? ' debt' : ''}${cls ? ' ' + cls : ''}${isOpen ? ' expanded' : ''}"><div class="tk" data-tk="${c.id}" data-id="${c.id}" data-testid="plan-item">${rqFace(c)}<span class="rq-b">${tkName(c, isOpen)}<span class="mm"><span>${c.sp} SP</span>${archTag(c)}${topGain(c)}${topLoss(c)}${gapTx(c)}${mgrIc(v, c, true)}</span>${ex ? `<span class="ex">${ex}</span>` : ''}</span></div><div class="rq-r">${right}</div>${isOpen ? ticketDetail(v, c) : ''}</article>`;
   }
   const st1 = (t, tip, off) => `<span class="st1 wn"${off ? '' : ' data-testid="put-why"'} title="${esc(tip || t)}">${esc(t)}</span>`;
   const needSp = (c, room) => { const f = ((IMM().plan || {}).short || {}).need; return f ? f(c.sp - room) : (IMM().plan || {}).cantFit || '' };
@@ -574,7 +579,10 @@
   /* 還不能還的債：只在清單裡列出來 */
   const lockedDebts = v => v.debt.list.filter(x => !v.cards.some(k => k.id === 'D-' + x.src));
   const lockedDebtHtml = v => lockedDebts(v).map(x => `<article class="card rq debt locked"><div class="tk"><img class="face dbt" src="${ART}m-debt.webp" alt=""><span class="rq-b"><b>${esc(debtTitle(x.src))}</b><span class="mm"><span>${x.n} SP</span></span></span></div><div class="rq-r">${lockIc}</div>${x.src === 'prompt' ? `<p class="rq-x mu">${esc(U().debtBlock(C('B10').name))}</p>` : ''}</article>`).join('');
+  /* 看全部效果，不只卡面那一項；沒查過的看範圍上限 */
+  const canUp = (c, k) => c.kind !== 'debt' && ((c.fx || {})[k] > 0 || (c.tax || {})[k] > 0 || (rangeOf(c, k) || [0, 0])[1] > 0);
   const FILTERS = [['all', '全部', () => true], ['fit', '排得進去', (c, v) => c.st === 'open' && !c.lock && c.sp <= v.cap.left], ['gap', '還有缺口', c => c.gap], ['lock', '要先 Refinement', c => !!c.lock]];
+  FILTERS.push(['ren', '能加續約', c => canUp(c, 'ren')], ['gm', '能加毛利', c => canUp(c, 'gm')], ['story', '算上線的 Story', c => c.kind !== 'debt' && c.goal === 'launch']);   // hardcode-ok：B19 規格指定的選項名稱
   const pick = (name, val, cards, v) => `<label class="flt"><span class="sr">篩選</span><select data-ui="${name}">${FILTERS.map(([id, t, ok]) => `<option value="${id}"${id === val ? ' selected' : ''}>${t}（${cards.filter(c => ok(c, v)).length}）</option>`).join('')}</select></label>`;   // hardcode-ok：原本就有的字，改成給讀屏用
   const shownBy = (val, v, cards) => cards.filter(c => FILTERS.find(f => f[0] === val)[2](c, v));
   /* Backlog 清單：電腦攤成表格，手機同一份資料排成需求卡 */
@@ -582,7 +590,7 @@
     const IP = IMM().plan || {}, CL = IP.cols || {}, BC = IP.boardCols || {}, no = c => c.st === 'open' && (!!c.lock || c.sp > v.cap.room);
     const shown = shownBy(flt, v, cards).sort((a, b) => no(a) - no(b) || !!b.wrap - !!a.wrap).concat(flt === 'all' ? debtItems : []);
     const cell = (c, t) => `<span class="${c}">${t || '<span class="mu" aria-hidden="true">—</span>'}</span>`;
-    const row = c => { const isOpen = open.has('tk-' + c.id), ex = exChips(c); return `<article class="card tr1 ${c.st}${c.lock ? ' locked' : ''}${c.kind === 'debt' ? ' debt' : ''}"><button type="button" class="tk" data-ui="ticket" data-id="${c.id}" data-testid="plan-item" aria-expanded="${isOpen}"><span class="nm">${rqFace(c)}<span><b>${esc(C(c.id).name)}</b>${ex ? `<span class="ex">${ex}</span>` : ''}</span></span>${cell('c-imp', topGain(c) + topLoss(c))}${cell('c-sp', `${c.sp} SP`)}${cell('c-gap', c.gap && GAPI[c.gapt] ? `${gapIc(c)}<span class="gt">${esc(gapt(c).name)}</span>` : '')}${cell('c-mg', mgrIc(v, c))}<span class="c-st"><span class="ro-st" data-testid="ro-status">${esc(roStatus(c))}</span></span></button>${isOpen ? ticketDetail(v, c) : ''}</article>` };
+    const row = c => { const isOpen = open.has('tk-' + c.id), ex = exChips(c); return `<article class="card tr1 ${c.st}${c.lock ? ' locked' : ''}${c.kind === 'debt' ? ' debt' : ''}"><div class="tk" data-tk="${c.id}" data-id="${c.id}" data-testid="plan-item"><span class="nm">${rqFace(c)}<span>${tkName(c, isOpen)}${ex ? `<span class="ex">${ex}</span>` : ''}</span></span>${cell('c-imp', topGain(c) + topLoss(c))}${cell('c-sp', `${c.sp} SP`)}${cell('c-gap', c.gap && GAPI[c.gapt] ? gapBtn(c, `${gapIc(c)}<span class="gt" aria-hidden="true">${esc(gapt(c).name)}</span>`, 'gc') : '')}${cell('c-mg', mgrIc(v, c))}<span class="c-st"><span class="ro-st" data-testid="ro-status">${esc(roStatus(c))}</span></span></div>${isOpen ? ticketDetail(v, c) : ''}</article>` };
     return `<div class="tbl1"><div class="tr1 h" aria-hidden="true"><div class="tk"><span class="nm">${esc(CL.idea || '')}</span><span class="c-imp">${esc(CL.impact || '')}</span><span class="c-sp">${esc(CL.effort || '')}</span><span class="c-gap">${esc(CL.gap || '')}</span><span class="c-mg">${esc(CL.align || '')}</span><span class="c-st">${esc(CL.status || CL.action || '')}</span></div></div>${shown.map(row).join('') || `<p class="hint">${esc(BC.empty || '')}</p>`}${flt === 'all' ? lockedDebtHtml(v) : ''}</div>`;
   }
   function planBoardView(v, cards, debts) {
@@ -1037,9 +1045,21 @@
     const item = (name, short, id) => `<b>${esc(name)}</b>${short ? `<p>${esc(short)}</p>` : ''}${id ? link(id) : ''}`;
     tpop.innerHTML = k ? item(k, T[k].short, T[k].concept) : String(b.dataset.kb).split(',').map(id => item(N[id], (Object.values(T).find(t => t.concept === id) || {}).short, id)).join('');
     tpop.setAttribute('aria-label', k || b.textContent); tpop.hidden = false; tpopBy = b; term = '1'; b.setAttribute('aria-expanded', 'true');
+    tpopAt(b);
+  }
+  function tpopAt(b) {
     const r = b.getBoundingClientRect(), w = tpop.offsetWidth, h = tpop.offsetHeight, up = r.top - h - 8;
     tpop.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + Math.min(r.width, 160) / 2 - w / 2)) + 'px';
     tpop.style.top = (up > 12 ? up : Math.min(innerHeight - h - 12, r.bottom + 8)) + 'px';
+  }
+  /* B19：缺口標籤。那場會現在開得了就直接進挑卡並選好這張；開不了只說用什麼查和原因 */
+  function openGap(b) {
+    const v = S && V3.view(S), c = v && v.cards.find(x => x.id === b.dataset.id); if (!c) return;
+    const m = v.meets.find(x => x.id === (c.gapk || DIM[c.gapt])), prepNow = v.phase === 'prep' && c.st === 'open';
+    if (prepNow && m && m.can) { closeTerm(); if (chan !== 'main') go('main'); huddle = false; meet = m.id; meetCard = c.id; render(true); const e = app.querySelector('.pk4.sel'); if (e) e.focus({preventScroll: true}); return }
+    const was = tpopBy === b; closeTerm(); if (was) return;
+    tpop.innerHTML = `<b>${esc(gapt(c).name)}</b><p>${esc([gapt(c).where, prepNow && m && meetWhy(m)].filter(Boolean).join(''))}</p>`;
+    tpop.setAttribute('aria-label', gapt(c).name); tpop.hidden = false; tpopBy = b; term = '1'; b.setAttribute('aria-expanded', 'true'); tpopAt(b);
   }
   document.addEventListener('scroll', () => closeTerm(), true);
   /* 說明框靠右邊時改成往左展開，才不會被畫面切掉 */
@@ -1166,7 +1186,7 @@
     flt = 'all'; open.add('tk-' + id); matCard = id;
     if (v && v.cards.some(c => c.id === id && c.st !== 'open' && c.st !== 'in')) open.add('plan-arch');
     go(v && v.phase === 'plan' && v.cards.some(c => c.id === id && (c.st === 'open' || c.st === 'in')) ? 'main' : 'plan');
-    const t = app.querySelector(`[data-testid="plan-item"][data-id="${id}"]`); if (t) { t.scrollIntoView({block: 'center'}); t.focus({preventScroll: true}) }
+    const t = app.querySelector(`[data-ui=ticket][data-id="${id}"]`); if (t) { t.scrollIntoView({block: 'center'}); t.focus({preventScroll: true}) }
   }
   /* 9：矩陣點泡泡，詳情捲到看得見 */
   const focusSel = () => { const d = app.querySelector('.mat-detail'); if (d) d.scrollIntoView({block: 'nearest'}) };
@@ -1381,7 +1401,7 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest && e.target.closest('#app [data-ui=fin-next]')) { e.preventDefault(); advanceFinale() }
   });
   document.addEventListener('click', e => {
-    if (term && !e.target.closest('#tpop, .tm')) closeTerm();
+    if (term && !e.target.closest('#tpop, .tm, .gpb')) closeTerm();
     const inToast = !!e.target.closest('#toast'), toOkr = !!e.target.closest('#toast [data-ui=chan]');
     if (toaster.querySelector('[data-late]') && (inToast || e.target.closest('[data-a], [data-ui]'))) toast([]);   /* 停著的提示：點掉，或做第一個動作就收 */
     if (inToast) return toOkr ? go('okr') : undefined;
@@ -1397,6 +1417,7 @@
     const b = e.target.closest('#app button, #layer button, #chats button'); if (meTip && !(b && b.dataset.ui === 'me')) { meTip = false; const m = app.querySelector('.me.show'); if (m) m.classList.remove('show') }
     if (!b && e.target.closest('#app [data-ui=vn-next]')) { advanceIntro(); return }
     if (!b && e.target.closest('#app [data-ui=fin-next]')) { advanceFinale(); return }
+    const tk = !b && e.target.closest('#app .tk[data-tk]'); if (tk) { sfx('card'); return openTicket(tk.dataset.tk) }
     if (!b || b.disabled) return;
     const d = b.dataset;
     if ((d.a || ['say', 'ship', 'send', 'go', 'skip', 'huddled', 'restart'].includes(d.ui)) && (staleTab || otherTab())) { staleTab = true; return render(true) }   /* 別的分頁有新進度：這裡不能再選，先載入最新 */
@@ -1447,6 +1468,7 @@
     if (d.ui === 'latest') { sfx('click'); if (!resumeSave()) toHome(); return render(true) }   /* 別的分頁已經重新開始：沒有存檔就回首頁 */
     if (d.ui === 'restart') { sfx('click'); if (window.v3Save) v3Save.clear(); toHome(); return render(true) }
     if (d.ui === 'term') { sfx('click'); return openTerm(e.target.closest('.tm')) }
+    if (d.ui === 'gap') { sfx('click'); return openGap(b) }
     if (d.ui === 'ticket') { sfx('card'); return openTicket(d.id) }
     if (d.ui === 'plan-view') { sfx('click'); planView = d.v || 'list'; return render() }
 
@@ -1456,7 +1478,7 @@
     if (d.ui === 'step') { sfx('card'); step = +d.i; return render(true) }
     if (d.ui === 'sel') { sfx('card'); sel[d.k] = d.id }
     if (d.ui === 'betcard') { sfx('card'); betCard = d.id }
-    if (d.ui === 'meet') { sfx('click'); huddle = false; meet = d.id; return render(true) }
+    if (d.ui === 'meet') { sfx('click'); huddle = false; meet = d.id; meetCard = null; return render(true) }
     if (d.ui === 'nomeet') { sfx('click'); meet = null; huddle = false; held = null }
     if (d.ui === 'back') { sfx('click'); backAsk = true }
     if (d.ui === 'noback') { sfx('click'); backAsk = false }
